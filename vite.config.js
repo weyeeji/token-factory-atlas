@@ -68,8 +68,9 @@ export default defineConfig({
     assetsInlineLimit: 4096,
     rollupOptions: {
       input: {
-        // Unified Token Factory Home, Token Journey Cinema & Simulator
+        // Unified Token Factory Home, Virtual Data Center, Token Journey Cinema & Simulator
         main: resolve(__dirname, 'index.html'),
+        datacenter: resolve(__dirname, 'datacenter/index.html'),
         tokenJourney: resolve(__dirname, 'models/token-journey.html'),
         simulator: resolve(__dirname, 'simulator/index.html'),
         // AI Infra Full-Stack 3D Academy (Hub + 6 Interactive 3D Labs)

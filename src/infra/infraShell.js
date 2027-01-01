@@ -3,13 +3,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export const INFRA_LABS = [
-  { id: 'hub', name: '📚 AI Infra 3D 全栈地图', sub: '6 大核心技术总览与学习路径', href: './index.html', color: '#38bdf8' },
-  { id: 'parallelism', name: '01 · 分布式并行与集合通信', sub: 'DP/ZeRO · TP/SP · PP/DualPipe · EP/CP · Ring/Tree', href: './parallelism.html', color: '#6366f1' },
-  { id: 'inference', name: '02 · 大模型推理引擎内核', sub: 'Prefill/Decode · PagedAttention · Radix · PD分离', href: './inference-engine.html', color: '#10b981' },
-  { id: 'kernels', name: '03 · GPU 算子、显存与量化', sub: 'HBM→SRAM金字塔 · FlashAttention · FP8/NVFP4 · Fusion', href: './kernels-memory.html', color: '#76b900' },
-  { id: 'specmoe', name: '04 · 投机解码、MoE与稀疏KV', sub: 'MTP/EAGLE无损验收 · All-to-All重叠 · MLA/SSM/QSA', href: './speculative-moe.html', color: '#f59e0b' },
-  { id: 'networking', name: '05 · 万卡集群网络与存储', sub: '铜缆vs光互连 · Rail-Opt · GPUDirect RDMA · 3FS/KV卸载', href: './networking-fabric.html', color: '#06b6d4' },
-  { id: 'energy', name: '06 · 吉瓦级算电协同与容错', sub: '800V DC · 液冷DLC · 万卡故障自愈ETTR · Token经济学', href: './cluster-ops-energy.html', color: '#f43f5e' }
+  { id: 'datacenter', name: '🏢 虚拟机房建设与组网 3D', sub: '全景机房 · 四网隔离 · Rail/Clos · RoCE/IB · 2N供电 · BMC', file: '../datacenter/index.html', color: '#00f5d4' },
+  { id: 'hub', name: '📚 AI Infra 3D 全栈地图', sub: '6 大核心技术总览与学习路径', file: 'index.html', color: '#38bdf8' },
+  { id: 'parallelism', name: '01 · 分布式并行与集合通信', sub: 'DP/ZeRO · TP/SP · PP/DualPipe · EP/CP · Ring/Tree', file: 'parallelism.html', color: '#6366f1' },
+  { id: 'inference', name: '02 · 大模型推理引擎内核', sub: 'Prefill/Decode · PagedAttention · Radix · PD分离', file: 'inference-engine.html', color: '#10b981' },
+  { id: 'kernels', name: '03 · GPU 算子、显存与量化', sub: 'HBM→SRAM金字塔 · FlashAttention · FP8/NVFP4 · Fusion', file: 'kernels-memory.html', color: '#76b900' },
+  { id: 'specmoe', name: '04 · 投机解码、MoE与稀疏KV', sub: 'MTP/EAGLE无损验收 · All-to-All重叠 · MLA/SSM/QSA', file: 'speculative-moe.html', color: '#f59e0b' },
+  { id: 'networking', name: '05 · 万卡集群网络与存储', sub: '铜缆vs光互连 · Rail-Opt · GPUDirect RDMA · 3FS/KV卸载', file: 'networking-fabric.html', color: '#06b6d4' },
+  { id: 'energy', name: '06 · 吉瓦级算电协同与容错', sub: '800V DC · 液冷DLC · 万卡故障自愈ETTR · Token经济学', file: 'cluster-ops-energy.html', color: '#f43f5e' }
 ];
 
 /**
@@ -35,20 +36,22 @@ export function createInfraLab(config) {
 
   const root = document.getElementById('infra-app');
   const curLab = INFRA_LABS.find((l) => l.id === config.labId) || INFRA_LABS[0];
+  const infraBase = config.infraBase ?? './';
+  const resolveLabHref = (l) => (l.file.startsWith('../') ? l.file : `${infraBase}${l.file}`);
 
   root.innerHTML = `
     <header class="il-topbar">
       <div class="il-top-left">
         <a class="il-nav-pill" href="../index.html">⚡ 首页</a>
-        <a class="il-nav-pill" href="./index.html">📚 Infra 地图</a>
+        <a class="il-nav-pill" href="${infraBase}index.html">📚 Infra 地图</a>
         <div class="il-lab-dropdown" id="il-lab-dropdown">
           <button class="il-lab-drop-btn" type="button">
             <span class="il-lab-dot" style="background:${curLab.color}"></span>
-            <span>切换 6 大 Infra 实验室 ▾</span>
+            <span>切换机房 &amp; Infra 实验室 ▾</span>
           </button>
           <div class="il-lab-menu">
             ${INFRA_LABS.map((l) => `
-              <a href="${l.href}" class="${l.id === config.labId ? 'active' : ''}">
+              <a href="${resolveLabHref(l)}" class="${l.id === config.labId ? 'active' : ''}">
                 <span class="il-lab-dot" style="background:${l.color}"></span>
                 <div>
                   <div class="il-lab-mname">${l.name}</div>

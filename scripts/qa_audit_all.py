@@ -65,6 +65,7 @@ def main():
     # 3. Verify all 10 hardware pages & 5 model labs exist in dist/
     expected_pages = [
         "index.html",
+        "datacenter/index.html",
         "simulator/index.html",
         "hardware/index.html",
         "hardware/vera-rubin-nvl72.html",

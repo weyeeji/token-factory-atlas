@@ -8,6 +8,18 @@
 
 ---
 
+## 🏢 0. AI 智算中心 3D 虚拟机房建设与组网实验室 (`datacenter/`, 重点在组网)
+
+在线入口：`datacenter/index.html`（6 大交互 3D 场景，涵盖强电、制冷、布线、**组网实战**与 BMC 运维）：
+- **① 虚拟机房全景与规划**：冷热通道封闭 + 42U/48U U位规范 + 三层上走线桥架（黄槽光纤 / 中层弱电 / 底层强电，≥300mm 隔离）+ 列头配电柜 & CDU 液冷。
+- **② 四网物理隔离全景（组网核心 ①）**：单台 8 卡 AI 服务器 13 根数据/管理线 + 6 根电源线实景拆解（`8×400G/800G` 算力 RDMA + `2×100G` 存储 + `2×25G/100G` 业务 MLAG + `1×1G` BMC 带外）。
+- **③ Rail-Optimized 轨优化与 Clos Fat-Tree 组网（组网核心 ②）**：支持 `64–8,192` 卡与 `1:1 / 2:1 / 4:1` 收敛比实时推演 Leaf/Spine/Super-Spine 交换机台数、OSFP 光模块 BOM 精算与线缆选型（DAC / AEC / SR8 / DR8）。
+- **④ RoCEv2 vs InfiniBand 实战调优与排障（组网核心 ③）**：3D 缓存水位槽动态演示裸跑丢包、PFC 配错引发反向死锁、ECN (`K_min/K_max`) + CNP 降速与 Packet Spraying 打破 ECMP 哈希极化，附精确 BDP Headroom 计算。
+- **⑤ 供配电 2N 双路冗余、三相负载与故障演练**：市电 → ATS/柴发 → 2N UPS → 列头柜 → 机柜左右双竖装 PDU → 5+1 电源，可模拟 A 路断电 / PDU 跳闸验证 40–45% 单路负载安全红线与 380V 三相电流公式。
+- **⑥ BMC / IPMI / Redfish 带外管理与 PXE 运维**：透视独立 `5V_STBY` 供电的 AST2600/OpenBMC 芯片，交互演示关机态 Redfish 唤醒、OS 蓝屏 HTML5 KVM/SOL 救砖、千台 PXE 批量装机与 HBM ECC/漏液自动降频告警。
+
+---
+
 ## 🏛️ 1. 全球十大旗舰 AI 算力硬件 3D 博物馆 (`hardware/`)
 
 | 阵营 | 平台 | 核心规格（0 误差审计） | 3D 实验室入口 |

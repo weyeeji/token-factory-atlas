@@ -7,6 +7,7 @@
 
 export const PLATFORMS = [
   { id: 'factory', label: '⚡ Token 工厂首页', short: '个人主页 & 全栈展厅', href: '../index.html', accent: '#38bdf8' },
+  { id: 'datacenter', label: '🏢 虚拟机房建设与组网', short: '四网隔离 · Rail/Clos · RoCE/IB · 2N供电 · BMC', href: '../datacenter/index.html', accent: '#00f5d4' },
   { id: 'home', label: '🏛️ 硬件博物馆总览', short: '10 大平台全景对比', href: './index.html', accent: '#00f5d4' },
   { id: 'models', label: '🧠 模型 3D 图谱', short: 'GLM / Kimi / DS / Nemotron / Qwen', href: '../models/index.html', accent: '#818cf8' },
   { id: 'infra', label: '📚 AI Infra 3D 全栈', short: '6 大交互实验室 · 24 项核心技术', href: '../infra/index.html', accent: '#10b981' },
