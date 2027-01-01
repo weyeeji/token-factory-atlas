@@ -37,7 +37,22 @@
 
 ---
 
-## ⚖ 3. Token Factory 软硬件协同部署模拟器 (`simulator/`)
+## 📚 3. AI Infra 全栈核心技术 3D 学院 (`infra/`, 6 馆 / 24 项核心技术)
+
+统一总图谱：`infra/index.html`（6 层悬浮 3D 全栈架构塔 + 24 项技术速查矩阵 + 学习路径）
+
+| 实验室 | 入口 | 覆盖的核心技术（全交互 Three.js 3D + 实时公式验算） |
+|---|---|---|
+| **01 · 分布式并行与集合通信** | `infra/parallelism.html` | DP/ZeRO-1/2/3 & FSDP (`16Ψ/N`) · TP+SP · PP 3D 时空流水线 (GPipe/1F1B/Interleaved/DualPipe) · EP (All-to-All) & CP (Ring Attention) · Ring vs Tree 集合通信原语 |
+| **02 · 大模型推理引擎内核** | `infra/inference-engine.html` | Prefill GEMM vs Decode GEMV 物理本质 · Continuous Batching & Chunked Prefill · PagedAttention & RadixAttention 3D 前缀树 · PD 分离架构 (Mooncake/DistServe) |
+| **03 · GPU 算子、显存与量化** | `infra/kernels-memory.html` | HBM→L2→SRAM→Reg+TMA 存储金字塔 · FlashAttention-1/2/3/4 Tiling & Online Softmax (`O(N²)→O(N)`) · BF16/FP8/MXFP4 (`4.25b`)/NVFP4 (`4.50b`) 微块量化 · 算子融合 & CUDA Graph |
+| **04 · 投机解码、MoE 与稀疏 KV** | `infra/speculative-moe.html` | Draft-Verify / EAGLE 树 / MTP 无损验收 (`E[L]=(1-α^(γ+1))/(1-α)`) · DeepEP 双微批通信掩盖与 EPLB 热点均衡 · 1M 上下文 MHA→GQA→MLA→O(1) SSM→QSA 坍缩 |
+| **05 · 万卡集群网络与存储 I/O** | `infra/networking-fabric.html` | 2m 无源铜缆 vs DSP/LPO/CPO 硅光 · Fat-Tree (`k³/4`) & Rail-Optimized 轨优化 · GPUDirect RDMA vs TCP/IP & Packet Spraying · 异步 Checkpoint & 3FS/多级 KV 卸载 |
+| **06 · 吉瓦级算电协同与容错** | `infra/cluster-ops-energy.html` | 800V DC 供配电 (`P_loss=I²R`, `14.81×` 降流) · 液冷 DLC (`Q=ṁ·c_p·ΔT`) & PUE · 万卡故障注入自愈与 ETTR · Token 工厂经济学 (`$/M Tokens` · MFU · Goodput · SLO) |
+
+---
+
+## ⚖ 4. Token Factory 软硬件协同部署模拟器 (`simulator/`)
 
 支持将任意核验大模型与任意 10 大硬件平台配对（含 A vs B 双硬件同屏对比），实时计算：
 - 权重显存（优先采用 HuggingFace 实测 NVFP4/BF16 字节数）+ KV Cache + O(1) SSM/Mamba/DeltaNet 状态占用

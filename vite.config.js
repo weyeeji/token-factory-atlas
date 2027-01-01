@@ -66,6 +66,14 @@ export default defineConfig({
         // Unified Token Factory Home & Simulator
         main: resolve(__dirname, 'index.html'),
         simulator: resolve(__dirname, 'simulator/index.html'),
+        // AI Infra Full-Stack 3D Academy (Hub + 6 Interactive 3D Labs)
+        infraHub: resolve(__dirname, 'infra/index.html'),
+        infraParallelism: resolve(__dirname, 'infra/parallelism.html'),
+        infraInference: resolve(__dirname, 'infra/inference-engine.html'),
+        infraKernels: resolve(__dirname, 'infra/kernels-memory.html'),
+        infraSpecMoe: resolve(__dirname, 'infra/speculative-moe.html'),
+        infraNetworking: resolve(__dirname, 'infra/networking-fabric.html'),
+        infraEnergy: resolve(__dirname, 'infra/cluster-ops-energy.html'),
         // Hardware 3D Museum Portal + All 10 Platforms
         hardwarePortal: resolve(__dirname, 'hardware/index.html'),
         veraRubin: resolve(__dirname, 'hardware/vera-rubin-nvl72.html'),

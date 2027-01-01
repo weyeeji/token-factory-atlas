@@ -9,6 +9,7 @@ export const PLATFORMS = [
   { id: 'factory', label: '⚡ Token 工厂首页', short: '个人主页 & 全栈展厅', href: '../index.html', accent: '#38bdf8' },
   { id: 'home', label: '🏛️ 硬件博物馆总览', short: '10 大平台全景对比', href: './index.html', accent: '#00f5d4' },
   { id: 'models', label: '🧠 模型 3D 图谱', short: 'GLM / Kimi / DS / Nemotron / Qwen', href: '../models/index.html', accent: '#818cf8' },
+  { id: 'infra', label: '📚 AI Infra 3D 全栈', short: '6 大交互实验室 · 24 项核心技术', href: '../infra/index.html', accent: '#10b981' },
   { id: 'simulator', label: '⚖ 协同部署模拟器', short: 'Model × Hardware Roofline', href: '../simulator/index.html', accent: '#f59e0b' },
   // 2026–2027 Flagships
   { id: 'rubin', label: 'NVIDIA Vera Rubin NVL72', short: 'NEW · HBM4 · NVLink 6 · 800V', href: './vera-rubin-nvl72.html', accent: '#76b900' },

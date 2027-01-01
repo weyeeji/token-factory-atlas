@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060a12" />
+  <meta name="description" content="AI INFRA 3D 全栈技术学院：从 800V 直流电力与液冷超节点到万亿参数推理引擎，6 大交互式 3D 实验室覆盖 24 项核心 AI 基础设施技术、精确物理公式与系统学习路径。" />
+  <title>AI INFRA 3D 全栈技术学院 · 从 800V 电力到万亿推理引擎 | Token Factory Atlas</title>
+  <link rel="stylesheet" href="/src/infra/infraHub.css" />
+</head>
+<body id="top" data-theme="dark">
+  <!-- Unified Sticky Top Navigation Bar -->
+  <header class="tf-nav">
+    <div class="tf-nav-inner">
+      <a class="tf-brand" href="../index.html">
+        <span class="tf-brand-mark">TF</span>
+        <span class="tf-brand-text">
+          <span class="tf-brand-name">WEYEE · TOKEN FACTORY ATLAS</span>
+          <span class="tf-brand-sub">AI INFRA 3D FULL-STACK ACADEMY</span>
+        </span>
+      </a>
+
+      <nav class="tf-nav-links" aria-label="主导航">
+        <a class="tf-nav-link" href="../index.html">⚡ Token 工厂首页</a>
+        <a class="tf-nav-link" href="../hardware/index.html">🏛️ 10 大硬件 3D</a>
+        <a class="tf-nav-link" href="../models/index.html">🧠 22 模型 3D</a>
+        <a class="tf-nav-link active" href="./index.html">📚 AI Infra 3D 全栈 <span class="nav-count">6 馆 / 24 技</span></a>
+        <a class="tf-nav-link" href="../simulator/index.html">⚖ 协同模拟器</a>
+      </nav>
+
+      <div class="tf-nav-actions">
+        <button type="button" id="btn-theme" class="tf-icon-btn" aria-label="切换浅色或深色蓝图模式">☀ 浅色蓝图</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ih-main">
+    <!-- Section 1: Hero with Live Interactive 3D Full-Stack Tower -->
+    <section class="ih-hero" aria-label="AI Infra 3D 全栈技术学院主展台">
+      <div class="ih-hero-left">
+        <div class="ih-eyebrow">
+          <span class="ih-live-dot"></span>
+          <span>AI INFRA 3D FULL-STACK ACADEMY · 6 LABS · 24 TECHNOLOGIES</span>
+        </div>
+
+        <h1 class="ih-hero-title">
+          AI INFRA 3D 全栈技术学院<br />
+          从 <span class="hl-rose">800V 电力</span> 到 <span class="hl-amber">万亿推理引擎</span>
+        </h1>
+
+        <p class="ih-hero-sub">
+          拒绝碎片化概念堆砌——把吉瓦级 AI Token 工厂的 <strong>6 大核心技术层</strong> 拆解为可旋转、可调参、实时演化的 WebGL 3D 交互实验室。
+          从底层 <span class="mono">800V DC</span> 与液冷热力学出发，贯通 GPU 显存金字塔与 <span class="mono">FlashAttention</span>、硅光 <span class="mono">RDMA</span> 织网、
+          <span class="mono">5D</span> 分布式并行、推理引擎 <span class="mono">Paged/PD</span> 分离，直抵投机解码与万亿 MoE Token 经济学。
+        </p>
+
+        <div class="ih-kpi-grid">
+          <div class="ih-kpi">
+            <span class="ih-kpi-val">6 <em>大 3D 实验室</em></span>
+            <span class="ih-kpi-lbl">覆盖 AI Infra 全技术栈，实时滑块推演物理瓶颈</span>
+          </div>
+          <div class="ih-kpi">
+            <span class="ih-kpi-val">24 <em>项核心技术</em></span>
+            <span class="ih-kpi-lbl">并行通信 · 推理内核 · 算子量化 · 稀疏 · 网络 · 算电</span>
+          </div>
+          <div class="ih-kpi">
+            <span class="ih-kpi-val">Layer 1 → 6</span>
+            <span class="ih-kpi-lbl">悬停或点击右侧 3D 架构塔，联动定位并直达对应实验馆</span>
+          </div>
+          <div class="ih-kpi">
+            <span class="ih-kpi-val">100% <em>公式核验</em></span>
+            <span class="ih-kpi-lbl">每一项技术配套第一性原理公式、量化指标与直觉剖析</span>
+          </div>
+        </div>
+
+        <div class="ih-cta-row">
+          <a class="ih-btn ih-btn-primary" href="./parallelism.html">从 Lab 01 启动 3D 学习 →</a>
+          <a class="ih-btn ih-btn-cyan" href="#labs-section">浏览全部 6 大实验室 ↓</a>
+          <a class="ih-btn" href="#tech-matrix">24 项技术速查矩阵</a>
+          <a class="ih-btn" href="#study-tracks">推荐学习路径</a>
+        </div>
+      </div>
+
+      <!-- Right: Live Interactive Three.js 6-Layer Full-Stack Tower -->
+      <div class="ih-tower-stage" aria-label="交互式 6 层 AI Infra 3D 全栈架构塔">
+        <div class="ih-stage-topbar">
+          <div class="ih-stage-controls">
+            <button type="button" id="btn-tower-explode" class="ih-stage-btn" aria-pressed="false">✦ 展开层级</button>
+            <button type="button" id="btn-tower-rotate" class="ih-stage-btn active" aria-pressed="true">⟳ 自动旋转</button>
+            <button type="button" id="btn-tower-reset" class="ih-stage-btn">🎯 重置视角</button>
+          </div>
+          <span class="ih-stage-hint">拖拽旋转 · 悬停高亮 · 点击定位 / 双击直达</span>
+        </div>
+
+        <div class="ih-tower-canvas-wrap" id="tower-canvas-wrap">
+          <div id="tower-3d-canvas" class="ih-tower-canvas"></div>
+          <div id="tower-labels-layer" class="ih-tower-labels"></div>
+        </div>
+
+        <!-- Quick Layer Strip -->
+        <div class="ih-layer-strip" id="tower-layer-strip" role="tablist" aria-label="快速选择 3D 全栈层级"></div>
+
+        <!-- Dynamic Active Layer HUD -->
+        <div class="ih-stage-hud" id="tower-hud">
+          <div class="ih-hud-main">
+            <span class="ih-hud-dot" id="hud-dot"></span>
+            <div class="ih-hud-text">
+              <div class="ih-hud-title" id="hud-title">Layer 6 · Lab 04 · 投机解码、MoE与稀疏KV</div>
+              <div class="ih-hud-meta" id="hud-meta">E[L] = (1 - α^(γ+1)) / (1 - α) · DeepEP · MLA/SSM/QSA</div>
+            </div>
+          </div>
+          <a class="ih-hud-jump" id="hud-jump" href="./speculative-moe.html">进入该 3D 实验室 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 6 Interactive 3D Labs Grid -->
+    <section class="ih-section" id="labs-section" aria-label="6 大 AI Infra 3D 交互实验室">
+      <div class="ih-sec-head">
+        <div>
+          <div class="ih-kicker">SIX INTERACTIVE 3D INFRASTRUCTURE LABORATORIES</div>
+          <h2 class="ih-sec-title">6 大 AI Infra 3D 交互实验室（覆盖 24 项端到端核心技术）</h2>
+          <p class="ih-sec-desc">按技术领域筛选或直接点击卡片进入 3D 实验室；悬停卡片将实时点亮顶部 3D 架构塔对应的技术层级。</p>
+        </div>
+
+        <div class="ih-filter-pills" id="lab-filters" role="tablist" aria-label="按技术领域筛选实验室">
+          <button type="button" class="ih-pill active" data-filter="all" role="tab" aria-selected="true">
+            全部 6 馆 <span class="ih-pill-cnt">24 技</span>
+          </button>
+          <button type="button" class="ih-pill" data-filter="training" role="tab" aria-selected="false">
+            训练系统 <span class="ih-pill-cnt">4 馆</span>
+          </button>
+          <button type="button" class="ih-pill" data-filter="inference" role="tab" aria-selected="false">
+            推理引擎与加速 <span class="ih-pill-cnt">3 馆</span>
+          </button>
+          <button type="button" class="ih-pill" data-filter="silicon-net" role="tab" aria-selected="false">
+            底层芯片与网络 <span class="ih-pill-cnt">2 馆</span>
+          </button>
+          <button type="button" class="ih-pill" data-filter="facility-ops" role="tab" aria-selected="false">
+            设施电力与运维 <span class="ih-pill-cnt">2 馆</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="labs-grid" class="ih-labs-grid"></div>
+    </section>
+
+    <!-- Section 3: 24-Technology Interactive Knowledge Matrix / Quick Lookup -->
+    <section class="ih-section" id="tech-matrix" aria-label="24 项 AI Infra 核心技术速查矩阵">
+      <div class="ih-sec-head">
+        <div>
+          <div class="ih-kicker">24-TECHNOLOGY INTERACTIVE KNOWLEDGE MATRIX</div>
+          <h2 class="ih-sec-title">AI Infra 24 项核心技术全景速查矩阵</h2>
+          <p class="ih-sec-desc">输入关键词实时检索痛点、公式或技术缩写（如 <span class="mono">ZeRO</span>、<span class="mono">PagedAttention</span>、<span class="mono">NVFP4</span>、<span class="mono">MLA</span>、<span class="mono">RDMA</span>、<span class="mono">800V</span>），一键直达对应 3D 交互演示。</p>
+        </div>
+      </div>
+
+      <div class="ih-matrix-shell">
+        <div class="ih-matrix-toolbar">
+          <div class="ih-search-wrap">
+            <span class="ih-search-icon" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              id="matrix-search"
+              class="ih-search-input"
+              placeholder="搜索 24 项技术名词、痛点、公式或架构（如 FlashAttention、DualPipe、DeepEP、CPO、PUE）..."
+              aria-label="搜索 24 项 AI Infra 核心技术"
+            />
+          </div>
+
+          <div class="ih-matrix-pills" id="matrix-layer-filters" role="tablist" aria-label="按全栈层级筛选技术">
+            <button type="button" class="ih-mpill active" data-layer="all">全部 24 项</button>
+            <button type="button" class="ih-mpill" data-layer="L1" style="--dot:#f43f5e;">L1 电力与容错</button>
+            <button type="button" class="ih-mpill" data-layer="L2" style="--dot:#76b900;">L2 算子与显存</button>
+            <button type="button" class="ih-mpill" data-layer="L3" style="--dot:#06b6d4;">L3 网络与存储</button>
+            <button type="button" class="ih-mpill" data-layer="L4" style="--dot:#6366f1;">L4 分布式并行</button>
+            <button type="button" class="ih-mpill" data-layer="L5" style="--dot:#10b981;">L5 推理引擎</button>
+            <button type="button" class="ih-mpill" data-layer="L6" style="--dot:#f59e0b;">L6 投机与 MoE</button>
+          </div>
+
+          <div class="ih-matrix-count mono" id="matrix-count">显示 24 / 24 项技术</div>
+        </div>
+
+        <div class="ih-table-wrap">
+          <table class="ih-table" aria-label="24 项 AI Infra 核心技术矩阵">
+            <thead>
+              <tr>
+                <th style="width:20%;">技术名词</th>
+                <th style="width:13%;">所属层级</th>
+                <th style="width:29%;">解决什么核心痛点</th>
+                <th style="width:25%;">核心公式 / 量化指标</th>
+                <th style="width:13%;">直达 3D 演示</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+          <div id="matrix-empty" class="ih-matrix-empty" hidden>
+            <p>未找到匹配的 AI Infra 技术条目，请尝试其他关键词或重置筛选条件。</p>
+            <button type="button" id="btn-reset-matrix" class="ih-btn ih-btn-cyan">重置筛选</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Recommended Study Tracks -->
+    <section class="ih-section" id="study-tracks" aria-label="推荐系统学习路径">
+      <div class="ih-sec-head">
+        <div>
+          <div class="ih-kicker">RECOMMENDED AI INFRA STUDY TRACKS</div>
+          <h2 class="ih-sec-title">三条黄金进阶路线：按角色高效打通 AI Infra 全栈</h2>
+          <p class="ih-sec-desc">无论你是刚入门的大模型工程师，还是专攻低延迟推理或万卡集群的架构师，按路线循序渐进即可在 3D 实验室中建立完整的系统物理直觉。</p>
+        </div>
+      </div>
+
+      <div id="tracks-grid" class="ih-tracks-grid"></div>
+    </section>
+  </main>
+
+  <footer class="ih-footer">
+    <div class="ih-footer-inner">
+      <div>WEYEE · AI INFRA 3D 全栈技术学院 · Token Factory Atlas · WebGL2 实时物理仿真与第一性原理公式核验</div>
+      <div class="ih-footer-links">
+        <a href="../index.html">Token 工厂首页</a>
+        <a href="../hardware/index.html">10 大硬件 3D</a>
+        <a href="../models/index.html">22 模型 3D</a>
+        <a href="../simulator/index.html">协同模拟器</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/infra/infraHub.js"></script>
+</body>
+</html>

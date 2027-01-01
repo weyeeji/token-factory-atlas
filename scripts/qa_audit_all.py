@@ -83,6 +83,13 @@ def main():
         "models/deepseek-v4.1-flash/index.html",
         "models/nvidia-nemotron/index.html",
         "models/qwen-evolution/index.html",
+        "infra/index.html",
+        "infra/parallelism.html",
+        "infra/inference-engine.html",
+        "infra/kernels-memory.html",
+        "infra/speculative-moe.html",
+        "infra/networking-fabric.html",
+        "infra/cluster-ops-energy.html",
     ]
     missing_pages = [p for p in expected_pages if not (DIST / p).exists()]
     print(f"[Pages] Expected {len(expected_pages)} core entry pages | missing: {len(missing_pages)}")
@@ -97,6 +104,8 @@ def main():
         ("src/data/unifiedCatalog.js", DIST),
         ("src/core/platformNav.js", DIST / "hardware"),
         ("src/portal.js", DIST / "hardware"),
+        ("src/infra/infraShell.js", DIST / "infra"),
+        ("src/infra/infraHub.js", DIST / "infra"),
     ]:
         jtxt = (ROOT / js_rel).read_text(encoding="utf-8")
         for url in js_href_re.findall(jtxt):

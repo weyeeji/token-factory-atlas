@@ -24,6 +24,7 @@
         <a class="tf-nav-link active" href="#top">首页总览</a>
         <a class="tf-nav-link" href="./hardware/index.html">硬件 3D 展厅 <span class="nav-count">10</span></a>
         <a class="tf-nav-link" href="./models/index.html">模型 3D 图谱 <span class="nav-count">5 馆 / 22</span></a>
+        <a class="tf-nav-link" href="./infra/index.html">AI Infra 3D <span class="nav-count">6 馆 / 24</span></a>
         <a class="tf-nav-link" href="./simulator/index.html">协同部署模拟器</a>
         <a class="tf-nav-link" href="#profile">科研与开源</a>
       </nav>
@@ -74,9 +75,10 @@
         </div>
 
         <div class="tf-cta-row">
-          <a class="tf-btn tf-btn-primary" href="./hardware/index.html">进入 10 大硬件 3D 展厅 →</a>
-          <a class="tf-btn tf-btn-cyan" href="./models/index.html">进入模型 3D 图谱 →</a>
-          <a class="tf-btn" href="./simulator/index.html">打开协同部署模拟器 ↗</a>
+          <a class="tf-btn tf-btn-primary" href="./infra/index.html">📚 AI Infra 全栈 3D 学院 (24技术) →</a>
+          <a class="tf-btn tf-btn-cyan" href="./hardware/index.html">10 大硬件 3D 展厅 →</a>
+          <a class="tf-btn" href="./models/index.html">22 款模型 3D 图谱 →</a>
+          <a class="tf-btn" href="./simulator/index.html">协同部署模拟器 ↗</a>
         </div>
       </div>
 
@@ -200,6 +202,62 @@
       </div>
 
       <div id="model-grid" class="tf-model-grid"></div>
+    </section>
+
+    <!-- Section 3C: AI Infra Full-Stack 3D Academy (6 Labs / 24 Core Technologies) -->
+    <section class="tf-section" id="infra-showcase" aria-label="AI Infra 全栈核心技术 3D 实验室">
+      <div class="tf-sec-head">
+        <div>
+          <div class="tf-kicker">EXHIBITION HALL III · AI INFRA 3D FULL-STACK ACADEMY (6 LABS · 24 TECHNOLOGIES)</div>
+          <h2 class="tf-sec-title">AI Infra 全栈核心技术 3D 交互实验室（6 馆 / 24 项技术）</h2>
+          <p class="tf-sec-desc">把 5D 并行、FlashAttention、Paged/RadixAttention、PD 分离、投机解码、MoE 通信重叠、Rail-Optimized RDMA、800V 算电与液冷容错，全部用实时动画 + 精确公式在 3D 空间讲透。</p>
+        </div>
+        <a class="tf-btn tf-btn-primary" href="./infra/index.html">进入 AI Infra 3D 全栈总图谱 →</a>
+      </div>
+
+      <div class="tf-model-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));">
+        <a class="tf-card" href="./infra/parallelism.html" style="text-decoration:none;color:inherit;--card-accent:#6366f1;">
+          <div class="tf-card-top"><span class="tf-badge" style="color:#818cf8;border-color:#6366f155;background:#6366f11a;">LAB 01 · TRAINING</span><span class="mono" style="font-size:11px;color:var(--muted);">5 套 3D 场景</span></div>
+          <h3 style="margin:8px 0 6px;font-size:17px;">分布式并行与集合通信</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.55;">DP/ZeRO-1/2/3 &amp; FSDP · TP+SP · PP 3D 时空流水线 (GPipe/1F1B/DualPipe) · EP &amp; CP (Ring Attention) · Ring vs Tree 原语。</p>
+          <div class="mono" style="font-size:11.5px;color:#818cf8;">16Ψ/N · (p-1)/(m+p-1) · 2(N-1)/N·M →</div>
+        </a>
+
+        <a class="tf-card" href="./infra/inference-engine.html" style="text-decoration:none;color:inherit;--card-accent:#10b981;">
+          <div class="tf-card-top"><span class="tf-badge" style="color:#34d399;border-color:#10b98155;background:#10b9811a;">LAB 02 · SERVING</span><span class="mono" style="font-size:11px;color:var(--muted);">4 套 3D 场景</span></div>
+          <h3 style="margin:8px 0 6px;font-size:17px;">大模型推理引擎内核</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.55;">Prefill GEMM vs Decode GEMV · Continuous Batching &amp; Chunked Prefill · Paged &amp; RadixAttention 3D 前缀树 · PD 分离架构。</p>
+          <div class="mono" style="font-size:11.5px;color:#34d399;">Ridge 281.25 · &lt;4% 碎片 · TTFT/TPOT 解耦 →</div>
+        </a>
+
+        <a class="tf-card" href="./infra/kernels-memory.html" style="text-decoration:none;color:inherit;--card-accent:#76b900;">
+          <div class="tf-card-top"><span class="tf-badge" style="color:#95e600;border-color:#76b90055;background:#76b9001a;">LAB 03 · KERNELS</span><span class="mono" style="font-size:11px;color:var(--muted);">4 套 3D 场景</span></div>
+          <h3 style="margin:8px 0 6px;font-size:17px;">GPU 算子、显存与微块量化</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.55;">HBM→L2→SRAM→Reg+TMA 金字塔 · FlashAttention-1/2/3/4 Tiling &amp; Online Softmax · BF16/FP8/MXFP4/NVFP4 · 算子融合 &amp; CUDA Graph。</p>
+          <div class="mono" style="font-size:11.5px;color:#95e600;">O(N²)→O(N) · NVFP4 4.50b · 2.89× Graph →</div>
+        </a>
+
+        <a class="tf-card" href="./infra/speculative-moe.html" style="text-decoration:none;color:inherit;--card-accent:#f59e0b;">
+          <div class="tf-card-top"><span class="tf-badge" style="color:#fbbf24;border-color:#f59e0b55;background:#f59e0b1a;">LAB 04 · ACCELERATION</span><span class="mono" style="font-size:11px;color:var(--muted);">3 套 3D 场景</span></div>
+          <h3 style="margin:8px 0 6px;font-size:17px;">投机解码、MoE 与稀疏 KV</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.55;">Draft-Verify / EAGLE 树 / MTP 无损验收 · DeepEP 双微批通信掩盖与 EPLB 热点均衡 · 1M 上下文 MHA→GQA→MLA→SSM→QSA 坍缩。</p>
+          <div class="mono" style="font-size:11.5px;color:#fbbf24;">E[L]=(1-α^(γ+1))/(1-α) · 2,935× KV 压缩 →</div>
+        </a>
+
+        <a class="tf-card" href="./infra/networking-fabric.html" style="text-decoration:none;color:inherit;--card-accent:#06b6d4;">
+          <div class="tf-card-top"><span class="tf-badge" style="color:#22d3ee;border-color:#06b6d455;background:#06b6d41a;">LAB 05 · FABRIC &amp; IO</span><span class="mono" style="font-size:11px;color:var(--muted);">4 套 3D 场景</span></div>
+          <h3 style="margin:8px 0 6px;font-size:17px;">万卡集群网络与存储 I/O</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.55;">2m 无源铜缆 vs LPO/CPO 硅光 · Fat-Tree &amp; Rail-Optimized 轨优化 · GPUDirect RDMA &amp; Packet Spraying · 异步 Checkpoint &amp; 3FS/KV 卸载。</p>
+          <div class="mono" style="font-size:11.5px;color:#22d3ee;">k³/4 Clos · 1-Hop Rail · 99.9% Goodput →</div>
+        </a>
+
+        <a class="tf-card" href="./infra/cluster-ops-energy.html" style="text-decoration:none;color:inherit;--card-accent:#f43f5e;">
+          <div class="tf-card-top"><span class="tf-badge" style="color:#fb7185;border-color:#f43f5e55;background:#f43f5e1a;">LAB 06 · TOKEN FACTORY</span><span class="mono" style="font-size:11px;color:var(--muted);">4 套 3D 场景</span></div>
+          <h3 style="margin:8px 0 6px;font-size:17px;">吉瓦级算电协同、液冷与容错</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.55;">800V DC 供配电与 I²R 铜耗革命 · 液冷 DLC 热力循环与 PUE 拆解 · 万卡故障注入自愈与 ETTR · Token 经济学 ($/M Tokens · MFU · SLO)。</p>
+          <div class="mono" style="font-size:11.5px;color:#fb7185;">14.81× 降流 · Q=ṁ·c_p·ΔT · 96% ETTR →</div>
+        </a>
+      </div>
     </section>
 
     <!-- Section 4: Live Embedded Model x Hardware Co-Design Simulator Preview -->
