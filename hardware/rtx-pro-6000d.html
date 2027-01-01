@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NVIDIA RTX PRO 6000D — 3D GPU 拆解、SM 微架构、多机 8卡互联与 GLM-5.4 全栈部署沙盘</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    .sim-hud-bar {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(820px, calc(100vw - 680px));
+      min-width: 440px;
+      background: rgba(10, 17, 28, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(118, 185, 0, 0.38);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+    }
+    .sim-hud-bar.hidden { display: none; }
+    .sim-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .sim-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #95e600;
+      white-space: nowrap;
+    }
+    .sim-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sim-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .sim-btn:hover {
+      border-color: rgba(149, 230, 0, 0.65);
+      color: #fff;
+    }
+    .sim-btn.active {
+      background: rgba(118, 185, 0, 0.24);
+      border-color: #95e600;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(118, 185, 0, 0.28);
+    }
+    .sim-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .sim-detail {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+    .sim-detail strong { color: #f8fafc; }
+    @media (max-width: 1220px) {
+      .sim-hud-bar { width: calc(100vw - 40px); min-width: 0; top: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="callouts-layer"></div>
+    <div id="bandwidth-layer"></div>
+    <div id="hover-tooltip" class="hidden"></div>
+    <div id="sim-hud-bar" class="sim-hud-bar hidden"></div>
+
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="nv-badge">
+          <span class="nv-dot"></span>
+          <span>BLACKWELL GB202 · GPU + GLM-5.4 STUDIO</span>
+        </div>
+        <div class="brand-title">
+          <h1>RTX PRO 6000D</h1>
+          <span class="brand-sub">单卡 3D 拆解 · SM 微架构 · 多机 8卡互联 · GLM-5.4 全栈推理</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="card"><span class="tab-icon">▣</span> 单卡 3D 拆解</button>
+        <button class="mode-tab" data-mode="die_sm"><span class="tab-icon">❖</span> GB202 &amp; SM 解剖</button>
+        <button class="mode-tab" data-mode="cluster"><span class="tab-icon">⇄</span> 多台 8卡互联</button>
+        <button class="mode-tab" data-mode="glm54_flow"><span class="tab-icon">🚀</span> GLM-5.4 &amp; PD分离</button>
+      </nav>
+
+      <div class="top-right-group">
+        <div class="top-metrics">
+          <div class="metric-pill"><span class="m-val">156 SM</span><span class="m-lbl">GB202 · 624 TC</span></div>
+          <div class="metric-pill"><span class="m-val">84GB GDDR7</span><span class="m-lbl">1.57 TB/s (非HBM)</span></div>
+          <div class="metric-pill"><span class="m-val">PCIe5 ×16</span><span class="m-lbl">无 NVLink · 400W</span></div>
+          <div class="metric-pill accent"><span class="m-val">GLM-5.4</span><span class="m-lbl">754B · PD 分离</span></div>
+        </div>
+        <button class="specs-trigger-btn guide-btn" data-open-specs="guide"><span>🎓</span> 4步导览</button>
+        <button class="specs-trigger-btn" data-open-specs="sm_deep"><span>🔬</span> 原理手册</button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">爆炸视图控制 · EXPLODE</span>
+          <span class="explode-value" id="explode-pct">68%</span>
+        </div>
+        <input type="range" id="explode-slider" min="0" max="100" value="68" step="1" class="nv-slider" />
+        <div class="preset-row">
+          <button class="chip-btn" data-explode="0">装配 0%</button>
+          <button class="chip-btn" data-explode="50">半展开 50%</button>
+          <button class="chip-btn" data-explode="100">全爆炸 100%</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">可视化图层 · OVERLAYS</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item highlight-toggle">
+            <input type="checkbox" id="toggle-bandwidth" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">⚡ 互联与显存带宽图谱 <em class="tag-new">BW</em></span>
+          </label>
+          <div class="bw-filter-bar">
+            <button class="bw-fbtn active" data-bw-filter="all">全部</button>
+            <button class="bw-fbtn" data-bw-filter="memory">GDDR7/L2</button>
+            <button class="bw-fbtn" data-bw-filter="compute">SM/算力</button>
+            <button class="bw-fbtn" data-bw-filter="pcie">PCIe Switch</button>
+            <button class="bw-fbtn" data-bw-filter="network">400G RDMA</button>
+          </div>
+          <div class="quick-doc-row">
+            <button class="topo-quick-btn" data-open-specs="glm_split">🧩 GLM-5.4 切分</button>
+            <button class="topo-quick-btn accent-purple" data-open-specs="batch_pd">📦 长尾 &amp; PD分离</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="toggle-xray" /><span class="toggle-box"></span><span class="toggle-text">外壳透视 X-Ray</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-coolant" checked /><span class="toggle-box"></span><span class="toggle-text">风道 / 请求 / P2P 粒子流</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-nvlink" checked /><span class="toggle-box"></span><span class="toggle-text">显存 / Tensor / RDMA 信号流</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-callouts" checked /><span class="toggle-box"></span><span class="toggle-text">3D 结构标注</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-autorotate" /><span class="toggle-box"></span><span class="toggle-text">自动巡展旋转</span></label>
+        </div>
+      </div>
+
+      <div class="panel-section nav-section">
+        <div class="section-header"><span class="section-title" id="left-list-title">GPU 硬件与推理架构层级</span></div>
+        <div class="hierarchy-list" id="hierarchy-list"></div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <div class="insp-badge" id="insp-category">BLACKWELL PCIE · RTX PRO 6000D</div>
+          <h2 id="insp-title">NVIDIA RTX PRO 6000D</h2>
+          <p class="insp-subtitle" id="insp-subtitle">84GB GDDR7 ECC · 156 SM · 无 NVLink</p>
+        </div>
+      </div>
+      <div class="inspector-body">
+        <div class="spec-grid" id="insp-specs"></div>
+        <div class="insp-desc" id="insp-desc"></div>
+        <div class="insp-subparts-wrap" id="insp-subparts-wrap">
+          <div class="section-title" style="margin-bottom:8px;">点击高亮核心组件 · SUB-ASSEMBLIES</div>
+          <div class="subparts-list" id="insp-subparts"></div>
+        </div>
+      </div>
+      <div class="inspector-footer" id="insp-actions"></div>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="cam-controls">
+        <button class="cam-btn" data-cam="front">正视图 Front</button>
+        <button class="cam-btn" data-cam="rear">背视图 Rear</button>
+        <button class="cam-btn active" data-cam="iso">轴测视角 3/4 Iso</button>
+        <button class="cam-btn" data-cam="side">侧视图 Side</button>
+        <button class="cam-btn" data-cam="top">俯视图 Top</button>
+        <span class="divider"></span>
+        <button class="cam-btn highlight" id="btn-reset-view">↺ 重置视角</button>
+      </div>
+      <div class="hint-text"><span>左键旋转</span> · <span>右键平移</span> · <span>滚轮缩放</span> · <span>单击选中 / 双击钻入芯片或集群视图</span></div>
+    </footer>
+
+    <div id="specs-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <div>
+            <div class="insp-badge">FULL-STACK ARCHITECTURE DEEP DIVE · RTX PRO 6000D × GLM-5.4</div>
+            <h2>RTX PRO 6000D GPU 微架构与 GLM-5.4 大模型部署全景手册</h2>
+            <p class="modal-sub">GDDR7 vs HBM 真相 · SM/Warp/TMA/L2 加载计算全链路 · 无 NVLink 多机 8卡组网 · GLM-5.4 切分、Prefill/Decode、批处理、长尾与 PD 分离</p>
+          </div>
+          <button id="close-specs-modal" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="specs-modal-tabs"></div>
+        <div class="modal-content" id="specs-modal-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/platforms/rtx6000d/rtx6000dMain.js"></script>
+</body>
+</html>

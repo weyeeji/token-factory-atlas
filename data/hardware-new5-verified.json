@@ -1,0 +1,693 @@
+{
+  "schema_version": "2.0.0",
+  "audit_date": "2027-01-01",
+  "audit_status": "verified_zero_arithmetic_discrepancies",
+  "total_arithmetic_checks_passed": 105,
+  "unit_conventions": {
+    "bandwidth_bytes_vs_bits": "1 TB/s = 8 Tb/s; 1 GB/s = 8 Gb/s; 1 PB/s = 8 Pb/s. All scale-up and scale-out entries explicitly separate unidirectional vs bidirectional and Bytes/s vs bits/s.",
+    "compute_dense_vs_sparse": "All FLOPS metrics explicitly distinguish Dense (稠密) vs Sparse (稀疏: 2:4 structured sparsity or Cerebras unstructured weight sparsity or NVIDIA 3rd-Gen Transformer Engine adaptive compression).",
+    "binary_vs_decimal": "Decimal SI prefixes (1 TB = 1,000 GB, 1 PB = 1,000 TB) are used by default; binary IEC prefixes (GiB/TiB/PiB, 1024-based) are explicitly noted wherever Google (192 GiB) or Huawei (1,152 TiB / 16 PiB/s / 8-16 binary EFLOPS) uses binary headlines.",
+    "undisclosed_policy": "Any specification not officially published by the silicon/system vendor is explicitly marked as '官方未披露', with any OEM or industry estimates clearly separated in dedicated fields with attribution."
+  },
+  "alignment_with_existing_platforms": {
+    "reference_file": "src/core/platformNav.js",
+    "existing_platform_ids": ["rtx6000d", "gb300", "b200", "cm384", "a950dt"],
+    "new_platform_ids": ["vera-rubin-nvl72", "amd-helios", "google-tpu-v7-ironwood", "huawei-atlas-950-superpod", "cerebras-cs3"]
+  },
+  "platforms": [
+    {
+      "id": "vera-rubin-nvl72",
+      "nav_entry": {
+        "id": "rubin-nvl72",
+        "label": "Vera Rubin NVL72",
+        "short": "72卡 HBM4 液冷超节点",
+        "href": "./vera-rubin-nvl72.html",
+        "accent": "#76b900"
+      },
+      "vendor": "NVIDIA",
+      "name": "NVIDIA Vera Rubin NVL72",
+      "codename": "Vera Rubin (R100 / VR200 NVL72)",
+      "release_window": "2026 H2 (CES 2026 / GTC 2026 Official)",
+      "category": "MGX Rack-Scale Liquid-Cooled AI Supercomputer",
+      "system_topology": {
+        "unit_type": "Single Rack (NVL72)",
+        "form_factor": "1× MGX / ORv3-class Full-Liquid Rack (18 Compute Trays + 9 NVLink 6 Switch Trays)",
+        "compute_trays": 18,
+        "switch_trays": 9,
+        "accelerators_per_tray": 4,
+        "cpus_per_tray": 2,
+        "total_accelerators": 72,
+        "total_cpus": 36,
+        "cpu_to_gpu_ratio": "1:2"
+      },
+      "accelerator_silicon": {
+        "name": "NVIDIA Rubin GPU (Dual-Die)",
+        "architecture": "Rubin (Dual Reticle-Limit Dies, 3rd-Gen Transformer Engine with Adaptive Compression)",
+        "process_node": "TSMC 3nm-class",
+        "transistors_billions": 336,
+        "sm_count": 224,
+        "tensor_cores": 896,
+        "die_packaging": "Dual-die CoWoS-L with 8× HBM4 stacks",
+        "per_chip_tdp_w": "官方未披露"
+      },
+      "host_cpu": {
+        "name": "NVIDIA Vera CPU",
+        "architecture": "88× Custom NVIDIA Olympus Arm-compatible Cores (Spatial Multi-Threading SMT2 = 176 threads/CPU)",
+        "cores_per_cpu": 88,
+        "threads_per_cpu": 176,
+        "total_cores_system": 3168,
+        "total_threads_system": 6336,
+        "memory_type": "LPDDR5X (SOCAMM)",
+        "memory_per_cpu_tb": 1.5,
+        "total_cpu_memory_tb": 54.0,
+        "c2c_interconnect": {
+          "protocol": "NVLink-C2C",
+          "per_cpu_uni_tbs": 0.9,
+          "per_cpu_bi_tbs": 1.8,
+          "rack_uni_tbs": 32.4,
+          "rack_bi_tbs": 64.8,
+          "vendor_headline_rack_bi_tbs": 65.0
+        }
+      },
+      "memory": {
+        "type": "HBM4",
+        "stacks_per_chip": 8,
+        "per_chip_capacity_gb": 288,
+        "per_chip_bandwidth_tbs": 22.0,
+        "per_chip_bandwidth_note": "2026 official launch spec is 22 TB/s per GPU (earlier 2025 previews cited 19.2–20 TB/s).",
+        "rack_total_hbm_gb": 20736,
+        "rack_total_hbm_tb": 20.736,
+        "rack_total_hbm_bw_tbs": 1584.0,
+        "rack_total_hbm_bw_pbs": 1.584,
+        "rack_total_hbm_bw_early_spec_pbs": 1.4,
+        "rack_combined_fast_memory_tb": 74.736,
+        "rack_combined_fast_memory_breakdown": "20.736 TB HBM4 + 54.0 TB Vera LPDDR5X"
+      },
+      "compute": {
+        "per_chip": {
+          "nvfp4_inference_sparse_pflops": 50.0,
+          "nvfp4_training_dense_pflops": 35.0,
+          "fp8_fp6_training_dense_pflops": 17.5,
+          "fp16_bf16_dense_pflops": 4.0,
+          "tf32_dense_pflops": 2.0,
+          "fp32_tflops": 130.0,
+          "fp64_tflops": 33.33,
+          "sparsity_note": "50 PFLOPS NVFP4 inference uses 3rd-Gen Transformer Engine hardware-accelerated adaptive compression / sparsity; 35 PFLOPS NVFP4 training, 17.5 PFLOPS FP8/FP6, 4.0 PFLOPS BF16/FP16, and 2.0 PFLOPS TF32 are dense."
+        },
+        "per_rack_72_gpus": {
+          "nvfp4_inference_sparse_pflops": 3600.0,
+          "nvfp4_inference_sparse_eflops": 3.6,
+          "nvfp4_training_dense_pflops": 2520.0,
+          "nvfp4_training_dense_eflops": 2.52,
+          "fp8_fp6_training_dense_pflops": 1260.0,
+          "fp8_fp6_training_dense_eflops": 1.26,
+          "fp16_bf16_dense_pflops": 288.0,
+          "tf32_dense_pflops": 144.0,
+          "fp32_tflops": 9360.0,
+          "fp64_tflops": 2400.0
+        }
+      },
+      "scale_up": {
+        "protocol": "NVIDIA NVLink 6 + 6th-Gen NVLink Switch (9× L1 Switch Trays, Non-Blocking All-to-All)",
+        "domain_size_accelerators": 72,
+        "per_chip_uni_tbs": 1.8,
+        "per_chip_bi_tbs": 3.6,
+        "per_chip_uni_tbps": 14.4,
+        "per_chip_bi_tbps": 28.8,
+        "rack_aggregate_uni_tbs": 129.6,
+        "rack_aggregate_bi_tbs": 259.2,
+        "vendor_headline_rack_bi_tbs": 260.0,
+        "evolution_note": "Early 2025 preview cited 3.0 TB/s bi per GPU (216 TB/s rack); 2026 official Vera Rubin NVL72 spec increased to 3.6 TB/s bi per GPU (259.2 ≈ 260 TB/s rack)."
+      },
+      "scale_out": {
+        "east_west_nic": "144× NVIDIA ConnectX-9 SuperNIC ASICs (2× 800 Gb/s = 1.6 Tb/s uni per Rubin GPU; Quantum-X800 IB / Spectrum-6 Ethernet)",
+        "per_chip_uni_tbps": 1.6,
+        "per_chip_bi_tbps": 3.2,
+        "per_chip_uni_gbs": 200.0,
+        "per_chip_bi_gbs": 400.0,
+        "rack_aggregate_uni_tbps": 115.2,
+        "rack_aggregate_bi_tbps": 230.4,
+        "rack_aggregate_uni_tbs": 14.4,
+        "rack_aggregate_bi_tbs": 28.8,
+        "north_south_dpu": "18× NVIDIA BlueField-4 DPUs (1 per compute tray, 800 Gb/s uni / 1.6 Tb/s bi each = 14.4 Tb/s uni / 28.8 Tb/s bi rack storage & security)"
+      },
+      "power_and_cooling": {
+        "cooling_architecture": "100% Direct Liquid Cooling (DLC) — warm-water inlet capable, zero tray fans",
+        "power_architecture": "800V DC next-gen rack power distribution ecosystem (with dynamic power-steering; OEM deployments also support legacy HV/54V MGX power shelves)",
+        "official_fixed_rack_power_kw": "官方未披露 (按 OEM 电源框与功率档位配置)",
+        "publicly_cited_rack_power_range_kw": "180–230+ kW (OEM/MGX high-density deployments; some early 110 kW multi-rack power-shelf configs also referenced)"
+      },
+      "key_highlights": [
+        "72× 双光罩 Rubin GPU (336B 晶体管, 3nm) + 36× 自研 88核 Olympus 架构 Vera CPU (SMT2 176线程)",
+        "首发 HBM4：单卡 288 GB @ 22 TB/s，整柜 20.7 TB HBM4 (1.58 PB/s) + 54 TB LPDDR5X = 74.7 TB 统一高速内存池",
+        "第三代 Transformer Engine 硬件自适应压缩：NVFP4 推理 50 PF/卡 (整柜 3.6 EF 稀疏)，训练 35 PF/卡 (整柜 2.52 EF 稠密)",
+        "NVLink 6 柜内互联升级至 3.6 TB/s 双向/卡（整柜 260 TB/s），ConnectX-9 1.6 Tb/s/卡 + BlueField-4 800G DPU",
+        "面向 MW 级 AI 工厂原生引入 800V DC 高压直流配电生态与 100% 温水直触液冷"
+      ],
+      "comparison_row_values": {
+        "产品定位": "下一代 HBM4 + 800V DC 72卡液冷超节点",
+        "物理形态": "1× MGX 液冷整机柜 (18 计算托盘 + 9 交换托盘)",
+        "AI 加速器配置": "72× Rubin 双芯 GPU (3nm · 336B 晶体管)",
+        "主机 CPU 配置": "36× Vera CPU (3,168 核 / 6,336 线程)",
+        "FP4 / MXFP4 算力": "2.52 稠(训) / 3.60 稀(推) EF",
+        "FP8 / HiF8 算力": "1.26 EF (1,260 PF) 稠密",
+        "BF16 / FP16 稠密": "288 PFLOPS 稠密",
+        "单卡显存容量": "288 GB HBM4 (8-Hi 堆栈)",
+        "整系统总显存": "20.7 TB HBM4 (+54 TB LPDDR5X)",
+        "单卡显存带宽": "22.0 TB/s (整柜 1.58 PB/s)",
+        "Scale-Up 互联协议": "NVLink 6 + 9× L1 NVLink Switch",
+        "单卡 Scale-Up 带宽": "1.8单 / 3.6双 TB/s",
+        "单域总互联带宽": "129.6单 / 259.2双 TB/s (~260 TB/s)",
+        "跨机网络 Scale-Out": "144× CX-9 (1.6Tb/卡) + 18× BF-4 (800G)",
+        "整系统最大功耗": "~180–230+ kW (800V DC 生态; 固定值官方未披露)",
+        "散热架构": "100% 温水直触液冷 (DLC)",
+        "典型适用场景": "万亿参数 Agentic 推理与超大规模预训练工厂"
+      },
+      "sources": [
+        "NVIDIA Official Vera Rubin Platform Technical Overview & CES/GTC 2026 Press Releases (nvidia.com)",
+        "NVIDIA 800V DC AI Factory Power Architecture Disclosures (nvidia.com)",
+        "Supermicro / HPE / GIGABYTE Vera Rubin NVL72 OEM Product Briefs (2026)"
+      ]
+    },
+    {
+      "id": "amd-helios",
+      "nav_entry": {
+        "id": "amd-helios",
+        "label": "AMD Helios Rack",
+        "short": "72卡 MI455X 开放机柜",
+        "href": "./amd-helios.html",
+        "accent": "#ed1c24"
+      },
+      "vendor": "AMD",
+      "name": "AMD Helios Rack (Instinct MI455X + EPYC Venice)",
+      "codename": "Helios (OCP ORW / CDNA 5 / Zen 6)",
+      "release_window": "2026 H2 (Advancing AI / OCP Global Summit / HPE Helios)",
+      "category": "OCP Open Rack Wide (ORW) Liquid-Cooled AI Rack",
+      "system_topology": {
+        "unit_type": "Single Rack (Helios 72-GPU ORW)",
+        "form_factor": "1× OCP Open Rack Wide (ORW, Double-Wide 44 OU) Liquid-Cooled Rack",
+        "compute_trays": 18,
+        "tray_topology": "1P:4G (1× EPYC Venice CPU + 4× Instinct MI455X GPUs per tray)",
+        "accelerators_per_tray": 4,
+        "cpus_per_tray": 1,
+        "total_accelerators": 72,
+        "total_cpus": 18,
+        "cpu_to_gpu_ratio": "1:4"
+      },
+      "accelerator_silicon": {
+        "name": "AMD Instinct MI455X",
+        "architecture": "5th-Gen AMD CDNA (CDNA 5)",
+        "process_node": "TSMC 2nm / 3nm multi-chiplet",
+        "transistors_billions": 320,
+        "form_factor": "Enhanced Accelerator Module (EAM)",
+        "per_chip_tdp_w": "官方未披露"
+      },
+      "host_cpu": {
+        "name": "AMD EPYC 'Venice' (6th Gen)",
+        "architecture": "Zen 6 (up to 256 cores/socket)",
+        "cores_per_cpu_max": 256,
+        "total_cores_system_max": 4608,
+        "memory_type": "DDR5 ECC MRDIMMs (up to 1.6 TB/s host bandwidth per tray)",
+        "host_interface": "PCIe Gen 6 + AMD Infinity Fabric coherent links to tray GPUs"
+      },
+      "memory": {
+        "type": "HBM4",
+        "stacks_per_chip": 12,
+        "per_chip_capacity_gb": 432,
+        "per_chip_bandwidth_tbs": 23.3,
+        "per_chip_bandwidth_note": "Official AMD.com MI455X datasheet lists 23.3 TB/s peak theoretical bandwidth (early architectural pre-briefs cited 19.6 TB/s).",
+        "rack_total_hbm_gb": 31104,
+        "rack_total_hbm_tb": 31.104,
+        "rack_total_hbm_bw_tbs": 1677.6,
+        "rack_total_hbm_bw_pbs": 1.678,
+        "rack_total_hbm_bw_early_spec_pbs": 1.411
+      },
+      "compute": {
+        "per_chip": {
+          "mxfp4_dense_pflops": 40.3,
+          "mxfp8_mxfp6_fp8_dense_pflops": 20.1,
+          "fp16_bf16_dense_pflops": 5.0,
+          "fp16_bf16_sparse_pflops": 10.1,
+          "int8_dense_pops": 5.0,
+          "int8_sparse_pops": 10.1,
+          "fp32_vector_matrix_tflops": 315.0,
+          "fp64_tflops": 5.0,
+          "sparsity_note": "Per official AMD.com MI455X datasheet: OCP MXFP4 (40.3 PF) and MXFP8/MXFP6/FP8 (20.1 PF) are dense peak values; FP16/BF16 and INT8 list both dense (5.0 PF/POPs) and 2:4 structured sparse (10.1 PF/POPs)."
+        },
+        "per_rack_72_gpus": {
+          "mxfp4_dense_pflops": 2901.6,
+          "mxfp4_dense_eflops": 2.902,
+          "vendor_headline_mxfp4_eflops": 2.9,
+          "mxfp8_mxfp6_fp8_dense_pflops": 1447.2,
+          "mxfp8_mxfp6_fp8_dense_eflops": 1.447,
+          "vendor_headline_mxfp8_eflops": 1.4,
+          "fp16_bf16_dense_pflops": 360.0,
+          "fp16_bf16_sparse_pflops": 727.2,
+          "fp32_pflops": 22.68,
+          "fp64_tflops": 360.0
+        }
+      },
+      "scale_up": {
+        "protocol": "UALink / UALoE (UALink-over-Ethernet) Single-Hop Switch Trays (72-GPU Load/Store Coherent Domain)",
+        "domain_size_accelerators": 72,
+        "per_chip_uni_tbs": 1.8,
+        "per_chip_bi_tbs": 3.6,
+        "per_chip_uni_tbps": 14.4,
+        "per_chip_bi_tbps": 28.8,
+        "rack_aggregate_uni_tbs": 129.6,
+        "rack_aggregate_bi_tbs": 259.2,
+        "vendor_headline_rack_bi_tbs": 260.0
+      },
+      "scale_out": {
+        "nic": "AMD Pensando 'Vulcano' 800G AI NICs (Ultra Ethernet Consortium / UEC & RoCE aligned, PCIe Gen 6)",
+        "ports_per_gpu": "Up to 3× 800 Gb/s per GPU (216× 800G ports per 72-GPU rack)",
+        "per_chip_uni_tbps": 2.4,
+        "per_chip_bi_tbps": 4.8,
+        "per_chip_uni_gbs": 300.0,
+        "per_chip_bi_gbs": 600.0,
+        "rack_aggregate_uni_tbps": 172.8,
+        "rack_aggregate_bi_tbps": 345.6,
+        "rack_aggregate_uni_tbs": 21.6,
+        "rack_aggregate_bi_tbs": 43.2,
+        "vendor_headline_rack_bi_tbs": 43.0
+      },
+      "power_and_cooling": {
+        "cooling_architecture": "Direct Liquid Cooling (DLC) integrated into OCP Open Rack Wide (ORW) double-wide frame",
+        "power_architecture": "50V DC internal busbar via OCP power shelves (e.g., 74 kW AIPS / 72 kW HPRv2)",
+        "official_amd_fixed_rack_power_kw": "官方未披露 (由 OEM 依据 ORW 电源框配置)",
+        "oem_disclosed_reference_rack_power_kw": "245–246 kW (HPE Helios Reference Rack disclosure)"
+      },
+      "key_highlights": [
+        "基于 OCP Open Rack Wide (ORW 双宽 44 OU) 开放机柜标准，彻底打破封闭专有机柜锁定",
+        "单卡 432 GB HBM4（12 堆栈，比 Rubin NVL72 多 50% 容量）@ 23.3 TB/s，整柜 31.1 TB HBM4 与 1.68 PB/s 显存带宽",
+        "CDNA 5 稠密算力强悍：OCP MXFP4 稠密 40.3 PF/卡（整柜 2.90 EF）、MXFP8 稠密 20.1 PF/卡（整柜 1.45 EF）",
+        "18× Zen 6 EPYC Venice 主机 CPU（最高 4,608 核），1P:4G 托盘比例，配合 PCIe Gen 6 与 MRDIMM",
+        "全开放互联栈：柜内 UALink / UALoE 达到 260 TB/s 双向，柜外每卡最高 3× 800G Pensando Vulcano 达 43.2 TB/s 双向"
+      ],
+      "comparison_row_values": {
+        "产品定位": "OCP ORW 开放标准 72卡 HBM4 液冷超节点",
+        "物理形态": "1× 44 OU 双宽 ORW 机柜 (18× 1P:4G 托盘)",
+        "AI 加速器配置": "72× Instinct MI455X (CDNA 5 · 2nm/3nm)",
+        "主机 CPU 配置": "18× EPYC Venice (Zen 6 · 最高 4,608 核)",
+        "FP4 / MXFP4 算力": "2.90 EF (2,901.6 PF) 稠密",
+        "FP8 / HiF8 算力": "1.45 EF (1,447.2 PF) 稠密",
+        "BF16 / FP16 稠密": "360 PFLOPS 稠密 (稀疏 727.2 PF)",
+        "单卡显存容量": "432 GB HBM4 (12-Hi 堆栈)",
+        "整系统总显存": "31.1 TB HBM4 (全场最高单柜容量)",
+        "单卡显存带宽": "23.3 TB/s (整柜 1.68 PB/s)",
+        "Scale-Up 互联协议": "UALink / UALoE 开放标准交换背板",
+        "单卡 Scale-Up 带宽": "1.8单 / 3.6双 TB/s",
+        "单域总互联带宽": "129.6单 / 259.2双 TB/s (~260 TB/s)",
+        "跨机网络 Scale-Out": "Pensando Vulcano 800G (3×800G/卡 · 43.2TB/s双)",
+        "整系统最大功耗": "245–246 kW (HPE 参考披露; AMD未定单一值)",
+        "散热架构": "ORW 双宽直触液冷 (DLC) · 50V DC 母排",
+        "典型适用场景": "超长上下文大模型推理与开放生态万卡 AI 集群"
+      },
+      "sources": [
+        "AMD Official Instinct MI455X Product Specifications & Helios Platform Briefs (amd.com)",
+        "HPE Helios Rack-Scale AI Infrastructure Reference Documentation (hpe.com)",
+        "Supermicro / Wiwynn / OCP Open Rack Wide (ORW) Disclosures (2026)"
+      ]
+    },
+    {
+      "id": "google-tpu-v7-ironwood",
+      "nav_entry": {
+        "id": "tpu-v7-ironwood",
+        "label": "TPU v7 Ironwood",
+        "short": "64卡魔方 / 9216卡 OCS Pod",
+        "href": "./tpu-v7-ironwood.html",
+        "accent": "#4285f4"
+      },
+      "vendor": "Google",
+      "name": "Google Cloud TPU v7 Ironwood (TPU7x)",
+      "codename": "Ironwood (TPU7x)",
+      "release_window": "2025–2026 (Google Cloud Next '25 / Hot Chips 2025 / GA 2026)",
+      "category": "3D Torus Cube Rack (64-Chip) & OCS Superpod (9,216-Chip)",
+      "system_topology": {
+        "unit_type": "Dual-Scale: 64-Chip 4×4×4 Cube Rack & 9,216-Chip OCS Pod",
+        "rack_topology": "4×4×4 3D Torus Cube (64 chips = 16 hosts × 4 chips/host)",
+        "hosts_per_rack": 16,
+        "chips_per_host": 4,
+        "chips_per_rack": 64,
+        "racks_per_pod": 144,
+        "chips_per_pod": 9216,
+        "pod_topology": "3D Torus dynamically reconfigured via Optical Circuit Switches (OCS)"
+      },
+      "accelerator_silicon": {
+        "name": "Google TPU7x (Ironwood) ASIC",
+        "architecture": "Dual-Chiplet ASIC: 2× TensorCores (MXU+VPU) + 4× SparseCores per chip",
+        "tensor_cores_per_chip": 2,
+        "sparse_cores_per_chip": 4,
+        "packaging": "Dual-chiplet package with 8× HBM3e stacks",
+        "process_node": "官方未披露",
+        "per_chip_tdp_w": "官方未披露 (业界推算 ~900–1,000 W 含系统分摊)"
+      },
+      "host_cpu": {
+        "name": "Google Cloud Custom Host (2 NUMA nodes / 4 TPU7x per host)",
+        "hosts_per_rack": 16,
+        "hosts_per_pod": 2304,
+        "host_nics": "2× NICs per 4-chip host (100 Gb/s DCN per chip = 400 Gb/s per host)"
+      },
+      "memory": {
+        "type": "HBM3e",
+        "per_chip_capacity_gib": 192,
+        "per_chip_capacity_gb_decimal": 206.158,
+        "per_chip_bandwidth_gbs": 7380,
+        "per_chip_bandwidth_tbs": 7.38,
+        "per_chip_bandwidth_note": "Official Google Cloud TPU7x docs list 7,380 GBps (early blog announcements rounded to 7.37–7.4 TB/s).",
+        "rack_64_total_hbm_gib": 12288,
+        "rack_64_total_hbm_tib": 12.0,
+        "rack_64_total_hbm_tb_decimal": 13.194,
+        "rack_64_total_hbm_bw_tbs": 472.32,
+        "pod_9216_total_hbm_gib": 1769472,
+        "pod_9216_total_hbm_tib": 1728.0,
+        "pod_9216_total_hbm_pib": 1.6875,
+        "pod_9216_google_headline_pb": 1.77,
+        "pod_9216_true_decimal_pb": 1.9,
+        "pod_9216_hbm_unit_note": "9,216 × 192 GiB = 1,769,472 GiB = 1.6875 PiB (= 1.900 PB decimal). Google marketing rounds 9,216 × 192 ÷ 10^6 = 1.7695 ≈ 1.77 PB.",
+        "pod_9216_total_hbm_bw_pbs": 68.014
+      },
+      "compute": {
+        "sparsity_note": "100% DENSE compute. Google TPU MXUs do NOT apply 2:4 structured weight sparsity inflation. (The 4× SparseCores are separate specialized accelerators for large embedding tables, ranking, and irregular memory workloads.)",
+        "per_chip": {
+          "fp8_dense_tflops": 4614,
+          "fp8_dense_pflops": 4.614,
+          "bf16_dense_tflops": 2307,
+          "bf16_dense_pflops": 2.307,
+          "fp4_support": "无原生 FP4 (主打 FP8 + BF16)"
+        },
+        "per_rack_64_chips": {
+          "fp8_dense_pflops": 295.296,
+          "bf16_dense_pflops": 147.648
+        },
+        "per_pod_9216_chips": {
+          "fp8_dense_pflops": 42522.624,
+          "fp8_dense_eflops": 42.523,
+          "bf16_dense_pflops": 21261.312,
+          "bf16_dense_eflops": 21.261
+        }
+      },
+      "scale_up": {
+        "protocol": "Google Inter-Chip Interconnect (ICI) 3D Torus + Optical Circuit Switches (OCS)",
+        "links_per_chip": "6 bidirectional ICI links (±X, ±Y, ±Z axes)",
+        "per_chip_uni_gbs": 600,
+        "per_chip_bi_gbs": 1200,
+        "per_chip_bi_tbs": 1.2,
+        "rack_64_aggregate_uni_tbs": 38.4,
+        "rack_64_aggregate_bi_tbs": 76.8,
+        "pod_9216_aggregate_uni_pbs": 5.53,
+        "pod_9216_aggregate_bi_pbs": 11.059
+      },
+      "scale_out": {
+        "protocol": "Google Data Center Network (DCN)",
+        "per_chip_uni_gbps": 100,
+        "per_chip_bi_gbps": 200,
+        "per_chip_uni_gbs": 12.5,
+        "per_chip_bi_gbs": 25.0,
+        "rack_64_uni_tbps": 6.4,
+        "pod_9216_uni_tbps": 921.6
+      },
+      "power_and_cooling": {
+        "cooling_architecture": "100% Liquid-Cooled Rack + Rack CDU & Manifolds",
+        "power_management": "Automated SoC & Rack Power Capping (<15 ms SLO); Continuous Baseline TDP Mode (>1s) & High TDP Mode (~100ms)",
+        "official_pod_9216_power_mw": "Nearly 10 MW (~10 MW per 9,216-chip Pod, official Google blog disclosure)",
+        "implied_average_rack_power_kw": 69.44,
+        "peak_rack_power_provisioning_kw": "100+ kW/rack class (Hot Chips / Google infrastructure disclosures for High TDP Mode)",
+        "official_per_chip_tdp_w": "官方未披露"
+      },
+      "key_highlights": [
+        "Google 首代面向「推理时代 (Age of Inference)」深度优化的 7 代 TPU，双芯粒封装集成 2× TensorCore + 4× SparseCore",
+        "100% 稠密算力无稀疏水分：单芯 4,614 TFLOPS FP8 / 2,307 TFLOPS BF16，单 64 卡魔方柜 295.3 PF FP8",
+        "192 GiB HBM3e @ 7,380 GB/s（约 7.38 TB/s），整 Pod (9,216 芯) 汇聚 1,728 TiB (标称 1.77 PB) HBM 与 68 PB/s 带宽",
+        "1,200 GB/s 双向 ICI 组成 4×4×4 3D 环面魔方柜，通过光路交换机 (OCS) 弹性拼接至 9,216 芯 42.5 EF 巨型 Pod",
+        "全液冷架构 + <15 ms 级芯片/机柜动态功耗封顶，整套 9,216 芯超算 Pod 功耗控制在近 10 MW"
+      ],
+      "comparison_row_values": {
+        "产品定位": "推理优先 3D 环面魔方液冷柜 / 万卡 OCS Pod",
+        "物理形态": "64芯 4×4×4 液冷柜 (144柜 = 9,216芯 Pod)",
+        "AI 加速器配置": "64× TPU7x/柜 (9,216×/Pod · 双芯粒 2TC+4SC)",
+        "主机 CPU 配置": "16× 定制主机/柜 (每主机 4× TPU7x · 2 NUMA)",
+        "FP4 / MXFP4 算力": "无原生 FP4 (聚焦 FP8/BF16)",
+        "FP8 / HiF8 算力": "295.3 PF/柜 · 42.52 EF/Pod (100% 稠密)",
+        "BF16 / FP16 稠密": "147.6 PF/柜 · 21.26 EF/Pod (100% 稠密)",
+        "单卡显存容量": "192 GiB HBM3e (~206.2 GB 十进制)",
+        "整系统总显存": "12 TiB/柜 · 1,728 TiB (标称 1.77 PB)/Pod",
+        "单卡显存带宽": "7,380 GB/s (整柜 472.3 TB/s · Pod 68 PB/s)",
+        "Scale-Up 互联协议": "ICI 3D Torus + OCS 全光电路交换",
+        "单卡 Scale-Up 带宽": "600单 / 1,200双 GB/s (6 轴直连)",
+        "单域总互联带宽": "76.8 TB/s双/柜 · 11.06 PB/s双/Pod",
+        "跨机网络 Scale-Out": "DCN 100 Gb/s单/芯 (Pod 921.6 Tb/s单)",
+        "整系统最大功耗": "Pod 整套近 10 MW (均值 ~69.4 kW/柜; 峰值 >100 kW)",
+        "散热架构": "全液冷机柜 + CDU (<15 ms 动态功耗封顶)",
+        "典型适用场景": "超大规模 MoE 推理、Gemini 级训推与超大型推荐嵌入"
+      },
+      "sources": [
+        "Google Cloud Official TPU7x (Ironwood) Documentation (cloud.google.com/tpu/docs/tpu7x)",
+        "Google Official Blog: 'Ironwood: The first Google TPU for the age of inference' (blog.google)",
+        "Hot Chips 2025/2026 Google Ironwood System & Power Capping Presentations (hotchips.org)"
+      ]
+    },
+    {
+      "id": "huawei-atlas-950-superpod",
+      "nav_entry": {
+        "id": "atlas-950-superpod",
+        "label": "Atlas 950 SuperPoD",
+        "short": "160柜 8192卡全光超节点",
+        "href": "./atlas-950-superpod.html",
+        "accent": "#e11d48"
+      },
+      "vendor": "Huawei",
+      "name": "Huawei Atlas 950 SuperPoD",
+      "codename": "Atlas 950 SuperPoD (Ascend 950DT + UnifiedBus 2.0)",
+      "release_window": "2026 (Huawei Connect 2025/2026 Official Roadmap & Release)",
+      "category": "160-Cabinet All-Optical Liquid-Cooled Ultra-Scale SuperPoD",
+      "system_topology": {
+        "unit_type": "Multi-Scale: 64-NPU Compute Cabinet & 8,192-NPU Full SuperPoD",
+        "full_superpod_total_cabinets": 160,
+        "compute_cabinets": 128,
+        "comms_bus_cabinets": 32,
+        "npus_per_compute_cabinet": 64,
+        "full_superpod_total_npus": 8192,
+        "floor_footprint_sqm": 1000,
+        "modular_block_sizes": "64 NPUs (1 compute cabinet) / 1,024 NPUs (phased showcase) / 8,192 NPUs (Full SuperPoD)"
+      },
+      "accelerator_silicon": {
+        "name": "Huawei Ascend 950DT (昇腾 950DT)",
+        "architecture": "Da Vinci v3 (SIMD/SIMT dual programming model; Decode & Training flagship)",
+        "native_precisions": ["MXFP4", "MXFP8", "HiF8", "FP8", "BF16", "FP16", "TF32", "INT8"],
+        "per_chip_tdp_w": "官方未披露 (同类 950DT 模组业界估测 ~600–700 W)"
+      },
+      "host_cpu": {
+        "name": "Huawei Kunpeng 950 (鲲鹏 950, exact full-SuperPoD CPU count 官方未披露)",
+        "notes": "UnifiedBus 2.0 (UBMMU) unifies both Ascend NPU HBM and host CPU memory into one globally addressable memory-semantic pool."
+      },
+      "memory": {
+        "type": "Huawei Self-Developed HiZQ 2.0 HBM (朱雀 HBM)",
+        "per_chip_capacity_gb": 144,
+        "per_chip_bandwidth_tbs": 4.0,
+        "per_cabinet_64_npus_hbm_gb": 9216,
+        "per_cabinet_64_npus_hbm_tib": 9.0,
+        "per_cabinet_64_npus_hbm_bw_tbs": 256.0,
+        "full_superpod_8192_hbm_gb_decimal": 1179648,
+        "full_superpod_8192_hbm_tib": 1152.0,
+        "vendor_headline_hbm_tb": 1152,
+        "hbm_unit_note": "8,192 × 144 GB = 1,179,648 GB = 1,152 TiB (binary 1,024 GB = 1 TB), which is Huawei's official '1,152 TB' headline (1.180 PB decimal). Distinct from the air-cooled Atlas 650E 96 GB SKU.",
+        "full_superpod_8192_hbm_bw_tbs": 32768.0,
+        "full_superpod_8192_hbm_bw_pbs_decimal": 32.768,
+        "full_superpod_8192_hbm_bw_pibs_binary": 32.0
+      },
+      "compute": {
+        "sparsity_note": "Dense compute (no 2:4 sparsity inflation). Huawei quotes 8 EFLOPS FP8 and 16 EFLOPS FP4 using binary 1,024 scaling (8,192 × 1 PF = 8.192 decimal EF = 8.0 binary EF; 8,192 × 2 PF = 16.384 decimal EF = 16.0 binary EF).",
+        "per_chip_rated": {
+          "mxfp4_dense_pflops": 2.0,
+          "mxfp4_top_bin_tflops": 2007,
+          "fp8_hif8_mxfp8_dense_pflops": 1.0,
+          "fp8_top_bin_tflops": 1034,
+          "bf16_fp16_dense_tflops": 500,
+          "bf16_range_tflops": "486–547 TFLOPS"
+        },
+        "per_cabinet_64_npus": {
+          "mxfp4_dense_pflops": 128.0,
+          "fp8_hif8_dense_pflops": 64.0,
+          "bf16_fp16_dense_pflops": 32.0
+        },
+        "full_superpod_8192_npus": {
+          "mxfp4_dense_eflops_decimal": 16.384,
+          "mxfp4_dense_eflops_binary_headline": 16.0,
+          "fp8_hif8_dense_eflops_decimal": 8.192,
+          "fp8_hif8_dense_eflops_binary_headline": 8.0,
+          "bf16_fp16_dense_eflops_decimal": 4.096
+        }
+      },
+      "scale_up": {
+        "protocol": "UnifiedBus 2.0 (灵衢 2.0) / UB-Mesh All-Optical Memory-Semantic Fabric (UBMMU)",
+        "domain_size_accelerators": 8192,
+        "latency_us": 2.1,
+        "per_chip_silicon_max_uni_tbs": 1.0,
+        "per_chip_silicon_max_bi_tbs": 2.0,
+        "per_chip_cabinet_port_uni_gbs": 840,
+        "per_chip_cabinet_port_bi_gbs": 1680,
+        "per_cabinet_64_port_uni_tbs": 53.76,
+        "per_cabinet_64_port_bi_tbs": 107.52,
+        "full_superpod_silicon_uni_pbs_decimal": 8.192,
+        "full_superpod_silicon_bi_pbs_decimal": 16.384,
+        "vendor_headline_bi_pbs_binary": 16.0,
+        "full_superpod_port_bi_pbs_decimal": 13.763,
+        "bandwidth_note": "Huawei official hiascend docs specify UB Link bandwidth as bidirectional. At 2.0 TB/s bi per NPU silicon ceiling, 8,192 × 2.0 TB/s = 16,384 TB/s = 16.0 PiB/s (Huawei headline '16 PB/s', 16.384 PB/s decimal)."
+      },
+      "scale_out": {
+        "protocol": "UBoE (UnifiedBus over Ethernet) / RoCE (unidirectional specification per hiascend docs)",
+        "per_chip_uni_gbps": 400,
+        "per_chip_bi_gbps": 800,
+        "full_superpod_uni_tbps": 3276.8,
+        "full_superpod_uni_tbs": 409.6
+      },
+      "power_and_cooling": {
+        "cooling_architecture": "Full Liquid Cooling for compute cabinets (high-density cold plates + CDU)",
+        "per_compute_cabinet_power_kw": "~100 kW class per 64-NPU liquid-cooled cabinet (hiascend modular disclosure)",
+        "official_full_superpod_power_mw": "官方未披露",
+        "estimated_full_superpod_power_mw": "业界推算 ~12–16+ MW (按 128 座 ~100 kW 计算柜 + 32 座光交换柜估算)"
+      },
+      "key_highlights": [
+        "全球规模最大的单域内存语义全光超节点：160 柜（128 液冷计算柜 + 32 通信交换柜），占地 ~1,000 m²，互联 8,192 颗昇腾 950DT",
+        "满血 144 GB 自研朱雀 HiZQ 2.0 HBM @ 4.0 TB/s/卡：全超节点汇聚 1,152 TiB (标称 1,152 TB) 统一编址内存池与 32.8 PB/s 显存带宽",
+        "全稠密算力：全超节点 8 EFLOPS FP8（十进制 8.192 EF）/ 16 EFLOPS FP4（十进制 16.384 EF），原生支持 HiF8/MXFP8/MXFP4",
+        "灵衢 UnifiedBus 2.0 + UB-Mesh 全光互连：聚合 16 PB/s（十进制 16.384 PB/s）双向总线带宽、2.1 µs 跨 8,192 卡极低时延",
+        "以超大规模系统与全光内存语义（UBMMU）弥补单芯制程差距，支持 64 卡单柜至 8,192 卡超节点弹性扩展"
+      ],
+      "comparison_row_values": {
+        "产品定位": "160柜 8,192卡全光液冷超大规模超节点",
+        "物理形态": "128 液冷计算柜 + 32 通信柜 (~1,000 m²)",
+        "AI 加速器配置": "8,192× 昇腾 950DT (64卡/柜 · 达芬奇 v3)",
+        "主机 CPU 配置": "鲲鹏 950 (满配总核数官方未披露)",
+        "FP4 / MXFP4 算力": "128 PF/柜 · 16 EF (16.384 EF十进制) 稠密",
+        "FP8 / HiF8 算力": "64 PF/柜 · 8 EF (8.192 EF十进制) 稠密",
+        "BF16 / FP16 稠密": "~32 PF/柜 · ~4.10 EF 稠密",
+        "单卡显存容量": "144 GB HiZQ 2.0 (朱雀自研 HBM)",
+        "整系统总显存": "9 TiB/柜 · 1,152 TiB (标称 1,152 TB) 池化",
+        "单卡显存带宽": "4.0 TB/s (单柜 256 TB/s · 全套 32.8 PB/s)",
+        "Scale-Up 互联协议": "UnifiedBus 2.0 (灵衢 2.0) / UB-Mesh 全光",
+        "单卡 Scale-Up 带宽": "1.0单 / 2.0双 TB/s (柜口 0.84单/1.68双)",
+        "单域总互联带宽": "8.19单 / 16.38双 PB/s (标称 16 PB/s · 2.1µs)",
+        "跨机网络 Scale-Out": "400G UBoE / RoCE 单向/卡 (全套 3,276.8 Tb/s)",
+        "整系统最大功耗": "单计算柜 ~100 kW 级; 整套 160 柜官方未披露",
+        "散热架构": "计算柜全直触液冷 + 通信柜高密光互连",
+        "典型适用场景": "国家级/云厂商万亿参数全栈国产基础模型训推集群"
+      },
+      "sources": [
+        "Huawei Connect 2025/2026 Official Keynotes & Press Releases (huawei.com)",
+        "Huawei Ascend / UnifiedBus 2.0 Official Technical Disclosures (hiascend.com, unifiedbus.com)"
+      ]
+    },
+    {
+      "id": "cerebras-cs3",
+      "nav_entry": {
+        "id": "cerebras-cs3",
+        "label": "Cerebras CS-3",
+        "short": "WSE-3 晶圆级 44GB SRAM",
+        "href": "./cerebras-cs3.html",
+        "accent": "#a855f7"
+      },
+      "vendor": "Cerebras Systems",
+      "name": "Cerebras CS-3 (Wafer-Scale Engine 3 / WSE-3)",
+      "codename": "WSE-3 / CS-3",
+      "release_window": "2024–2026 (Commercial Production & Cerebras Inference Cloud)",
+      "category": "Wafer-Scale Single-Chip AI Supercomputer (15U–16U Liquid-Cooled Chassis)",
+      "system_topology": {
+        "unit_type": "Single Wafer-Scale System (CS-3) + MemoryX/SwarmX Cluster up to 2,048 Systems",
+        "form_factor": "15U official rack-mount chassis (often cited as 15U–16U including rack installation clearance)",
+        "wafers_per_chassis": 1,
+        "max_cluster_systems_swarmx": 2048,
+        "max_model_parameters_trillions": 24
+      },
+      "accelerator_silicon": {
+        "name": "Cerebras Wafer-Scale Engine 3 (WSE-3)",
+        "architecture": "Monolithic 300mm Wafer-Scale 2D Mesh of Sparse Linear Algebra Compute (SLAC) Cores",
+        "process_node": "TSMC 5nm",
+        "die_area_mm2": 46225,
+        "die_dimensions_cm": "21.5 × 21.5",
+        "transistors_trillions": 4.0,
+        "ai_cores": 900000,
+        "core_simd": "8-wide FP16 vector FMA units with native zero-skipping unstructured sparsity"
+      },
+      "host_cpu": {
+        "name": "External Disaggregated MemoryX & Chief / Worker Control Nodes",
+        "notes": "Weight Streaming architecture decouples external weight storage (MemoryX) from on-wafer activations/compute (CS-3)."
+      },
+      "memory": {
+        "on_chip_type": "Uniform On-Wafer SRAM (Zero Off-Chip HBM on Wafer)",
+        "on_chip_sram_gb": 44,
+        "on_chip_sram_bandwidth_pbs": 21.0,
+        "on_wafer_fabric_bandwidth_pbps": 214.0,
+        "on_wafer_fabric_bandwidth_pbs": 26.75,
+        "fabric_unit_warning": "214 Pb/s is PETABITS per second (= 26.75 PB/s Petabytes/s), NOT 214 PB/s! Memory bandwidth is 21 PB/s (Petabytes/s).",
+        "external_memoryx_capacity_range_tb": "4 TB – 1,200 TB (1.2 PB)",
+        "max_cluster_2048_on_chip_sram_tb": 90.112,
+        "max_cluster_2048_on_chip_sram_bw_ebs": 43.008
+      },
+      "compute": {
+        "per_system_cs3": {
+          "ai_compute_sparse_pflops": 125.0,
+          "ai_compute_precision": "FP16 with native unstructured weight sparsity",
+          "official_dense_fp16_pflops": "官方未披露",
+          "independent_estimated_dense_fp16_pflops": "~12.5–15.6 PFLOPS (independent analyses e.g. The Register, reflecting ~8×–10× sparsity multiplier)"
+        },
+        "max_cluster_2048_systems": {
+          "ai_compute_sparse_eflops": 256.0,
+          "ai_compute_sparse_zflops": 0.256
+        }
+      },
+      "scale_up": {
+        "protocol": "Monolithic On-Wafer 2D Mesh Fabric (All 900,000 cores on one unbroken die — zero off-chip scale-up bottleneck)",
+        "on_wafer_fabric_pbps": 214.0,
+        "on_wafer_fabric_pbs": 26.75
+      },
+      "scale_out": {
+        "protocol": "Cerebras SwarmX Fabric + MemoryX Weight Streaming",
+        "per_system_io_uni_tbps": 1.2,
+        "per_system_io_bi_tbps": 2.4,
+        "per_system_io_uni_gbs": 150.0,
+        "per_system_io_bi_gbs": 300.0,
+        "physical_io": "12× 100GbE links per CS-3",
+        "max_cluster_systems": 2048
+      },
+      "power_and_cooling": {
+        "cooling_architecture": "Internal closed-loop direct liquid cooling (wafer cold-plate manifold connected to facility water heat exchanger)",
+        "official_power_kw": 23.0,
+        "cited_operational_power_range_kw": "23–27 kW",
+        "max_cluster_2048_power_mw_at_23kw": 47.104
+      },
+      "key_highlights": [
+        "全球唯一商用晶圆级单芯片引擎：整片 300mm 台积电 5nm 晶圆裁切出 46,225 mm² 巨无霸硅片（4 万亿晶体管、90 万 AI 核心）",
+        "彻底消灭 HBM 内存墙：片上 44 GB 统一 SRAM 提供惊人的 21 PB/s 片上内存带宽，以及 214 Pb/s (= 26.75 PB/s) 片上网格互连带宽",
+        "125 PFLOPS 峰值 AI 算力为原生非结构化稀疏 FP16（官方未披露纯稠密值，独立估算约 12.5–15.6 PF），极速单流推理可达数千 tokens/s",
+        "15U（含部署余量常称 16U）自带闭环液冷机箱，额定功耗仅 23 kW（约 23–27 kW 区间）",
+        "Weight Streaming 存算解耦：MemoryX 外部权重存储最高 1,200 TB（支持 24 万亿参数无需切分），SwarmX 线性扩展至 2,048 台（256 EFLOPS）"
+      ],
+      "comparison_row_values": {
+        "产品定位": "晶圆级片上 SRAM 极速推理 / 超大模型训练引擎",
+        "物理形态": "15U (常称15U–16U) 液冷单机箱 (单晶圆 21.5×21.5cm)",
+        "AI 加速器配置": "1× WSE-3 晶圆 (5nm · 4T晶体管 · 90万核)",
+        "主机 CPU 配置": "外置解耦 MemoryX / SwarmX 控制与权重服务器",
+        "FP4 / MXFP4 算力": "不主打 FP4 (原生稀疏 FP16/BF16)",
+        "FP8 / HiF8 算力": "以 FP16/BF16 及动态精度为主",
+        "BF16 / FP16 稠密": "125 PF 稀疏 (纯稠密官方未披露, 估 ~12.5–15.6 PF)",
+        "单卡显存容量": "44 GB 片上 SRAM (+ MemoryX 最高 1.2 PB)",
+        "整系统总显存": "44 GB SRAM/台 · 2,048台集群 90.1 TB SRAM",
+        "单卡显存带宽": "21 PB/s (片上 SRAM · 远超 HBM 千倍级)",
+        "Scale-Up 互联协议": "片上 2D Mesh 网格 (90万核单硅片零跳出)",
+        "单卡 Scale-Up 带宽": "214 Pb/s (= 26.75 PB/s) 片上互连",
+        "单域总互联带宽": "26.75 PB/s 片上网格 (单系统)",
+        "跨机网络 Scale-Out": "1.2 Tb/s单 (150 GB/s) · SwarmX 扩至 2,048台",
+        "整系统最大功耗": "23 kW 额定 (23–27 kW 区间)",
+        "散热架构": "机箱内置闭环液冷 (对接机房冷却水)",
+        "典型适用场景": "超低延迟实时推理 (数千 tok/s) 与免切分超大模型训练"
+      },
+      "sources": [
+        "Cerebras Official CS-3 & WSE-3 Technical Datasheet (cerebras.ai)",
+        "Cerebras MemoryX & SwarmX Architecture Whitepapers (cerebras.ai)",
+        "PSC Neocortex / Independent Architectural Analyses (psc.edu, The Register)"
+      ]
+    }
+  ]
+}

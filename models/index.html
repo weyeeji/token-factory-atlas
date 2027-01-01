@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <meta name="description" content="Token Factory Unified Model Architecture Atlas：5 大前沿模型实验室（GLM-5.4、Kimi-K3.1-Pro、DeepSeek-V4.1-Flash、NVIDIA Nemotron 3 Triad、Qwen 2.5→Qwen 4 演进实验室），22 款 HuggingFace 模型 DIFF = 0 精确核验。" />
+  <title>Model Architecture Atlas · Token Factory · 5 Labs · 22 HF Models Verified</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --bg-glow: #e9effa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #f1f5f9;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+
+      --glm: #4f46e5;
+      --glm-2: #6366f1;
+      --glm-soft: #eef2ff;
+      --glm-border: #c7d2fe;
+
+      --kimi: #0d9488;
+      --kimi-2: #14b8a6;
+      --kimi-soft: #f0fdfa;
+      --kimi-border: #99f6e4;
+
+      --ds: #2563eb;
+      --ds-2: #3b82f6;
+      --ds-soft: #eff6ff;
+      --ds-border: #bfdbfe;
+
+      --nv: #4d7c0f;
+      --nv-2: #76b900;
+      --nv-soft: #f4fce3;
+      --nv-border: #bef264;
+
+      --qwen: #7c3aed;
+      --qwen-2: #a855f7;
+      --qwen-soft: #f5f3ff;
+      --qwen-border: #ddd6fe;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 52px -18px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+      --radius-sm: 11px;
+      --mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-glow: #111c33;
+      --surface: #0f172a;
+      --surface-2: #131f37;
+      --surface-3: #1e293b;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --line: #1e293b;
+      --line-strong: #334155;
+
+      --glm: #818cf8;
+      --glm-2: #a5b4fc;
+      --glm-soft: rgba(99, 102, 241, 0.14);
+      --glm-border: rgba(129, 140, 248, 0.35);
+
+      --kimi: #2dd4bf;
+      --kimi-2: #5eead4;
+      --kimi-soft: rgba(20, 184, 166, 0.14);
+      --kimi-border: rgba(45, 212, 191, 0.35);
+
+      --ds: #60a5fa;
+      --ds-2: #93c5fd;
+      --ds-soft: rgba(37, 99, 235, 0.16);
+      --ds-border: rgba(96, 165, 250, 0.38);
+
+      --nv: #a3e635;
+      --nv-2: #84cc16;
+      --nv-soft: rgba(118, 185, 0, 0.15);
+      --nv-border: rgba(163, 230, 53, 0.36);
+
+      --qwen: #c084fc;
+      --qwen-2: #a855f7;
+      --qwen-soft: rgba(168, 85, 247, 0.15);
+      --qwen-border: rgba(192, 132, 252, 0.38);
+
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 24px 56px -14px rgba(0, 0, 0, 0.62);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      background:
+        radial-gradient(960px 460px at 12% -10%, var(--glm-soft), transparent 62%),
+        radial-gradient(920px 460px at 52% -14%, var(--qwen-soft), transparent 58%),
+        radial-gradient(960px 460px at 88% -10%, var(--nv-soft), transparent 62%),
+        var(--bg);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    .mono { font-family: var(--mono); }
+    code.mono {
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface-3);
+      font-size: 0.88em;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--glm), var(--kimi), var(--nv-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .portal-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-2);
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    .nav-link:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--surface) 75%, transparent);
+    }
+    .nav-link.active {
+      background: var(--surface);
+      color: var(--glm);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--glm-border);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 36px 28px 72px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      max-width: 980px;
+      margin: 0 auto 28px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 4px var(--emerald-soft);
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+      font-weight: 850;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(120deg, var(--glm), var(--kimi), var(--qwen));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--text-2);
+      font-size: 15.5px;
+      line-height: 1.7;
+    }
+
+    /* Summary KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 1120px;
+      margin: 0 auto 28px;
+    }
+    @media (max-width: 900px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-chip {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .kpi-lbl {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Lab Filter Bar */
+    .lab-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .filter-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { color: var(--text); }
+    .pill.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .pill-cnt {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--muted);
+    }
+    .pill.active .pill-cnt {
+      background: var(--glm-soft);
+      color: var(--glm);
+    }
+    .lab-count-hint {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Model Lab Cards Grid */
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 44px;
+    }
+    .model-grid .model-card { grid-column: span 2; }
+    .model-grid.layout-5 .model-card.card-wide { grid-column: span 3; }
+    .model-grid.layout-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .model-grid.layout-2 .model-card { grid-column: span 1; }
+    .model-grid.layout-1 { grid-template-columns: minmax(0, 860px); justify-content: center; }
+    .model-grid.layout-1 .model-card { grid-column: span 1; }
+    .model-grid.layout-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .model-grid.layout-3 .model-card { grid-column: span 1; }
+
+    @media (max-width: 1280px) {
+      .model-grid,
+      .model-grid.layout-5,
+      .model-grid.layout-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .model-grid .model-card,
+      .model-grid.layout-5 .model-card.card-wide {
+        grid-column: span 1;
+      }
+    }
+    @media (max-width: 860px) {
+      .model-grid,
+      .model-grid.layout-5,
+      .model-grid.layout-3,
+      .model-grid.layout-2,
+      .model-grid.layout-1 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .model-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 24px 22px;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      overflow: hidden;
+    }
+    .model-card.is-hidden { display: none; }
+    .model-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+    }
+    .model-card.glm::before { background: linear-gradient(90deg, var(--glm), #818cf8); }
+    .model-card.kimi::before { background: linear-gradient(90deg, var(--kimi), #2dd4bf); }
+    .model-card.ds::before { background: linear-gradient(90deg, var(--ds), #60a5fa); }
+    .model-card.nv::before { background: linear-gradient(90deg, var(--nv), var(--nv-2)); }
+    .model-card.qwen::before { background: linear-gradient(90deg, var(--qwen), #c026d3); }
+
+    .model-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .model-card.glm:hover { border-color: var(--glm-border); }
+    .model-card.kimi:hover { border-color: var(--kimi-border); }
+    .model-card.ds:hover { border-color: var(--ds-border); }
+    .model-card.nv:hover { border-color: var(--nv-border); }
+    .model-card.qwen:hover { border-color: var(--qwen-border); }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .org-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .glm .org-pill { background: var(--glm-soft); color: var(--glm); border: 1px solid var(--glm-border); }
+    .kimi .org-pill { background: var(--kimi-soft); color: var(--kimi); border: 1px solid var(--kimi-border); }
+    .ds .org-pill { background: var(--ds-soft); color: var(--ds); border: 1px solid var(--ds-border); }
+    .nv .org-pill { background: var(--nv-soft); color: var(--nv); border: 1px solid var(--nv-border); }
+    .qwen .org-pill { background: var(--qwen-soft); color: var(--qwen); border: 1px solid var(--qwen-border); }
+
+    .badge-stack {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .new-badge {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 10px -3px rgba(234, 88, 12, 0.55);
+    }
+    .verified-badge {
+      flex-shrink: 0;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid color-mix(in srgb, var(--emerald) 28%, transparent);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .card-tagline {
+      margin: 6px 0 0;
+      color: var(--text-2);
+      font-size: 14px;
+    }
+
+    /* Animated Architecture Preview Box */
+    .preview-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 13px 13px 9px;
+      margin-bottom: 16px;
+    }
+    .preview-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.5s linear infinite;
+    }
+
+    /* Metrics Strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+    .card-wide .metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 1280px) {
+      .card-wide .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .glm .metric-val.accent { color: var(--glm); }
+    .kimi .metric-val.accent { color: var(--kimi); }
+    .ds .metric-val.accent { color: var(--ds); }
+    .nv .metric-val.accent { color: var(--nv); }
+    .qwen .metric-val.accent { color: var(--qwen); }
+    .metric-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Sub-model Pills (for Triad / Evolution labs) */
+    .lineage-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .lineage-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 650;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--text-2);
+    }
+    .nv .lineage-chip.hi { background: var(--nv-soft); border-color: var(--nv-border); color: var(--nv); }
+    .qwen .lineage-chip.hi { background: var(--qwen-soft); border-color: var(--qwen-border); color: var(--qwen); }
+
+    /* Bullet Highlights */
+    .highlights {
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      flex: 1;
+    }
+    .highlights li {
+      position: relative;
+      padding-left: 17px;
+      font-size: 13.8px;
+      color: var(--text-2);
+    }
+    .highlights li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+    }
+    .glm .highlights li::before { background: var(--glm); }
+    .kimi .highlights li::before { background: var(--kimi); }
+    .ds .highlights li::before { background: var(--ds); }
+    .nv .highlights li::before { background: var(--nv-2); }
+    .qwen .highlights li::before { background: var(--qwen); }
+    .highlights strong { color: var(--text); font-weight: 700; }
+
+    /* Card Footer CTAs */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+    }
+    .cta-primary {
+      flex: 1;
+      min-width: 210px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 750;
+      color: #ffffff;
+      text-decoration: none;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+    }
+    .glm .cta-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.55);
+    }
+    .kimi .cta-primary {
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.55);
+    }
+    .ds .cta-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.55);
+    }
+    .nv .cta-primary {
+      background: linear-gradient(135deg, #4d7c0f, #76b900);
+      box-shadow: 0 8px 20px -6px rgba(118, 185, 0, 0.55);
+    }
+    .qwen .cta-primary {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.55);
+    }
+    .cta-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    .cta-secondary:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    /* Comparison Section */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 13.8px;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+    }
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 1080px;
+    }
+    table.cmp-table th,
+    table.cmp-table td {
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    table.cmp-table thead th {
+      background: var(--surface-2);
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    table.cmp-table tbody tr:last-child td { border-bottom: 0; }
+    table.cmp-table tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+    table.cmp-table tbody tr.is-hidden { display: none; }
+
+    .model-cell {
+      min-width: 190px;
+    }
+    .model-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .model-link:hover { text-decoration: underline; }
+    .model-org {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .dot-family {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-glm { background: var(--glm); }
+    .dot-kimi { background: var(--kimi); }
+    .dot-ds { background: var(--ds); }
+    .dot-nv { background: var(--nv-2); }
+    .dot-qwen { background: var(--qwen); }
+
+    .num-strong {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .sub-note {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-right: 4px;
+      margin-bottom: 3px;
+    }
+    .tag-glm { background: var(--glm-soft); color: var(--glm); }
+    .tag-kimi { background: var(--kimi-soft); color: var(--kimi); }
+    .tag-ds { background: var(--ds-soft); color: var(--ds); }
+    .tag-nv { background: var(--nv-soft); color: var(--nv); }
+    .tag-qwen { background: var(--qwen-soft); color: var(--qwen); }
+
+    .kv-bar-wrap {
+      margin-top: 6px;
+      width: 128px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+    .kv-bar {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .audit-cell {
+      white-space: nowrap;
+      text-align: center !important;
+    }
+    .audit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 1px solid color-mix(in srgb, var(--emerald) 30%, transparent);
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 0 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer a {
+      color: var(--text-2);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">TF</span>
+        <span>Model Architecture Atlas</span>
+        <span class="brand-sub">5 Labs · 22 Models · DIFF = 0</span>
+      </a>
+
+      <nav class="portal-nav" aria-label="Token Factory 统一导航">
+        <a class="nav-link" href="../index.html">Token Factory Home</a>
+        <a class="nav-link" href="../hardware/index.html">10-Platform Hardware 3D Museum</a>
+        <a class="nav-link active" href="./index.html" aria-current="page">Model Atlas</a>
+        <a class="nav-link" href="../simulator/index.html">Model × Hardware Simulator</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-theme" class="btn">深色模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span class="dot-pulse"></span>
+        <span>5 Frontier Architecture Labs · 22 HF Models Audited · Exact DIFF = 0 Verification</span>
+      </div>
+      <h1>统一前沿大模型 <span class="grad">3D 架构与演进图谱</span></h1>
+      <p>
+        基于 HuggingFace 官方配置与 <span class="mono">.safetensors</span> 权重索引 <strong>0 误差（DIFF = 0）</strong>审计。
+        完整收录 <strong>GLM-5.4</strong>、<strong>Kimi-K3.1-Pro</strong>、<strong>DeepSeek-V4.1-Flash</strong>、<strong>NVIDIA Nemotron 3 Triad</strong>（Ultra / Super / Nano）与 <strong>Qwen 2.5 → Qwen 4</strong> 6 代 16 模型架构演进实验室。
+      </p>
+    </section>
+
+    <section class="kpi-strip" aria-label="图谱核验概览">
+      <div class="kpi-chip">
+        <span class="kpi-val">5 Labs</span>
+        <span class="kpi-lbl">前沿交互式 3D / 演进架构实验室</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-val">22 Models</span>
+        <span class="kpi-lbl">HF safetensors 精确 0 误差核验</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-val">2.780T / 2.446T</span>
+        <span class="kpi-lbl">双万亿开源旗舰 (Kimi-K3.1 / Qwen3.8)</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-val">0.872 GiB</span>
+        <span class="kpi-lbl">1M 上下文最低 KV 记录 (CSA2 890 B/tok)</span>
+      </div>
+    </section>
+
+    <!-- Lab Category Filter Pills -->
+    <div class="lab-toolbar">
+      <div class="filter-pills" id="lab-filters" role="tablist" aria-label="按架构范式筛选模型实验室">
+        <button type="button" class="pill active" data-lab-filter="all">All <span class="pill-cnt">5</span></button>
+        <button type="button" class="pill" data-lab-filter="trillion">Flagship Trillion+ <span class="pill-cnt">2</span></button>
+        <button type="button" class="pill" data-lab-filter="hybrid">Hybrid Linear-SSM <span class="pill-cnt">3</span></button>
+        <button type="button" class="pill" data-lab-filter="qwen">Qwen Evolution <span class="pill-cnt">1</span></button>
+        <button type="button" class="pill" data-lab-filter="sparse-ced">Sparse-CED <span class="pill-cnt">3</span></button>
+      </div>
+      <div class="lab-count-hint" id="lab-count-hint">显示全部 5 个模型实验室 · 共 22 款 DIFF = 0 核验模型</div>
+    </div>
+
+    <!-- 5 Model Lab Cards -->
+    <section class="model-grid layout-5" id="model-grid" aria-label="5 大模型架构实验室">
+      <!-- 1. GLM-5.4 -->
+      <article class="model-card glm" data-tags="all sparse-ced">
+        <div class="card-head">
+          <div>
+            <span class="org-pill">zai-org / GLM-5.4</span>
+            <h2 class="card-title">GLM-5.4</h2>
+            <p class="card-tagline">Loop Transformer（79L → 106+1 步）· Sparse MLA + Shared DSA + Two-Bank SWA</p>
+          </div>
+          <div class="badge-stack">
+            <span class="verified-badge">DIFF = 0</span>
+          </div>
+        </div>
+
+        <div class="preview-box" aria-hidden="true">
+          <svg viewBox="0 0 560 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="24" width="90" height="62" rx="10" fill="var(--surface)" stroke="var(--glm-border)" stroke-width="1.5"/>
+            <text x="51" y="47" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Prelude 26L</text>
+            <text x="51" y="63" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="monospace">3 Dense + 23 MoE</text>
+            <text x="51" y="77" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="monospace">L0..L25</text>
+
+            <path d="M98 55 H122" stroke="var(--glm)" stroke-width="2" class="flow-line"/>
+
+            <rect x="124" y="12" width="222" height="84" rx="12" fill="var(--glm-soft)" stroke="var(--glm)" stroke-width="1.8"/>
+            <text x="235" y="34" text-anchor="middle" fill="var(--glm)" font-size="12" font-weight="800">28L Loop Core × 2 轮复算 (56 步)</text>
+            <text x="235" y="52" text-anchor="middle" fill="var(--text-2)" font-size="10" font-family="monospace">L26..L53 · Damping Gate (β₁, β₂)</text>
+            <text x="235" y="70" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="monospace">Pass 2 跳过 Indexer · Two-Bank + 128 SWA</text>
+            <path d="M326 88 C342 106, 128 106, 144 88" stroke="var(--glm)" stroke-width="1.8" stroke-dasharray="4 4" fill="none"/>
+
+            <path d="M348 55 H372" stroke="var(--glm)" stroke-width="2" class="flow-line"/>
+
+            <rect x="374" y="24" width="90" height="62" rx="10" fill="var(--surface)" stroke="var(--glm-border)" stroke-width="1.5"/>
+            <text x="419" y="47" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Coda 24L</text>
+            <text x="419" y="63" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="monospace">L54..L77</text>
+            <text x="419" y="77" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="monospace">256+1 MoE</text>
+
+            <path d="M466 55 H486" stroke="var(--glm)" stroke-width="2" class="flow-line"/>
+
+            <rect x="488" y="24" width="66" height="62" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+            <text x="521" y="47" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">1L MTP</text>
+            <text x="521" y="63" text-anchor="middle" fill="var(--glm)" font-size="9.5" font-weight="700" font-family="monospace">106+1 步</text>
+            <text x="521" y="77" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="monospace">154K Vocab</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val accent">753.99B</div>
+            <div class="metric-lbl">总参数 (78L + 1L MTP)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">40.30B / 54.48B</div>
+            <div class="metric-lbl">物理 / 106 步等效激活</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">79 → 106+1</div>
+            <div class="metric-lbl">物理层 → 逻辑展开步</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">24.97 GB</div>
+            <div class="metric-lbl">1M NVFP4 KV (47.19G FP8)</div>
+          </div>
+        </div>
+
+        <ul class="highlights">
+          <li><strong>Prelude (26L) → Loop Core (28L × 2) → Coda (24L) + 1L MTP</strong>：仅 79 物理层展开 <strong>106+1 步</strong>深度，两轮出口由逐词 <strong>Damping Gate (β₁, β₂)</strong> 稳态控幅，Pass 2 动态重路由 Top-8 专家。</li>
+          <li><strong>Sparse MLA + Shared DSA + Two-Bank SWA</strong>：仅 <strong>22 个 Full 层</strong>算 Top-2048 Indexer，<strong>57 个 Shared 层</strong>与 Pass 2 直接复用；Pass 2 融合 Pass-1 稀疏前缀与定长 <strong>128-SWA</strong>。</li>
+          <li><strong>原生 1M 上下文 + SGLang 8× B200</strong>：单请求 1M KV 仅 <strong>24.97 GB</strong> (NVFP4)，MXFP8 权重 <code class="mono">726.6 GiB</code>，支持 DEP8 + MegaMoE、TP8 与 Interleaved PCP8。</li>
+        </ul>
+
+        <div class="card-actions">
+          <a class="cta-primary" href="./glm-5.4/index.html">进入 GLM-5.4 3D 架构剖析 →</a>
+          <a class="cta-secondary" href="https://huggingface.co/zai-org/GLM-5.4" target="_blank" rel="noopener">HF ↗</a>
+        </div>
+      </article>
+
+      <!-- 2. Kimi-K3.1-Pro -->
+      <article class="model-card kimi" data-tags="all trillion hybrid">
+        <div class="card-head">
+          <div>
+            <span class="org-pill">moonshotai / Kimi-K3.1-Pro</span>
+            <h2 class="card-title">Kimi-K3.1-Pro</h2>
+            <p class="card-tagline">93L（69 KDA + 24 Gated DSA，NoPE）· Block AttnRes(12) · 896 MXFP4 LatentMoE</p>
+          </div>
+          <div class="badge-stack">
+            <span class="verified-badge">DIFF = 0</span>
+          </div>
+        </div>
+
+        <div class="preview-box" aria-hidden="true">
+          <svg viewBox="0 0 560 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="26" width="84" height="58" rx="10" fill="var(--surface)" stroke="var(--kimi-border)" stroke-width="1.5"/>
+            <text x="48" y="49" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">MoonViT-V2</text>
+            <text x="48" y="66" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="monospace">27L → 7168d</text>
+
+            <path d="M92 55 H116" stroke="var(--kimi)" stroke-width="2" class="flow-line"/>
+
+            <rect x="118" y="14" width="166" height="82" rx="12" fill="var(--kimi-soft)" stroke="var(--kimi)" stroke-width="1.8"/>
+            <text x="201" y="36" text-anchor="middle" fill="var(--kimi)" font-size="11.5" font-weight="800">69L KDA + 24L Gated DSA</text>
+            <text x="201" y="54" text-anchor="middle" fill="var(--text-2)" font-size="10" font-family="monospace">3:1 混合 · 全局 NoPE</text>
+            <text x="201" y="72" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="monospace">Block AttnRes (12 / 8 Blocks)</text>
+
+            <path d="M286 55 H310" stroke="var(--kimi)" stroke-width="2" class="flow-line"/>
+
+            <rect x="312" y="14" width="162" height="82" rx="12" fill="var(--surface)" stroke="var(--kimi-border)" stroke-width="1.6"/>
+            <text x="393" y="36" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="800">Stable LatentMoE</text>
+            <text x="393" y="54" text-anchor="middle" fill="var(--kimi)" font-size="10" font-family="monospace">7168 → 3584d (2× 省通信)</text>
+            <text x="393" y="72" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="monospace">896 MXFP4 + 2 Shared · SiTU</text>
+
+            <path d="M476 55 H494" stroke="var(--kimi)" stroke-width="2" class="flow-line"/>
+
+            <rect x="496" y="26" width="58" height="58" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+            <text x="525" y="50" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">1M KV</text>
+            <text x="525" y="67" text-anchor="middle" fill="var(--kimi)" font-size="10" font-weight="700" font-family="monospace">10.17G</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val accent">2.780T</div>
+            <div class="metric-lbl">总逻辑参数 (2,780.11B)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">104.4B</div>
+            <div class="metric-lbl">单步激活参数 (104.37B)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">93L</div>
+            <div class="metric-lbl">69 KDA + 24 Gated DSA</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">10.17 GB</div>
+            <div class="metric-lbl">1M 上下文总缓存 (省 438.9×)</div>
+          </div>
+        </div>
+
+        <ul class="highlights">
+          <li><strong>3:1 KDA 恒定状态 + Gated DSA 全局 NoPE</strong>：69 层线性 Delta-Rule 恒定仅 <strong>428.6 MiB</strong>，1M 上下文三池总缓存仅 <strong>10.17 GB</strong>，较朴素 MHA 压缩 <strong>438.9×</strong>。</li>
+          <li><strong>Block AttnRes (<code class="mono">block_size=12</code>)</strong>：93 层按 8 块封存，以 187 组可学习深度 Softmax Attention 替代传统累加残差流。</li>
+          <li><strong>Stable LatentMoE + 有界 SiTU-GLU</strong>：896 个 MXFP4 专家压至 <code class="mono">3584d</code> 潜空间使 EP 通信减半，MXFP4 权重 <code class="mono">1,454.1 GiB</code>，推荐 <code class="mono">16×B200 / 8×B300</code>。</li>
+        </ul>
+
+        <div class="card-actions">
+          <a class="cta-primary" href="./kimi-k3.1-pro/index.html">进入 Kimi-K3.1-Pro 3D 架构剖析 →</a>
+          <a class="cta-secondary" href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro" target="_blank" rel="noopener">HF ↗</a>
+        </div>
+      </article>
+
+      <!-- 3. DeepSeek-V4.1-Flash -->
+      <article class="model-card ds" data-tags="all sparse-ced">
+        <div class="card-head">
+          <div>
+            <span class="org-pill">deepseek-ai / DeepSeek-V4.1-Flash</span>
+            <h2 class="card-title">DeepSeek-V4.1-Flash</h2>
+            <p class="card-tagline">CED 20+20L · CSA2 890 B/tok · mHC(×4) · 196.6B Engram + 3L DSpark</p>
+          </div>
+          <div class="badge-stack">
+            <span class="verified-badge">DIFF = 0</span>
+          </div>
+        </div>
+
+        <div class="preview-box" aria-hidden="true">
+          <svg viewBox="0 0 560 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="24" width="84" height="62" rx="10" fill="var(--surface)" stroke="var(--ds-border)" stroke-width="1.5"/>
+            <text x="48" y="47" text-anchor="middle" fill="var(--text)" font-size="10.8" font-weight="700">DS-ViT 32L</text>
+            <text x="48" y="63" text-anchor="middle" fill="var(--muted)" font-size="9.2" font-family="monospace">3×3 Unshuffle</text>
+            <text x="48" y="77" text-anchor="middle" fill="var(--ds)" font-size="9" font-family="monospace">4×5120 mHC</text>
+
+            <path d="M92 55 H114" stroke="var(--ds)" stroke-width="2" class="flow-line"/>
+
+            <rect x="116" y="12" width="164" height="84" rx="12" fill="var(--ds-soft)" stroke="var(--ds)" stroke-width="1.8"/>
+            <text x="198" y="34" text-anchor="middle" fill="var(--ds)" font-size="11.5" font-weight="800">CED Encoder (20L)</text>
+            <text x="198" y="52" text-anchor="middle" fill="var(--text-2)" font-size="9.8" font-family="monospace">Prefill 仅 7.90B · 2:1 KV</text>
+            <text x="198" y="70" text-anchor="middle" fill="var(--muted)" font-size="9.2" font-family="monospace">L1/L14 注入 196.6B Engram</text>
+
+            <path d="M282 55 H304" stroke="var(--ds)" stroke-width="2" class="flow-line"/>
+
+            <rect x="306" y="12" width="166" height="84" rx="12" fill="var(--surface)" stroke="var(--ds-border)" stroke-width="1.6"/>
+            <text x="389" y="34" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="800">CED Decoder (20L)</text>
+            <text x="389" y="52" text-anchor="middle" fill="var(--ds)" font-size="9.8" font-family="monospace">L20 唯一 1:1 KV + 16K 候选</text>
+            <text x="389" y="70" text-anchor="middle" fill="var(--muted)" font-size="9.2" font-family="monospace">4× Reindex · 384 FP4 MoE</text>
+
+            <path d="M474 55 H492" stroke="var(--ds)" stroke-width="2" class="flow-line"/>
+
+            <rect x="494" y="24" width="60" height="62" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+            <text x="524" y="47" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">1M KV</text>
+            <text x="524" y="64" text-anchor="middle" fill="var(--ds)" font-size="9.8" font-weight="800" font-family="monospace">0.872G</text>
+            <text x="524" y="78" text-anchor="middle" fill="var(--muted)" font-size="8.8" font-family="monospace">3L DSpark</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val accent">763.21B</div>
+            <div class="metric-lbl">552.4B + 196.6B Engram + 14.2B</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">7.90B / 15.47B</div>
+            <div class="metric-lbl">Prefill / Decode 非对称激活</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">20+20L + 3L</div>
+            <div class="metric-lbl">CED 骨干 + 3L DSpark MTP</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">0.872 GiB</div>
+            <div class="metric-lbl">1M 上下文 (890 B/tok!)</div>
+          </div>
+        </div>
+
+        <ul class="highlights">
+          <li><strong>CED 20+20L 非对称激活</strong>：Prefill 仅跑前 20L 编码器 (<strong>7.90B</strong>) 并由 <code class="mono">L20</code> 投射后 20L 共享 KV，Decode 走全 40L (<strong>15.47B</strong>)。</li>
+          <li><strong>CSA2 极致 890 B/tok KV</strong>：仅 4 源层 (<code class="mono">L2/8/14/20</code>) 产 FP4 KV+Idx，统一 K≡V 逆 RoPE + 两级层次索引，1M 仅 <strong>0.872 GiB</strong>（省 437×）。</li>
+          <li><strong>mHC(×4) + 196.6B Engram + 3L DSpark</strong>：4 流 Sinkhorn 残差、可卸载 CPU 的 O(1) N-gram 查表与 5 词半自回归起草；总权重 <code class="mono">475.2 GiB</code>。</li>
+        </ul>
+
+        <div class="card-actions">
+          <a class="cta-primary" href="./deepseek-v4.1-flash/index.html">进入 DeepSeek-V4.1-Flash 3D 剖析 →</a>
+          <a class="cta-secondary" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash" target="_blank" rel="noopener">HF ↗</a>
+        </div>
+      </article>
+
+      <!-- 4. NVIDIA Nemotron 3 Triad (NEW) -->
+      <article class="model-card nv card-wide" data-tags="all hybrid">
+        <div class="card-head">
+          <div>
+            <span class="org-pill">nvidia / Nemotron-3 Triad (Ultra · Super · Nano)</span>
+            <h2 class="card-title">NVIDIA Nemotron 3 Triad</h2>
+            <p class="card-tagline">Hybrid Mamba-2 + LatentMoE (<code class="mono">relu2</code>) + NoPE GQA-2 + 1-Step <code class="mono">*E</code> MTP · 真实 NVFP4 权重核验</p>
+          </div>
+          <div class="badge-stack">
+            <span class="new-badge">NEW</span>
+            <span class="verified-badge">3/3 DIFF = 0</span>
+          </div>
+        </div>
+
+        <div class="preview-box" aria-hidden="true">
+          <svg viewBox="0 0 640 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="16" width="136" height="80" rx="12" fill="var(--nv-soft)" stroke="var(--nv-2)" stroke-width="1.8"/>
+            <text x="74" y="37" text-anchor="middle" fill="var(--nv)" font-size="11.5" font-weight="800">48L Mamba-2 SSM</text>
+            <text x="74" y="55" text-anchor="middle" fill="var(--text-2)" font-size="9.8" font-family="monospace">256H×64d · N=128</text>
+            <text x="74" y="72" text-anchor="middle" fill="var(--muted)" font-size="9.2" font-family="monospace">O(1) 恒定 390.8 MiB</text>
+            <text x="74" y="86" text-anchor="middle" fill="var(--nv)" font-size="8.8" font-family="monospace">44.4% 层占比</text>
+
+            <path d="M144 56 H168" stroke="var(--nv-2)" stroke-width="2" class="flow-line"/>
+
+            <rect x="170" y="16" width="184" height="80" rx="12" fill="var(--surface)" stroke="var(--nv-border)" stroke-width="1.7"/>
+            <text x="262" y="37" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="800">48L LatentMoE (ReLU²)</text>
+            <text x="262" y="55" text-anchor="middle" fill="var(--nv)" font-size="9.8" font-family="monospace">8192 → 2048d 潜空间 (4×)</text>
+            <text x="262" y="72" text-anchor="middle" fill="var(--muted)" font-size="9.2" font-family="monospace">512 Routed Top-22 + 1 Shared</text>
+            <text x="262" y="86" text-anchor="middle" fill="var(--muted)" font-size="8.8" font-family="monospace">2-Matrix FFN · Scale 5.0</text>
+
+            <path d="M356 56 H380" stroke="var(--nv-2)" stroke-width="2" class="flow-line"/>
+
+            <rect x="382" y="16" width="136" height="80" rx="12" fill="var(--surface)" stroke="var(--nv-border)" stroke-width="1.7"/>
+            <text x="450" y="37" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="800">12L NoPE GQA-2</text>
+            <text x="450" y="55" text-anchor="middle" fill="var(--text-2)" font-size="9.8" font-family="monospace">64Q : 2KV (32× GQA)</text>
+            <text x="450" y="72" text-anchor="middle" fill="var(--muted)" font-size="9.2" font-family="monospace">1M BF16 12.382 GiB</text>
+            <text x="450" y="86" text-anchor="middle" fill="var(--nv)" font-size="8.8" font-family="monospace">零外推直达 1M Context</text>
+
+            <path d="M520 56 H542" stroke="var(--nv-2)" stroke-width="2" class="flow-line"/>
+
+            <rect x="544" y="16" width="90" height="80" rx="12" fill="var(--nv-soft)" stroke="var(--nv-2)" stroke-width="1.5"/>
+            <text x="589" y="39" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="800">1L *E MTP</text>
+            <text x="589" y="56" text-anchor="middle" fill="var(--nv)" font-size="9.5" font-weight="700" font-family="monospace">+11.22B</text>
+            <text x="589" y="72" text-anchor="middle" fill="var(--text-2)" font-size="9" font-family="monospace">NVFP4</text>
+            <text x="589" y="86" text-anchor="middle" fill="var(--nv)" font-size="9.5" font-weight="800" font-family="monospace">328.13G</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val accent">560.52B</div>
+            <div class="metric-lbl">Ultra 总参 (含 11.22B MTP)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">54.99B</div>
+            <div class="metric-lbl">Ultra 激活 (53.91B 非嵌入)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">12.382 GiB</div>
+            <div class="metric-lbl">1M BF16 (FP8 6.382 GiB)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">328.13 GiB</div>
+            <div class="metric-lbl">Ultra 实测 NVFP4 权重</div>
+          </div>
+        </div>
+
+        <div class="lineage-chips">
+          <span class="lineage-chip hi">Ultra 550B-A55B · 560.52B · 108L</span>
+          <span class="lineage-chip">Super 120B-A12B · 123.61B · 88L · NVFP4 74.82G</span>
+          <span class="lineage-chip">Nano 30B-A3B · 31.58B · 52L · NVFP4 18.02G</span>
+        </div>
+
+        <ul class="highlights">
+          <li><strong>旗舰 Ultra 550B-A55B (<code class="mono">560.52B</code> = <code class="mono">549.31B</code> 骨干 + <code class="mono">11.22B</code> MTP)</strong>：<strong>108L</strong>（48 Mamba-2 + 48 LatentMoE + 12 NoPE GQA-2），全局无 RoPE 零缩放置信直达 <strong>1M 上下文</strong>，1M BF16 总缓存 <strong>12.382 GiB</strong>（较纯 GQA-8 省 <strong>34.89×</strong>）。</li>
+          <li><strong>4× 潜空间 LatentMoE + ReLU² 实测 NVFP4</strong>：8192→2048d 潜空间路由 512 专家 Top-22 + 1 共享；官方实测 NVFP4 混合精度仅 <strong>328.13 GiB</strong>（5.03 bits/param），单机 <strong>8× B200</strong> 可并发 <strong>167 路 1M</strong>（FP8 KV）。</li>
+          <li><strong>三档全栈覆盖 (Ultra / Super / Nano)</strong>：<strong>Super 120B-A12B</strong>（123.61B, NVFP4 74.82 GiB）可塞进单卡 <strong>RTX PRO 6000D 84GB</strong>；<strong>Nano 30B-A3B</strong>（31.58B, NVFP4 18.02 GiB）单卡 6000D 并发 20 路 1M。</li>
+        </ul>
+
+        <div class="card-actions">
+          <a class="cta-primary" href="./nvidia-nemotron/index.html">进入 NVIDIA Nemotron 3 Triad 3D 剖析 →</a>
+          <a class="cta-secondary" href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16" target="_blank" rel="noopener">Ultra HF ↗</a>
+          <a class="cta-secondary" href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16" target="_blank" rel="noopener">Super HF ↗</a>
+        </div>
+      </article>
+
+      <!-- 5. Qwen 2.5 -> Qwen 4 Evolution Lab (NEW) -->
+      <article class="model-card qwen card-wide" data-tags="all trillion hybrid qwen sparse-ced">
+        <div class="card-head">
+          <div>
+            <span class="org-pill">Qwen / 6-Gen Evolution Lab · 16 HF Models</span>
+            <h2 class="card-title">Qwen 2.5 → Qwen 4 Evolution Lab</h2>
+            <p class="card-tagline">横跨 6 代 16 款 Dense &amp; MoE 开源权重演进谱系 · 从 Pure GQA 到 2.446T Hybrid DeltaNet 与 Qwen 4 QSA + HC4 + PLE</p>
+          </div>
+          <div class="badge-stack">
+            <span class="new-badge">NEW</span>
+            <span class="verified-badge">16/16 DIFF = 0</span>
+          </div>
+        </div>
+
+        <div class="preview-box" aria-hidden="true">
+          <svg viewBox="0 0 640 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="20" width="94" height="72" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4"/>
+            <text x="53" y="40" text-anchor="middle" fill="var(--text)" font-size="10.8" font-weight="800">Qwen 2.5</text>
+            <text x="53" y="56" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="monospace">72B / 57B-A14B</text>
+            <text x="53" y="72" text-anchor="middle" fill="var(--muted)" font-size="8.6" font-family="monospace">Pure GQA+Bias</text>
+
+            <path d="M102 56 H118" stroke="var(--qwen)" stroke-width="1.8" class="flow-line"/>
+
+            <rect x="120" y="20" width="96" height="72" rx="10" fill="var(--surface)" stroke="var(--qwen-border)" stroke-width="1.5"/>
+            <text x="168" y="40" text-anchor="middle" fill="var(--text)" font-size="10.8" font-weight="800">Qwen 3</text>
+            <text x="168" y="56" text-anchor="middle" fill="var(--qwen)" font-size="9" font-family="monospace">32B / 235B-A22B</text>
+            <text x="168" y="72" text-anchor="middle" fill="var(--muted)" font-size="8.6" font-family="monospace">QK-Norm · 128E</text>
+
+            <path d="M218 56 H234" stroke="var(--qwen)" stroke-width="1.8" class="flow-line"/>
+
+            <rect x="236" y="16" width="126" height="80" rx="11" fill="var(--qwen-soft)" stroke="var(--qwen)" stroke-width="1.6"/>
+            <text x="299" y="36" text-anchor="middle" fill="var(--qwen)" font-size="10.8" font-weight="800">Q3-Next / 3.5 / 3.6</text>
+            <text x="299" y="53" text-anchor="middle" fill="var(--text-2)" font-size="9.2" font-family="monospace">80B · 27B · 397B-A17B</text>
+            <text x="299" y="69" text-anchor="middle" fill="var(--muted)" font-size="8.8" font-family="monospace">3:1 Gated DeltaNet</text>
+            <text x="299" y="83" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-family="monospace">512E + 27L ViT + MTP</text>
+
+            <path d="M364 56 H380" stroke="var(--qwen)" stroke-width="1.8" class="flow-line"/>
+
+            <rect x="382" y="16" width="114" height="80" rx="11" fill="var(--surface)" stroke="var(--qwen)" stroke-width="1.6"/>
+            <text x="439" y="36" text-anchor="middle" fill="var(--text)" font-size="10.8" font-weight="800">Qwen 3.8</text>
+            <text x="439" y="53" text-anchor="middle" fill="var(--qwen)" font-size="9.5" font-weight="800" font-family="monospace">2.446T-A95B</text>
+            <text x="439" y="69" text-anchor="middle" fill="var(--text-2)" font-size="8.8" font-family="monospace">92L (69+23) Swish</text>
+            <text x="439" y="83" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-family="monospace">+ Flash-Next 180B</text>
+
+            <path d="M498 56 H514" stroke="var(--qwen)" stroke-width="1.8" class="flow-line"/>
+
+            <rect x="516" y="12" width="118" height="88" rx="12" fill="var(--qwen-soft)" stroke="var(--qwen)" stroke-width="2"/>
+            <text x="575" y="34" text-anchor="middle" fill="var(--qwen)" font-size="11.2" font-weight="850">Qwen4-35B-A3B</text>
+            <text x="575" y="51" text-anchor="middle" fill="var(--text)" font-size="9.2" font-weight="700" font-family="monospace">56.823B (含20.48B PLE)</text>
+            <text x="575" y="68" text-anchor="middle" fill="var(--text-2)" font-size="8.8" font-family="monospace">QSA 2048 + HC4</text>
+            <text x="575" y="85" text-anchor="middle" fill="var(--qwen)" font-size="8.8" font-weight="700" font-family="monospace">Native 1M Context</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val accent">16 Models</div>
+            <div class="metric-lbl">6 代 Dense &amp; MoE 全核验</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">2.446T</div>
+            <div class="metric-lbl">Qwen3.8-2.4T-A95B 旗舰</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">56.823B</div>
+            <div class="metric-lbl">Qwen4-35B-A3B (含 20.48B PLE)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">10.37 GiB</div>
+            <div class="metric-lbl">Qwen4 1M FP8 (Read ≤ 2048)</div>
+          </div>
+        </div>
+
+        <div class="lineage-chips">
+          <span class="lineage-chip">Q2.5-72B / Q2-57B</span>
+          <span class="lineage-chip">Q3-32B / 235B</span>
+          <span class="lineage-chip">Q3-Next-80B</span>
+          <span class="lineage-chip">Q3.5-27B / 397B-A17B</span>
+          <span class="lineage-chip">Q3.6-27B / 35B</span>
+          <span class="lineage-chip hi">Q3.8-2.4T-A95B &amp; Flash-Next</span>
+          <span class="lineage-chip hi">Qwen4-35B-A3B (Native 1M)</span>
+        </div>
+
+        <ul class="highlights">
+          <li><strong>16 款 HF <code class="mono">DIFF = 0</code> 全谱系演进</strong>：完整追踪从 <strong>Qwen2.5-72B</strong>（320 GiB 1M BF16 KV）→ <strong>Qwen3-235B-A22B</strong>（QK-Norm）→ <strong>Qwen3-Next-80B</strong>（首创 3:1 Gated DeltaNet）→ <strong>Qwen3.5-397B-A17B</strong>（403.40B 含 MTP, 1M FP8 仅 15.18 GiB）→ <strong>Qwen3.6</strong> 的完整跃迁。</li>
+          <li><strong>双万亿巅峰 Qwen3.8-2.4T-A95B &amp; 试验先锋 Flash-Next</strong>：<strong>2,446.18B</strong>（2.420T 骨干 + 26.38B MTP, 92L = 69 DeltaNet + 23 Gated Full, Swish 门控, 95.29B 激活）；同期 <strong>Flash-Next</strong>（180.00B 含 51.20B PLE）率先预览 Qwen 4 三大核心原语。</li>
+          <li><strong>全新一代 Qwen4-35B-A3B (<code class="mono">56.823B</code>)</strong>：35.48B 骨干+ViT + <strong>20.48B N-gram PLE</strong>（L2 查表）+ <strong>QSA 稀疏注意力</strong>（budget=2048 封顶解码 KV 读取）+ <strong>Hyper-Connections (<code class="mono">hc=4</code>)</strong>，原生支持 <strong>1M (1,048,576)</strong> 上下文！</li>
+        </ul>
+
+        <div class="card-actions">
+          <a class="cta-primary" href="./qwen-evolution/index.html">进入 Qwen 2.5 → Qwen 4 演进实验室 →</a>
+          <a class="cta-secondary" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4 HF ↗</a>
+          <a class="cta-secondary" href="https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B" target="_blank" rel="noopener">Q3.8-2.4T HF ↗</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Cross-Family 7-Model Comparison Matrix -->
+    <section class="section-card" aria-label="7 款代表性前沿架构跨家族横向对比">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">跨家族旗舰架构横向对比矩阵（7 Models · DIFF = 0 Audited）</h2>
+          <p class="section-sub">覆盖 GLM-5.4、Kimi-K3.1-Pro、DeepSeek-V4.1-Flash、NVIDIA Nemotron-3 Ultra 550B 与 Qwen 3.5 / 3.8 / 4 三代标杆，全部数据与官方 safetensors 0 误差对齐</p>
+        </div>
+        <div class="filter-pills" id="table-filters" role="tablist" aria-label="对比矩阵筛选">
+          <button type="button" class="pill active" data-row-filter="all">全部 7 模型</button>
+          <button type="button" class="pill" data-row-filter="trillion">Trillion+ 旗舰</button>
+          <button type="button" class="pill" data-row-filter="hybrid">Hybrid Linear-SSM</button>
+          <button type="button" class="pill" data-row-filter="sparse-ced">Sparse / CED / QSA</button>
+          <button type="button" class="pill" data-row-filter="qwen">Qwen 谱系</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="cmp-table" id="cmp-table">
+          <thead>
+            <tr>
+              <th>Model / Lab</th>
+              <th>Total Params</th>
+              <th>Active Params</th>
+              <th>Attention Paradigm</th>
+              <th>MoE / Memory Innovation</th>
+              <th>1M Context KV + State</th>
+              <th class="audit-cell">Audit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 1. GLM-5.4 -->
+            <tr data-row-tags="all sparse-ced">
+              <td class="model-cell">
+                <a class="model-link" href="./glm-5.4/index.html"><span class="dot-family dot-glm"></span>GLM-5.4</a>
+                <span class="model-org">zai-org · 79L → 106+1 steps</span>
+              </td>
+              <td>
+                <span class="num-strong">753.99B</span>
+                <span class="sub-note">78L + 1L MTP + 24L ViT<br/>MXFP8 <code class="mono">726.6 GiB</code></span>
+              </td>
+              <td>
+                <span class="num-strong">40.30B / 54.48B</span>
+                <span class="sub-note">物理单步 / 106 步等效<br/><code class="mono">d=6144</code></span>
+              </td>
+              <td>
+                <span class="tag tag-glm">Loop + Sparse MLA</span>
+                <span class="sub-note">28L Loop Core×2 + 3D M-RoPE<br/>Shared DSA (22F+57S, Top-2048) + Two-Bank 128-SWA</span>
+              </td>
+              <td>
+                <strong>256 Routed + 1 Shared</strong> (Top-8, <code class="mono">2048d</code>)
+                <span class="sub-note">Pass 2 动态重路由 + Damping Gate (β₁, β₂) + 1L EAGLE MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">24.97 GB</span> <span class="mono" style="font-size:11.5px;color:var(--muted);">(NVFP4)</span>
+                <span class="sub-note">FP8: <code class="mono">47.19 GB</code> · Three-Bank KV</span>
+                <div class="kv-bar-wrap" title="Relative 1M KV (FP8/NVFP4)"><div class="kv-bar" style="width:27%;background:var(--glm);"></div></div>
+              </td>
+              <td class="audit-cell"><span class="audit-pill">✓ DIFF = 0</span></td>
+            </tr>
+
+            <!-- 2. Kimi-K3.1-Pro -->
+            <tr data-row-tags="all trillion hybrid">
+              <td class="model-cell">
+                <a class="model-link" href="./kimi-k3.1-pro/index.html"><span class="dot-family dot-kimi"></span>Kimi-K3.1-Pro</a>
+                <span class="model-org">moonshotai · 93L + 27L ViT</span>
+              </td>
+              <td>
+                <span class="num-strong">2.780T</span>
+                <span class="sub-note">2,780.11B 逻辑总参<br/>MXFP4 <code class="mono">1,454.1 GiB</code></span>
+              </td>
+              <td>
+                <span class="num-strong">104.37B</span>
+                <span class="sub-note">~104.4B 单步激活<br/><code class="mono">d=7168</code></span>
+              </td>
+              <td>
+                <span class="tag tag-kimi">3:1 KDA + Gated DSA</span>
+                <span class="sub-note">69L KDA (Delta-Rule) + 24L Gated DSA (<code class="mono">576d</code>, Top-2048)<br/>全局 NoPE · Block AttnRes(12)</span>
+              </td>
+              <td>
+                <strong>Stable LatentMoE</strong> (<code class="mono">7168→3584d</code>)
+                <span class="sub-note">896 MXFP4 (Top-16) + 2 BF16 Shared · 2× 省 EP 通信 · 有界 SiTU-GLU</span>
+              </td>
+              <td>
+                <span class="num-strong">10.17 GB</span> <span class="mono" style="font-size:11.5px;color:var(--muted);">(Total)</span>
+                <span class="sub-note">NVFP4 MLA + FP8 Idx + <code class="mono">428.6 MiB</code> KDA (省 438.9×)</span>
+                <div class="kv-bar-wrap"><div class="kv-bar" style="width:11%;background:var(--kimi);"></div></div>
+              </td>
+              <td class="audit-cell"><span class="audit-pill">✓ DIFF = 0</span></td>
+            </tr>
+
+            <!-- 3. DeepSeek-V4.1-Flash -->
+            <tr data-row-tags="all sparse-ced">
+              <td class="model-cell">
+                <a class="model-link" href="./deepseek-v4.1-flash/index.html"><span class="dot-family dot-ds"></span>DeepSeek-V4.1-Flash</a>
+                <span class="model-org">deepseek-ai · CED 20+20L + 3L</span>
+              </td>
+              <td>
+                <span class="num-strong">763.21B</span>
+                <span class="sub-note">552.4B + 196.6B Engram + 14.2B MTP<br/>FP4+FP8 <code class="mono">475.2 GiB</code></span>
+              </td>
+              <td>
+                <span class="num-strong">7.90B / 15.47B</span>
+                <span class="sub-note">Prefill 8B / Decode 16B 非对称<br/><code class="mono">d=5120</code></span>
+              </td>
+              <td>
+                <span class="tag tag-ds">CED + CSA2 (890 B/tok)</span>
+                <span class="sub-note">4 KV 源层 (<code class="mono">L2/8/14/20</code>) · K≡V 逆 RoPE<br/>两级索引 (16K→Top-512) + 128-SWA</span>
+              </td>
+              <td>
+                <strong>384 FP4 + 1 FP8 Shared</strong> (Top-6)
+                <span class="sub-note"><strong>196.6B Engram</strong> O(1) N-gram 表 (可卸载 CPU) + mHC(×4) + 3L DSpark</span>
+              </td>
+              <td>
+                <span class="num-strong" style="color:var(--ds);">0.872 GiB</span> <span class="mono" style="font-size:11.5px;color:var(--muted);">(FP4)</span>
+                <span class="sub-note">全局仅 <code class="mono">890 B/tok</code> · 8×B200 并发 918 路 1M</span>
+                <div class="kv-bar-wrap"><div class="kv-bar" style="width:2.5%;background:var(--ds);"></div></div>
+              </td>
+              <td class="audit-cell"><span class="audit-pill">✓ DIFF = 0</span></td>
+            </tr>
+
+            <!-- 4. NVIDIA Nemotron-3 Ultra 550B -->
+            <tr data-row-tags="all hybrid">
+              <td class="model-cell">
+                <a class="model-link" href="./nvidia-nemotron/index.html"><span class="dot-family dot-nv"></span>Nemotron-3 Ultra 550B</a>
+                <span class="model-org">nvidia · 108L + 1L *E MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">560.52B</span>
+                <span class="sub-note">549.31B 骨干 + 11.22B MTP<br/>实测 NVFP4 <code class="mono">328.13 GiB</code></span>
+              </td>
+              <td>
+                <span class="num-strong">54.99B</span>
+                <span class="sub-note">53.91B 非嵌入 / 56.06B 含双嵌入<br/><code class="mono">d=8192</code></span>
+              </td>
+              <td>
+                <span class="tag tag-nv">48 Mamba-2 + 12 NoPE GQA</span>
+                <span class="sub-note">48 Mamba-2 (<code class="mono">256H×64d</code>) + 12 GQA-2 (<code class="mono">64Q:2KV</code>)<br/>全局 NoPE 零缩放直达 1M</span>
+              </td>
+              <td>
+                <strong>LatentMoE (4×)</strong> (<code class="mono">8192→2048d</code>)
+                <span class="sub-note">48L × 512 Routed (Top-22, <code class="mono">relu2</code>) + 1 Shared + 1L <code class="mono">*E</code> MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">12.382 GiB</span> <span class="mono" style="font-size:11.5px;color:var(--muted);">(BF16)</span>
+                <span class="sub-note">FP8: <code class="mono">6.382 GiB</code> · NVFP4: <code class="mono">3.757 GiB</code> (含 390.8 MiB SSM)</span>
+                <div class="kv-bar-wrap"><div class="kv-bar" style="width:13.4%;background:var(--nv-2);"></div></div>
+              </td>
+              <td class="audit-cell"><span class="audit-pill">✓ DIFF = 0</span></td>
+            </tr>
+
+            <!-- 5. Qwen3.8-2.4T-A95B -->
+            <tr data-row-tags="all trillion hybrid qwen">
+              <td class="model-cell">
+                <a class="model-link" href="./qwen-evolution/index.html"><span class="dot-family dot-qwen"></span>Qwen3.8-2.4T-A95B</a>
+                <span class="model-org">Qwen · 92L + 1L MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">2.446T</span>
+                <span class="sub-note">2.420T 骨干 + 26.38B MTP<br/>(2,446.18B BF16)</span>
+              </td>
+              <td>
+                <span class="num-strong">95.29B</span>
+                <span class="sub-note">91.22B 非嵌入 (3.94% 激活)<br/><code class="mono">d=8192</code></span>
+              </td>
+              <td>
+                <span class="tag tag-qwen">3:1 Gated DeltaNet</span>
+                <span class="sub-note">69L DeltaNet (<code class="mono">16K/128V</code>) + 23L Gated Full (<code class="mono">64Q:4KV</code>, <code class="mono">d=256</code>)<br/>Swish Output Gate · 25% RoPE</span>
+              </td>
+              <td>
+                <strong>512 Experts + 1 Shared</strong> (Top-10)
+                <span class="sub-note">51.2× 稀疏比 (<code class="mono">moe_d=2048</code>) · 248K 词表 · 1L MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">92.55 GiB</span> <span class="mono" style="font-size:11.5px;color:var(--muted);">(BF16)</span>
+                <span class="sub-note">FP8: <code class="mono">46.55 GiB</code> (含 562.8 MiB FP32 SSM)</span>
+                <div class="kv-bar-wrap"><div class="kv-bar" style="width:100%;background:var(--qwen);"></div></div>
+              </td>
+              <td class="audit-cell"><span class="audit-pill">✓ DIFF = 0</span></td>
+            </tr>
+
+            <!-- 6. Qwen3.5-397B-A17B -->
+            <tr data-row-tags="all hybrid qwen">
+              <td class="model-cell">
+                <a class="model-link" href="./qwen-evolution/index.html"><span class="dot-family dot-qwen"></span>Qwen3.5-397B-A17B</a>
+                <span class="model-org">Qwen · 60L + 27L ViT + 1L MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">403.40B</span>
+                <span class="sub-note">396.80B 核心+ViT + 6.60B MTP<br/>早融合多模态</span>
+              </td>
+              <td>
+                <span class="num-strong">17.35B</span>
+                <span class="sub-note">15.31B 非嵌入 (4.38% 激活)<br/><code class="mono">d=4096</code></span>
+              </td>
+              <td>
+                <span class="tag tag-qwen">3:1 Gated DeltaNet</span>
+                <span class="sub-note">45L DeltaNet (<code class="mono">16K/64V</code>) + 15L Gated Full (<code class="mono">32Q:2KV</code>, <code class="mono">d=256</code>)<br/>Sigmoid Gate · 25% RoPE</span>
+              </td>
+              <td>
+                <strong>512 Experts + 1 Shared</strong> (Top-10)
+                <span class="sub-note">51.2× 稀疏比 (<code class="mono">moe_d=1024</code>) + 27L ViT (<code class="mono">456M</code>) + 1L MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">30.18 GiB</span> <span class="mono" style="font-size:11.5px;color:var(--muted);">(BF16)</span>
+                <span class="sub-note">FP8: <code class="mono">15.18 GiB</code> (含 184.2 MiB FP32 SSM)</span>
+                <div class="kv-bar-wrap"><div class="kv-bar" style="width:32.6%;background:var(--qwen);"></div></div>
+              </td>
+              <td class="audit-cell"><span class="audit-pill">✓ DIFF = 0</span></td>
+            </tr>
+
+            <!-- 7. Qwen4-35B-A3B -->
+            <tr data-row-tags="all hybrid qwen sparse-ced">
+              <td class="model-cell">
+                <a class="model-link" href="./qwen-evolution/index.html"><span class="dot-family dot-qwen"></span>Qwen4-35B-A3B</a>
+                <span class="model-org">Qwen · 40L + 27L ViT · Native 1M</span>
+              </td>
+              <td>
+                <span class="num-strong">56.823B</span>
+                <span class="sub-note">35.48B 核心+ViT + 20.48B PLE<br/>+ 0.86B MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">3.83B</span>
+                <span class="sub-note">2.82B 非嵌入 (10.94% 核心)<br/><code class="mono">d=2048</code></span>
+              </td>
+              <td>
+                <span class="tag tag-qwen">3:1 DeltaNet + QSA</span>
+                <span class="sub-note">30L DeltaNet + 10L QSA 稀疏 (<code class="mono">budget=2048</code>, 4× 索引压缩)<br/>原生 1M (<code class="mono">1,048,576</code>)</span>
+              </td>
+              <td>
+                <strong>256E Top-8 + 1S + 20.48B PLE</strong>
+                <span class="sub-note">L2 N-gram PLE 查表 + <strong>Hyper-Connections (<code class="mono">hc=4</code>)</strong> + 1L MTP</span>
+              </td>
+              <td>
+                <span class="num-strong">20.69 GiB</span> <span class="mono" style="font-size:11.5px;color:var(--muted);">(BF16)</span>
+                <span class="sub-note">FP8: <code class="mono">10.37 GiB</code> (+61.9 MiB SSM · Decode 读限 <code class="mono">2048</code> tok)</span>
+                <div class="kv-bar-wrap"><div class="kv-bar" style="width:22.4%;background:var(--qwen);"></div></div>
+              </td>
+              <td class="audit-cell"><span class="audit-pill">✓ DIFF = 0</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>Token Factory Model Architecture Atlas · 5 大前沿实验室 · 22 款 HuggingFace 模型 DIFF = 0 精确核验</div>
+    <div class="footer-links">
+      <a href="../index.html">Home</a>
+      <a href="../hardware/index.html">Hardware 3D</a>
+      <a href="../simulator/index.html">Simulator</a>
+      <a href="./glm-5.4/index.html">GLM-5.4</a>
+      <a href="./kimi-k3.1-pro/index.html">Kimi-K3.1-Pro</a>
+      <a href="./deepseek-v4.1-flash/index.html">DeepSeek-V4.1-Flash</a>
+      <a href="./nvidia-nemotron/index.html">Nemotron 3</a>
+      <a href="./qwen-evolution/index.html">Qwen Evolution</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btnTheme = document.getElementById('btn-theme');
+      const applyTheme = (dark) => {
+        root.classList.toggle('dark', dark);
+        btnTheme.textContent = dark ? '浅色模式' : '深色模式';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0b1120' : '#f5f7fb');
+      };
+      const saved = localStorage.getItem('atlas_theme');
+      applyTheme(saved === 'dark');
+      btnTheme.addEventListener('click', () => {
+        const next = !root.classList.contains('dark');
+        localStorage.setItem('atlas_theme', next ? 'dark' : 'light');
+        applyTheme(next);
+      });
+
+      // Lab card filter pills + smart responsive grid layout
+      const grid = document.getElementById('model-grid');
+      const cards = Array.from(grid.querySelectorAll('.model-card'));
+      const labPills = document.querySelectorAll('#lab-filters .pill');
+      const hint = document.getElementById('lab-count-hint');
+
+      const updateGridLayout = (visibleCount) => {
+        grid.classList.remove('layout-5', 'layout-3', 'layout-2', 'layout-1');
+        if (visibleCount === 5) grid.classList.add('layout-5');
+        else if (visibleCount === 3) grid.classList.add('layout-3');
+        else if (visibleCount === 2) grid.classList.add('layout-2');
+        else if (visibleCount === 1) grid.classList.add('layout-1');
+      };
+
+      labPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          labPills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          const key = pill.dataset.labFilter;
+          let visible = 0;
+          cards.forEach((card) => {
+            const tags = (card.dataset.tags || '').split(/\s+/);
+            const show = key === 'all' || tags.includes(key);
+            card.classList.toggle('is-hidden', !show);
+            if (show) visible += 1;
+          });
+          updateGridLayout(visible);
+          hint.textContent = key === 'all'
+            ? '显示全部 5 个模型实验室 · 共 22 款 DIFF = 0 核验模型'
+            : `筛选命中 ${visible} / 5 个模型实验室`;
+        });
+      });
+
+      // Comparison table row filter pills
+      const tablePills = document.querySelectorAll('#table-filters .pill');
+      const tableRows = document.querySelectorAll('#cmp-table tbody tr');
+      tablePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          tablePills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          const key = pill.dataset.rowFilter;
+          tableRows.forEach((row) => {
+            const tags = (row.dataset.rowTags || '').split(/\s+/);
+            row.classList.toggle('is-hidden', key !== 'all' && !tags.includes(key));
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

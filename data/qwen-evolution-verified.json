@@ -1,0 +1,2078 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2027-01-01T10:49:41Z",
+  "verification_summary": {
+    "total_models_audited": 16,
+    "all_exact_zero_param_match": true,
+    "source": "HuggingFace official config.json + /api/models safetensors.total + shard header verification",
+    "closed_api_only_references": [
+      {
+        "name": "Qwen2.5-Turbo / Qwen2.5-Plus",
+        "generation": "Qwen 2.5",
+        "track": "MoE (API-only)",
+        "status": "Closed / proprietary API-only; no HF config.json. Use Qwen2-57B-A14B-Instruct as Qwen2/2.5 open MoE baseline."
+      },
+      {
+        "name": "Qwen3.6-Plus",
+        "generation": "Qwen 3.6",
+        "track": "MoE (API-only)",
+        "status": "Closed / proprietary API-only; open-weight Qwen3.6 MoE is Qwen3.6-35B-A3B."
+      },
+      {
+        "name": "Qwen4-Max",
+        "generation": "Qwen 4",
+        "track": "MoE (API-only)",
+        "status": "Closed / proprietary flagship API (Nov 2026); no HF config.json."
+      },
+      {
+        "name": "Qwen4-27B",
+        "generation": "Qwen 4",
+        "track": "Dense (Unreleased on HF)",
+        "status": "Transformers support landed Dec 2026, but open weights not yet published on HuggingFace as of 2027-01-01."
+      }
+    ]
+  },
+  "models": [
+    {
+      "slug": "Qwen2.5-72B-Instruct",
+      "repo_id": "Qwen/Qwen2.5-72B-Instruct",
+      "generation": "Qwen 2.5",
+      "generation_order": 1,
+      "track": "Dense",
+      "role": "flagship",
+      "release_date": "2024-09-19",
+      "hf_created_date": "2024-09-16",
+      "architecture_class": "Qwen2ForCausalLM",
+      "model_type": "qwen2",
+      "multimodal": false,
+      "attention_mechanism": "Full GQA + QKV-Bias (80L)",
+      "layers": {
+        "total": 80,
+        "full_attention": 80,
+        "linear_attention": 0,
+        "mtp_layers": 0,
+        "hybrid_ratio": "0:1 (100% Full)"
+      },
+      "dimensions": {
+        "hidden_size": 8192,
+        "num_attention_heads": 64,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "gqa_ratio": 8,
+        "intermediate_size": 29568,
+        "vocab_size": 152064,
+        "max_position_embeddings": 32768,
+        "tie_word_embeddings": false,
+        "rope_theta": 1000000.0,
+        "partial_rotary_factor": 1.0,
+        "qk_norm": false,
+        "qkv_bias": true,
+        "attn_output_gate": false,
+        "output_gate_type": null
+      },
+      "linear_attention": null,
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": null,
+      "vision_encoder": null,
+      "parameters": {
+        "hf_safetensors_total": 72706203648,
+        "hf_safetensors_dtypes": {
+          "BF16": 72706203648
+        },
+        "computed_total": 72706203648,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 72.706,
+        "core_llm_incl_vision_B": 72.706,
+        "core_llm_text_only_B": 72.706,
+        "active_text_with_embed": 72706203648,
+        "active_text_with_embed_B": 72.706,
+        "active_text_no_embed": 70214787072,
+        "active_text_no_embed_B": 70.215,
+        "active_ratio_of_core_pct": 100.0,
+        "breakdown": {
+          "embed_tokens": 1245708288,
+          "lm_head": 1245708288,
+          "attention_all_layers": 12080414720,
+          "ffn_or_moe_all_layers": 58133053440,
+          "norms_or_hyper_connections": 1318912,
+          "vision_encoder": 0,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 0
+        },
+        "official_active_label": "72.7B (100% Dense)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 327680,
+        "kv_bytes_per_token_fp8": 163840,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 327680,
+        "total_per_token_bytes_fp8": 163840,
+        "total_per_token_KiB_bf16": 320.0,
+        "total_per_token_KiB_fp8": 160.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 0.0,
+        "linear_recurrent_state_MiB_bf16_ssm": 0.0,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 0,
+          "ssm_matrix_bf16": 0,
+          "conv1d_bf16": 0,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 40.0,
+          "fp8_kv_fp32_ssm": 20.0,
+          "bf16_kv_only": 40.0,
+          "fp8_kv_only": 20.0
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 80.0,
+          "fp8_kv_fp32_ssm": 40.0
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 320.0,
+          "fp8_kv_fp32_ssm": 160.0,
+          "bf16_kv_only": 320.0,
+          "fp8_kv_only": 160.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Qwen 2.5 flagship open-weight Dense model. Pure GQA with QKV biases, 80L, 128K context via YaRN (32K native config)."
+    },
+    {
+      "slug": "Qwen2.5-32B-Instruct",
+      "repo_id": "Qwen/Qwen2.5-32B-Instruct",
+      "generation": "Qwen 2.5",
+      "generation_order": 1,
+      "track": "Dense",
+      "role": "secondary_32b_lineage",
+      "release_date": "2024-09-19",
+      "hf_created_date": "2024-09-17",
+      "architecture_class": "Qwen2ForCausalLM",
+      "model_type": "qwen2",
+      "multimodal": false,
+      "attention_mechanism": "Full GQA + QKV-Bias (64L)",
+      "layers": {
+        "total": 64,
+        "full_attention": 64,
+        "linear_attention": 0,
+        "mtp_layers": 0,
+        "hybrid_ratio": "0:1 (100% Full)"
+      },
+      "dimensions": {
+        "hidden_size": 5120,
+        "num_attention_heads": 40,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "gqa_ratio": 5,
+        "intermediate_size": 27648,
+        "vocab_size": 152064,
+        "max_position_embeddings": 32768,
+        "tie_word_embeddings": false,
+        "rope_theta": 1000000.0,
+        "partial_rotary_factor": 1.0,
+        "qk_norm": false,
+        "qkv_bias": true,
+        "attn_output_gate": false,
+        "output_gate_type": null
+      },
+      "linear_attention": null,
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": null,
+      "vision_encoder": null,
+      "parameters": {
+        "hf_safetensors_total": 32763876352,
+        "hf_safetensors_dtypes": {
+          "BF16": 32763876352
+        },
+        "computed_total": 32763876352,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 32.764,
+        "core_llm_incl_vision_B": 32.764,
+        "core_llm_text_only_B": 32.764,
+        "active_text_with_embed": 32763876352,
+        "active_text_with_embed_B": 32.764,
+        "active_text_no_embed": 31206740992,
+        "active_text_no_embed_B": 31.207,
+        "active_ratio_of_core_pct": 100.0,
+        "breakdown": {
+          "embed_tokens": 778567680,
+          "lm_head": 778567680,
+          "attention_all_layers": 4026990592,
+          "ffn_or_moe_all_layers": 27179089920,
+          "norms_or_hyper_connections": 660480,
+          "vision_encoder": 0,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 0
+        },
+        "official_active_label": "32.8B (100% Dense)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 262144,
+        "kv_bytes_per_token_fp8": 131072,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 262144,
+        "total_per_token_bytes_fp8": 131072,
+        "total_per_token_KiB_bf16": 256.0,
+        "total_per_token_KiB_fp8": 128.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 0.0,
+        "linear_recurrent_state_MiB_bf16_ssm": 0.0,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 0,
+          "ssm_matrix_bf16": 0,
+          "conv1d_bf16": 0,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 32.0,
+          "fp8_kv_fp32_ssm": 16.0,
+          "bf16_kv_only": 32.0,
+          "fp8_kv_only": 16.0
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 64.0,
+          "fp8_kv_fp32_ssm": 32.0
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 256.0,
+          "fp8_kv_fp32_ssm": 128.0,
+          "bf16_kv_only": 256.0,
+          "fp8_kv_only": 128.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Direct 32B Dense ancestor to Qwen3-32B and Qwen3.5/3.6/3.8-27B."
+    },
+    {
+      "slug": "Qwen2-57B-A14B-Instruct",
+      "repo_id": "Qwen/Qwen2-57B-A14B-Instruct",
+      "generation": "Qwen 2.5",
+      "generation_order": 1,
+      "track": "MoE",
+      "role": "era_open_moe_baseline",
+      "release_date": "2024-06-07",
+      "hf_created_date": "2024-06-04",
+      "architecture_class": "Qwen2MoeForCausalLM",
+      "model_type": "qwen2_moe",
+      "multimodal": false,
+      "attention_mechanism": "Full GQA + QKV-Bias (28L)",
+      "layers": {
+        "total": 28,
+        "full_attention": 28,
+        "linear_attention": 0,
+        "mtp_layers": 0,
+        "hybrid_ratio": "0:1 (100% Full)"
+      },
+      "dimensions": {
+        "hidden_size": 3584,
+        "num_attention_heads": 28,
+        "num_key_value_heads": 4,
+        "head_dim": 128,
+        "gqa_ratio": 7,
+        "intermediate_size": 18944,
+        "vocab_size": 151936,
+        "max_position_embeddings": 32768,
+        "tie_word_embeddings": false,
+        "rope_theta": 1000000.0,
+        "partial_rotary_factor": 1.0,
+        "qk_norm": false,
+        "qkv_bias": true,
+        "attn_output_gate": false,
+        "output_gate_type": null
+      },
+      "linear_attention": null,
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": {
+        "num_experts": 64,
+        "num_experts_per_tok": 8,
+        "moe_intermediate_size": 2560,
+        "shared_expert_intermediate_size": 20480,
+        "has_shared_expert": true,
+        "sparsity_ratio_total_over_active_experts": 8.0
+      },
+      "vision_encoder": null,
+      "parameters": {
+        "hf_safetensors_total": 57408658944,
+        "hf_safetensors_dtypes": {
+          "BF16": 57408658944
+        },
+        "computed_total": 57408658944,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 57.409,
+        "core_llm_incl_vision_B": 57.409,
+        "core_llm_text_only_B": 57.409,
+        "active_text_with_embed": 14249270784,
+        "active_text_with_embed_B": 14.249,
+        "active_text_no_embed": 13160193536,
+        "active_text_no_embed_B": 13.16,
+        "active_ratio_of_core_pct": 24.82,
+        "breakdown": {
+          "embed_tokens": 544538624,
+          "lm_head": 544538624,
+          "attention_all_layers": 822212608,
+          "ffn_or_moe_all_layers": 55497164800,
+          "norms_or_hyper_connections": 204288,
+          "vision_encoder": 0,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 0
+        },
+        "official_active_label": "14.3B active / 57.4B total"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 57344,
+        "kv_bytes_per_token_fp8": 28672,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 57344,
+        "total_per_token_bytes_fp8": 28672,
+        "total_per_token_KiB_bf16": 56.0,
+        "total_per_token_KiB_fp8": 28.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 0.0,
+        "linear_recurrent_state_MiB_bf16_ssm": 0.0,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 0,
+          "ssm_matrix_bf16": 0,
+          "conv1d_bf16": 0,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 7.0,
+          "fp8_kv_fp32_ssm": 3.5,
+          "bf16_kv_only": 7.0,
+          "fp8_kv_only": 3.5
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 14.0,
+          "fp8_kv_fp32_ssm": 7.0
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 56.0,
+          "fp8_kv_fp32_ssm": 28.0,
+          "bf16_kv_only": 56.0,
+          "fp8_kv_only": 28.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Qwen 2.5 had NO open-weight MoE (Qwen2.5-Turbo/Plus were API-only). Qwen2-57B-A14B is the canonical Qwen2/2.5-era open-weight MoE baseline (64 routed top-8 + 1 gated shared expert)."
+    },
+    {
+      "slug": "Qwen3-32B",
+      "repo_id": "Qwen/Qwen3-32B",
+      "generation": "Qwen 3",
+      "generation_order": 2,
+      "track": "Dense",
+      "role": "flagship",
+      "release_date": "2025-04-29",
+      "hf_created_date": "2025-04-27",
+      "architecture_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "multimodal": false,
+      "attention_mechanism": "Full GQA + QK-Norm (64L)",
+      "layers": {
+        "total": 64,
+        "full_attention": 64,
+        "linear_attention": 0,
+        "mtp_layers": 0,
+        "hybrid_ratio": "0:1 (100% Full)"
+      },
+      "dimensions": {
+        "hidden_size": 5120,
+        "num_attention_heads": 64,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "gqa_ratio": 8,
+        "intermediate_size": 25600,
+        "vocab_size": 151936,
+        "max_position_embeddings": 40960,
+        "tie_word_embeddings": false,
+        "rope_theta": 1000000,
+        "partial_rotary_factor": 1.0,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": false,
+        "output_gate_type": null
+      },
+      "linear_attention": null,
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": null,
+      "vision_encoder": null,
+      "parameters": {
+        "hf_safetensors_total": 32762123264,
+        "hf_safetensors_dtypes": {
+          "BF16": 32762123264
+        },
+        "computed_total": 32762123264,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 32.762,
+        "core_llm_incl_vision_B": 32.762,
+        "core_llm_text_only_B": 32.762,
+        "active_text_with_embed": 32762123264,
+        "active_text_with_embed_B": 32.762,
+        "active_text_no_embed": 31206298624,
+        "active_text_no_embed_B": 31.206,
+        "active_ratio_of_core_pct": 100.0,
+        "breakdown": {
+          "embed_tokens": 777912320,
+          "lm_head": 777912320,
+          "attention_all_layers": 6039814144,
+          "ffn_or_moe_all_layers": 25165824000,
+          "norms_or_hyper_connections": 660480,
+          "vision_encoder": 0,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 0
+        },
+        "official_active_label": "32.8B (100% Dense)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 262144,
+        "kv_bytes_per_token_fp8": 131072,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 262144,
+        "total_per_token_bytes_fp8": 131072,
+        "total_per_token_KiB_bf16": 256.0,
+        "total_per_token_KiB_fp8": 128.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 0.0,
+        "linear_recurrent_state_MiB_bf16_ssm": 0.0,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 0,
+          "ssm_matrix_bf16": 0,
+          "conv1d_bf16": 0,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 32.0,
+          "fp8_kv_fp32_ssm": 16.0,
+          "bf16_kv_only": 32.0,
+          "fp8_kv_only": 16.0
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 64.0,
+          "fp8_kv_fp32_ssm": 32.0
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 256.0,
+          "fp8_kv_fp32_ssm": 128.0,
+          "bf16_kv_only": 256.0,
+          "fp8_kv_only": 128.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Qwen 3 flagship Dense model. Removes QKV biases, adds QK-Norm, decouples head_dim=128 (64Q x 128 = 8192 > d=5120)."
+    },
+    {
+      "slug": "Qwen3-235B-A22B",
+      "repo_id": "Qwen/Qwen3-235B-A22B",
+      "generation": "Qwen 3",
+      "generation_order": 2,
+      "track": "MoE",
+      "role": "flagship",
+      "release_date": "2025-04-29",
+      "hf_created_date": "2025-04-27",
+      "architecture_class": "Qwen3MoeForCausalLM",
+      "model_type": "qwen3_moe",
+      "multimodal": false,
+      "attention_mechanism": "Full GQA + QK-Norm (94L)",
+      "layers": {
+        "total": 94,
+        "full_attention": 94,
+        "linear_attention": 0,
+        "mtp_layers": 0,
+        "hybrid_ratio": "0:1 (100% Full)"
+      },
+      "dimensions": {
+        "hidden_size": 4096,
+        "num_attention_heads": 64,
+        "num_key_value_heads": 4,
+        "head_dim": 128,
+        "gqa_ratio": 16,
+        "intermediate_size": 12288,
+        "vocab_size": 151936,
+        "max_position_embeddings": 40960,
+        "tie_word_embeddings": false,
+        "rope_theta": 1000000.0,
+        "partial_rotary_factor": 1.0,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": false,
+        "output_gate_type": null
+      },
+      "linear_attention": null,
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": {
+        "num_experts": 128,
+        "num_experts_per_tok": 8,
+        "moe_intermediate_size": 1536,
+        "shared_expert_intermediate_size": 0,
+        "has_shared_expert": false,
+        "sparsity_ratio_total_over_active_experts": 16.0
+      },
+      "vision_encoder": null,
+      "parameters": {
+        "hf_safetensors_total": 235093634560,
+        "hf_safetensors_dtypes": {
+          "BF16": 235093634560
+        },
+        "computed_total": 235093634560,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 235.094,
+        "core_llm_incl_vision_B": 235.094,
+        "core_llm_text_only_B": 235.094,
+        "active_text_with_embed": 22190763520,
+        "active_text_with_embed_B": 22.191,
+        "active_text_no_embed": 20946103808,
+        "active_text_no_embed_B": 20.946,
+        "active_ratio_of_core_pct": 9.44,
+        "breakdown": {
+          "embed_tokens": 622329856,
+          "lm_head": 622329856,
+          "attention_all_layers": 6702521856,
+          "ffn_or_moe_all_layers": 227145678848,
+          "norms_or_hyper_connections": 774144,
+          "vision_encoder": 0,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 0
+        },
+        "official_active_label": "22B active / 235B total"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 192512,
+        "kv_bytes_per_token_fp8": 96256,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 192512,
+        "total_per_token_bytes_fp8": 96256,
+        "total_per_token_KiB_bf16": 188.0,
+        "total_per_token_KiB_fp8": 94.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 0.0,
+        "linear_recurrent_state_MiB_bf16_ssm": 0.0,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 0,
+          "ssm_matrix_bf16": 0,
+          "conv1d_bf16": 0,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 23.5,
+          "fp8_kv_fp32_ssm": 11.75,
+          "bf16_kv_only": 23.5,
+          "fp8_kv_only": 11.75
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 47.0,
+          "fp8_kv_fp32_ssm": 23.5
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 188.0,
+          "fp8_kv_fp32_ssm": 94.0,
+          "bf16_kv_only": 188.0,
+          "fp8_kv_only": 94.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Qwen 3 flagship MoE. 94L pure GQA + QK-Norm, 128 experts top-8, drops shared expert (restored in Qwen3-Next)."
+    },
+    {
+      "slug": "Qwen3-30B-A3B",
+      "repo_id": "Qwen/Qwen3-30B-A3B",
+      "generation": "Qwen 3",
+      "generation_order": 2,
+      "track": "MoE",
+      "role": "secondary_30b_lineage",
+      "release_date": "2025-04-29",
+      "hf_created_date": "2025-04-27",
+      "architecture_class": "Qwen3MoeForCausalLM",
+      "model_type": "qwen3_moe",
+      "multimodal": false,
+      "attention_mechanism": "Full GQA + QK-Norm (48L)",
+      "layers": {
+        "total": 48,
+        "full_attention": 48,
+        "linear_attention": 0,
+        "mtp_layers": 0,
+        "hybrid_ratio": "0:1 (100% Full)"
+      },
+      "dimensions": {
+        "hidden_size": 2048,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 4,
+        "head_dim": 128,
+        "gqa_ratio": 8,
+        "intermediate_size": 6144,
+        "vocab_size": 151936,
+        "max_position_embeddings": 40960,
+        "tie_word_embeddings": false,
+        "rope_theta": 1000000.0,
+        "partial_rotary_factor": 1.0,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": false,
+        "output_gate_type": null
+      },
+      "linear_attention": null,
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": {
+        "num_experts": 128,
+        "num_experts_per_tok": 8,
+        "moe_intermediate_size": 768,
+        "shared_expert_intermediate_size": 0,
+        "has_shared_expert": false,
+        "sparsity_ratio_total_over_active_experts": 16.0
+      },
+      "vision_encoder": null,
+      "parameters": {
+        "hf_safetensors_total": 30532122624,
+        "hf_safetensors_dtypes": {
+          "BF16": 30532122624
+        },
+        "computed_total": 30532122624,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 30.532,
+        "core_llm_incl_vision_B": 30.532,
+        "core_llm_text_only_B": 30.532,
+        "active_text_with_embed": 3353032704,
+        "active_text_with_embed_B": 3.353,
+        "active_text_no_embed": 2730702848,
+        "active_text_no_embed_B": 2.731,
+        "active_ratio_of_core_pct": 10.98,
+        "breakdown": {
+          "embed_tokens": 311164928,
+          "lm_head": 311164928,
+          "attention_all_layers": 905981952,
+          "ffn_or_moe_all_layers": 29003612160,
+          "norms_or_hyper_connections": 198656,
+          "vision_encoder": 0,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 0
+        },
+        "official_active_label": "3.3B active / 30.5B total"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 98304,
+        "kv_bytes_per_token_fp8": 49152,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 98304,
+        "total_per_token_bytes_fp8": 49152,
+        "total_per_token_KiB_bf16": 96.0,
+        "total_per_token_KiB_fp8": 48.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 0.0,
+        "linear_recurrent_state_MiB_bf16_ssm": 0.0,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 0,
+          "ssm_matrix_bf16": 0,
+          "conv1d_bf16": 0,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 12.0,
+          "fp8_kv_fp32_ssm": 6.0,
+          "bf16_kv_only": 12.0,
+          "fp8_kv_only": 6.0
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 24.0,
+          "fp8_kv_fp32_ssm": 12.0
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 96.0,
+          "fp8_kv_fp32_ssm": 48.0,
+          "bf16_kv_only": 96.0,
+          "fp8_kv_only": 48.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Mid-tier Qwen 3 MoE; direct lineage ancestor to Qwen3.5/3.6/4-35B-A3B."
+    },
+    {
+      "slug": "Qwen3-Next-80B-A3B-Instruct",
+      "repo_id": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+      "generation": "Qwen 3-Next",
+      "generation_order": 2.5,
+      "track": "MoE",
+      "role": "architecture_bridge",
+      "release_date": "2025-09-11",
+      "hf_created_date": "2025-09-09",
+      "architecture_class": "Qwen3NextForCausalLM",
+      "model_type": "qwen3_next",
+      "multimodal": false,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (36L) + Gated Full Attn (12L)",
+      "layers": {
+        "total": 48,
+        "full_attention": 12,
+        "linear_attention": 36,
+        "mtp_layers": 1,
+        "hybrid_ratio": "36:12 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 2048,
+        "num_attention_heads": 16,
+        "num_key_value_heads": 2,
+        "head_dim": 256,
+        "gqa_ratio": 8,
+        "intermediate_size": 5120,
+        "vocab_size": 151936,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "sigmoid"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 32,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": {
+        "num_experts": 512,
+        "num_experts_per_tok": 10,
+        "moe_intermediate_size": 512,
+        "shared_expert_intermediate_size": 512,
+        "has_shared_expert": true,
+        "sparsity_ratio_total_over_active_experts": 51.2
+      },
+      "vision_encoder": null,
+      "parameters": {
+        "hf_safetensors_total": 81324862720,
+        "hf_safetensors_dtypes": {
+          "BF16": 81324862720
+        },
+        "computed_total": 81324862720,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 81.325,
+        "core_llm_incl_vision_B": 79.674,
+        "core_llm_text_only_B": 79.674,
+        "active_text_with_embed": 3874929408,
+        "active_text_with_embed_B": 3.875,
+        "active_text_no_embed": 3252599552,
+        "active_text_no_embed_B": 3.253,
+        "active_ratio_of_core_pct": 4.86,
+        "breakdown": {
+          "embed_tokens": 311164928,
+          "lm_head": 311164928,
+          "attention_all_layers": 1541026560,
+          "ffn_or_moe_all_layers": 77510836224,
+          "norms_or_hyper_connections": 198656,
+          "vision_encoder": 0,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 1650471424
+        },
+        "official_active_label": "3B active / 80B total (+MTP)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 24576,
+        "kv_bytes_per_token_fp8": 12288,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 24576,
+        "total_per_token_bytes_fp8": 12288,
+        "total_per_token_KiB_bf16": 24.0,
+        "total_per_token_KiB_fp8": 12.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 74.25,
+        "linear_recurrent_state_MiB_bf16_ssm": 38.25,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 75497472,
+          "ssm_matrix_bf16": 37748736,
+          "conv1d_bf16": 2359296,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 3.0725,
+          "fp8_kv_fp32_ssm": 1.5725,
+          "bf16_kv_only": 3.0,
+          "fp8_kv_only": 1.5
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 6.0725,
+          "fp8_kv_fp32_ssm": 3.0725
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 24.0725,
+          "fp8_kv_fp32_ssm": 12.0725,
+          "bf16_kv_only": 24.0,
+          "fp8_kv_only": 12.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Architectural inflection point: first 3:1 Gated DeltaNet + Gated Full Attention hybrid, 512 ultra-sparse experts top-10 + gated shared expert, head_dim=256, kv_heads=2, 262K native context, 1 MTP layer."
+    },
+    {
+      "slug": "Qwen3.5-27B",
+      "repo_id": "Qwen/Qwen3.5-27B",
+      "generation": "Qwen 3.5",
+      "generation_order": 3,
+      "track": "Dense",
+      "role": "flagship",
+      "release_date": "2026-02-24",
+      "hf_created_date": "2026-02-24",
+      "architecture_class": "Qwen3_5ForConditionalGeneration",
+      "model_type": "qwen3_5",
+      "multimodal": true,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (48L) + Gated Full Attn (16L)",
+      "layers": {
+        "total": 64,
+        "full_attention": 16,
+        "linear_attention": 48,
+        "mtp_layers": 1,
+        "hybrid_ratio": "48:16 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 5120,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 4,
+        "head_dim": 256,
+        "gqa_ratio": 6,
+        "intermediate_size": 17408,
+        "vocab_size": 248320,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "sigmoid"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 48,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": null,
+      "vision_encoder": {
+        "depth": 27,
+        "hidden_size": 1152,
+        "num_heads": 16,
+        "intermediate_size": 4304,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "out_hidden_size": 5120,
+        "params": 460730096,
+        "params_M": 460.73
+      },
+      "parameters": {
+        "hf_safetensors_total": 27781427952,
+        "hf_safetensors_dtypes": {
+          "BF16": 27781419504,
+          "F32": 8448
+        },
+        "computed_total": 27781427952,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 27.781,
+        "core_llm_incl_vision_B": 27.357,
+        "core_llm_text_only_B": 26.896,
+        "active_text_with_embed": 26895998464,
+        "active_text_with_embed_B": 26.896,
+        "active_text_no_embed": 24353201664,
+        "active_text_no_embed_B": 24.353,
+        "active_ratio_of_core_pct": 100.0,
+        "breakdown": {
+          "embed_tokens": 1271398400,
+          "lm_head": 1271398400,
+          "attention_all_layers": 7239780864,
+          "ffn_or_moe_all_layers": 17112760320,
+          "norms_or_hyper_connections": 660480,
+          "vision_encoder": 460730096,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 424699392
+        },
+        "official_active_label": "26.90B Dense (+0.46B ViT +0.43B MTP = 27.78B)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 65536,
+        "kv_bytes_per_token_fp8": 32768,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 65536,
+        "total_per_token_bytes_fp8": 32768,
+        "total_per_token_KiB_bf16": 64.0,
+        "total_per_token_KiB_fp8": 32.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 147.75,
+        "linear_recurrent_state_MiB_bf16_ssm": 75.75,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 150994944,
+          "ssm_matrix_bf16": 75497472,
+          "conv1d_bf16": 3932160,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 8.1443,
+          "fp8_kv_fp32_ssm": 4.1443,
+          "bf16_kv_only": 8.0,
+          "fp8_kv_only": 4.0
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 16.1443,
+          "fp8_kv_fp32_ssm": 8.1443
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 64.1443,
+          "fp8_kv_fp32_ssm": 32.1443,
+          "bf16_kv_only": 64.0,
+          "fp8_kv_only": 32.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Native early-fusion multimodal Dense flagship. 64L = 48 Gated DeltaNet + 16 Gated Full Attention, 248K vocab, 262K native context, 1 MTP layer."
+    },
+    {
+      "slug": "Qwen3.5-397B-A17B",
+      "repo_id": "Qwen/Qwen3.5-397B-A17B",
+      "generation": "Qwen 3.5",
+      "generation_order": 3,
+      "track": "MoE",
+      "role": "flagship",
+      "release_date": "2026-02-16",
+      "hf_created_date": "2026-02-16",
+      "architecture_class": "Qwen3_5MoeForConditionalGeneration",
+      "model_type": "qwen3_5_moe",
+      "multimodal": true,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (45L) + Gated Full Attn (15L)",
+      "layers": {
+        "total": 60,
+        "full_attention": 15,
+        "linear_attention": 45,
+        "mtp_layers": 1,
+        "hybrid_ratio": "45:15 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 4096,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 2,
+        "head_dim": 256,
+        "gqa_ratio": 16,
+        "intermediate_size": null,
+        "vocab_size": 248320,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "sigmoid"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 64,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": {
+        "num_experts": 512,
+        "num_experts_per_tok": 10,
+        "moe_intermediate_size": 1024,
+        "shared_expert_intermediate_size": 1024,
+        "has_shared_expert": true,
+        "sparsity_ratio_total_over_active_experts": 51.2
+      },
+      "vision_encoder": {
+        "depth": 27,
+        "hidden_size": 1152,
+        "num_heads": 16,
+        "intermediate_size": 4304,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "out_hidden_size": 4096,
+        "params": 456010480,
+        "params_M": 456.01
+      },
+      "parameters": {
+        "hf_safetensors_total": 403397928944,
+        "hf_safetensors_dtypes": {
+          "BF16": 403397920304,
+          "F32": 8640
+        },
+        "computed_total": 403397928944,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 403.398,
+        "core_llm_incl_vision_B": 396.802,
+        "core_llm_text_only_B": 396.346,
+        "active_text_with_embed": 17349040896,
+        "active_text_with_embed_B": 17.349,
+        "active_text_no_embed": 15314803456,
+        "active_text_no_embed_B": 15.315,
+        "active_ratio_of_core_pct": 4.38,
+        "breakdown": {
+          "embed_tokens": 1017118720,
+          "lm_head": 1017118720,
+          "attention_all_layers": 6883511040,
+          "ffn_or_moe_all_layers": 387428106240,
+          "norms_or_hyper_connections": 495616,
+          "vision_encoder": 456010480,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 6595568128
+        },
+        "official_active_label": "17.35B active w/embed (15.32B no-embed) / 396.80B core+ViT (+6.60B MTP = 403.40B)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 30720,
+        "kv_bytes_per_token_fp8": 15360,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 30720,
+        "total_per_token_bytes_fp8": 15360,
+        "total_per_token_KiB_bf16": 30.0,
+        "total_per_token_KiB_fp8": 15.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 184.22,
+        "linear_recurrent_state_MiB_bf16_ssm": 94.22,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 188743680,
+          "ssm_matrix_bf16": 94371840,
+          "conv1d_bf16": 4423680,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 3.9299,
+          "fp8_kv_fp32_ssm": 2.0549,
+          "bf16_kv_only": 3.75,
+          "fp8_kv_only": 1.875
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 7.6799,
+          "fp8_kv_fp32_ssm": 3.9299
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 30.1799,
+          "fp8_kv_fp32_ssm": 15.1799,
+          "bf16_kv_only": 30.0,
+          "fp8_kv_only": 15.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Qwen 3.5 flagship multimodal MoE. 60L = 45 Gated DeltaNet + 15 Gated Full Attention, 512 experts top-10 + 1 gated shared expert, 262K native context."
+    },
+    {
+      "slug": "Qwen3.5-35B-A3B",
+      "repo_id": "Qwen/Qwen3.5-35B-A3B",
+      "generation": "Qwen 3.5",
+      "generation_order": 3,
+      "track": "MoE",
+      "role": "secondary_35b_lineage",
+      "release_date": "2026-02-24",
+      "hf_created_date": "2026-02-24",
+      "architecture_class": "Qwen3_5MoeForConditionalGeneration",
+      "model_type": "qwen3_5_moe",
+      "multimodal": true,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (30L) + Gated Full Attn (10L)",
+      "layers": {
+        "total": 40,
+        "full_attention": 10,
+        "linear_attention": 30,
+        "mtp_layers": 1,
+        "hybrid_ratio": "30:10 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 2048,
+        "num_attention_heads": 16,
+        "num_key_value_heads": 2,
+        "head_dim": 256,
+        "gqa_ratio": 8,
+        "intermediate_size": null,
+        "vocab_size": 248320,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "sigmoid"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 32,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": {
+        "num_experts": 256,
+        "num_experts_per_tok": 8,
+        "moe_intermediate_size": 512,
+        "shared_expert_intermediate_size": 512,
+        "has_shared_expert": true,
+        "sparsity_ratio_total_over_active_experts": 32.0
+      },
+      "vision_encoder": {
+        "depth": 27,
+        "hidden_size": 1152,
+        "num_heads": 16,
+        "intermediate_size": 4304,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "out_hidden_size": 2048,
+        "params": 446571248,
+        "params_M": 446.57
+      },
+      "parameters": {
+        "hf_safetensors_total": 35951822704,
+        "hf_safetensors_dtypes": {
+          "BF16": 35951817904,
+          "F32": 4800
+        },
+        "computed_total": 35951822704,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 35.952,
+        "core_llm_incl_vision_B": 35.107,
+        "core_llm_text_only_B": 34.661,
+        "active_text_with_embed": 3454988928,
+        "active_text_with_embed_B": 3.455,
+        "active_text_no_embed": 2437870208,
+        "active_text_no_embed_B": 2.438,
+        "active_ratio_of_core_pct": 9.97,
+        "breakdown": {
+          "embed_tokens": 508559360,
+          "lm_head": 508559360,
+          "attention_all_layers": 1284188800,
+          "ffn_or_moe_all_layers": 32359137280,
+          "norms_or_hyper_connections": 165888,
+          "vision_encoder": 446571248,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 844640768
+        },
+        "official_active_label": "3.46B active w/embed (2.44B no-embed) / 35.11B core+ViT (+0.85B MTP = 35.95B)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 20480,
+        "kv_bytes_per_token_fp8": 10240,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 20480,
+        "total_per_token_bytes_fp8": 10240,
+        "total_per_token_KiB_bf16": 20.0,
+        "total_per_token_KiB_fp8": 10.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 61.88,
+        "linear_recurrent_state_MiB_bf16_ssm": 31.88,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 62914560,
+          "ssm_matrix_bf16": 31457280,
+          "conv1d_bf16": 1966080,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 2.5604,
+          "fp8_kv_fp32_ssm": 1.3104,
+          "bf16_kv_only": 2.5,
+          "fp8_kv_only": 1.25
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 5.0604,
+          "fp8_kv_fp32_ssm": 2.5604
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 20.0604,
+          "fp8_kv_fp32_ssm": 10.0604,
+          "bf16_kv_only": 20.0,
+          "fp8_kv_only": 10.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Mid-tier Qwen 3.5 multimodal MoE. 40L = 30 Gated DeltaNet + 10 Gated Full Attention, 256 experts top-8 + 1 shared expert."
+    },
+    {
+      "slug": "Qwen3.6-27B",
+      "repo_id": "Qwen/Qwen3.6-27B",
+      "generation": "Qwen 3.6",
+      "generation_order": 4,
+      "track": "Dense",
+      "role": "flagship",
+      "release_date": "2026-04-21",
+      "hf_created_date": "2026-04-21",
+      "architecture_class": "Qwen3_5ForConditionalGeneration",
+      "model_type": "qwen3_5",
+      "multimodal": true,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (48L) + Gated Full Attn (16L)",
+      "layers": {
+        "total": 64,
+        "full_attention": 16,
+        "linear_attention": 48,
+        "mtp_layers": 1,
+        "hybrid_ratio": "48:16 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 5120,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 4,
+        "head_dim": 256,
+        "gqa_ratio": 6,
+        "intermediate_size": 17408,
+        "vocab_size": 248320,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "swish"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 48,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": null,
+      "vision_encoder": {
+        "depth": 27,
+        "hidden_size": 1152,
+        "num_heads": 16,
+        "intermediate_size": 4304,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "out_hidden_size": 5120,
+        "params": 460730096,
+        "params_M": 460.73
+      },
+      "parameters": {
+        "hf_safetensors_total": 27781427952,
+        "hf_safetensors_dtypes": {
+          "BF16": 27781427952
+        },
+        "computed_total": 27781427952,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 27.781,
+        "core_llm_incl_vision_B": 27.357,
+        "core_llm_text_only_B": 26.896,
+        "active_text_with_embed": 26895998464,
+        "active_text_with_embed_B": 26.896,
+        "active_text_no_embed": 24353201664,
+        "active_text_no_embed_B": 24.353,
+        "active_ratio_of_core_pct": 100.0,
+        "breakdown": {
+          "embed_tokens": 1271398400,
+          "lm_head": 1271398400,
+          "attention_all_layers": 7239780864,
+          "ffn_or_moe_all_layers": 17112760320,
+          "norms_or_hyper_connections": 660480,
+          "vision_encoder": 460730096,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 424699392
+        },
+        "official_active_label": "26.90B Dense (+0.46B ViT +0.43B MTP = 27.78B)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 65536,
+        "kv_bytes_per_token_fp8": 32768,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 65536,
+        "total_per_token_bytes_fp8": 32768,
+        "total_per_token_KiB_bf16": 64.0,
+        "total_per_token_KiB_fp8": 32.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 147.75,
+        "linear_recurrent_state_MiB_bf16_ssm": 75.75,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 150994944,
+          "ssm_matrix_bf16": 75497472,
+          "conv1d_bf16": 3932160,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 8.1443,
+          "fp8_kv_fp32_ssm": 4.1443,
+          "bf16_kv_only": 8.0,
+          "fp8_kv_only": 4.0
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 16.1443,
+          "fp8_kv_fp32_ssm": 8.1443
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 64.1443,
+          "fp8_kv_fp32_ssm": 32.1443,
+          "bf16_kv_only": 64.0,
+          "fp8_kv_only": 32.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Same Qwen3.5-27B backbone (identical 27,781,427,952 safetensors params) with explicit output_gate_type=swish, Thinking Preservation, and upgraded agentic/coding RL."
+    },
+    {
+      "slug": "Qwen3.6-35B-A3B",
+      "repo_id": "Qwen/Qwen3.6-35B-A3B",
+      "generation": "Qwen 3.6",
+      "generation_order": 4,
+      "track": "MoE",
+      "role": "flagship",
+      "release_date": "2026-04-15",
+      "hf_created_date": "2026-04-15",
+      "architecture_class": "Qwen3_5MoeForConditionalGeneration",
+      "model_type": "qwen3_5_moe",
+      "multimodal": true,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (30L) + Gated Full Attn (10L)",
+      "layers": {
+        "total": 40,
+        "full_attention": 10,
+        "linear_attention": 30,
+        "mtp_layers": 1,
+        "hybrid_ratio": "30:10 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 2048,
+        "num_attention_heads": 16,
+        "num_key_value_heads": 2,
+        "head_dim": 256,
+        "gqa_ratio": 8,
+        "intermediate_size": null,
+        "vocab_size": 248320,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "sigmoid"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 32,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": {
+        "num_experts": 256,
+        "num_experts_per_tok": 8,
+        "moe_intermediate_size": 512,
+        "shared_expert_intermediate_size": 512,
+        "has_shared_expert": true,
+        "sparsity_ratio_total_over_active_experts": 32.0
+      },
+      "vision_encoder": {
+        "depth": 27,
+        "hidden_size": 1152,
+        "num_heads": 16,
+        "intermediate_size": 4304,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "out_hidden_size": 2048,
+        "params": 446571248,
+        "params_M": 446.57
+      },
+      "parameters": {
+        "hf_safetensors_total": 35951822704,
+        "hf_safetensors_dtypes": {
+          "BF16": 35951822704
+        },
+        "computed_total": 35951822704,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 35.952,
+        "core_llm_incl_vision_B": 35.107,
+        "core_llm_text_only_B": 34.661,
+        "active_text_with_embed": 3454988928,
+        "active_text_with_embed_B": 3.455,
+        "active_text_no_embed": 2437870208,
+        "active_text_no_embed_B": 2.438,
+        "active_ratio_of_core_pct": 9.97,
+        "breakdown": {
+          "embed_tokens": 508559360,
+          "lm_head": 508559360,
+          "attention_all_layers": 1284188800,
+          "ffn_or_moe_all_layers": 32359137280,
+          "norms_or_hyper_connections": 165888,
+          "vision_encoder": 446571248,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 844640768
+        },
+        "official_active_label": "3.46B active w/embed (2.44B no-embed) / 35.11B core+ViT (+0.85B MTP = 35.95B)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 20480,
+        "kv_bytes_per_token_fp8": 10240,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 20480,
+        "total_per_token_bytes_fp8": 10240,
+        "total_per_token_KiB_bf16": 20.0,
+        "total_per_token_KiB_fp8": 10.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 61.88,
+        "linear_recurrent_state_MiB_bf16_ssm": 31.88,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 62914560,
+          "ssm_matrix_bf16": 31457280,
+          "conv1d_bf16": 1966080,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 2.5604,
+          "fp8_kv_fp32_ssm": 1.3104,
+          "bf16_kv_only": 2.5,
+          "fp8_kv_only": 1.25
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 5.0604,
+          "fp8_kv_fp32_ssm": 2.5604
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 20.0604,
+          "fp8_kv_fp32_ssm": 10.0604,
+          "bf16_kv_only": 20.0,
+          "fp8_kv_only": 10.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Only open-weight Qwen 3.6 MoE (Qwen3.6-Plus was closed API-only). Same 35,951,822,704-param backbone as Qwen3.5-35B-A3B with Thinking Preservation & coding/agent upgrades."
+    },
+    {
+      "slug": "Qwen3.8-27B",
+      "repo_id": "Qwen/Qwen3.8-27B",
+      "generation": "Qwen 3.8",
+      "generation_order": 5,
+      "track": "Dense",
+      "role": "flagship",
+      "release_date": "2026-08-14",
+      "hf_created_date": "2026-08-05",
+      "architecture_class": "Qwen3_5ForConditionalGeneration",
+      "model_type": "qwen3_5",
+      "multimodal": true,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (48L) + Gated Full Attn (16L)",
+      "layers": {
+        "total": 64,
+        "full_attention": 16,
+        "linear_attention": 48,
+        "mtp_layers": 1,
+        "hybrid_ratio": "48:16 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 5120,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 4,
+        "head_dim": 256,
+        "gqa_ratio": 6,
+        "intermediate_size": 17408,
+        "vocab_size": 248320,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "swish"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 48,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": null,
+      "vision_encoder": {
+        "depth": 27,
+        "hidden_size": 1152,
+        "num_heads": 16,
+        "intermediate_size": 4304,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "out_hidden_size": 5120,
+        "params": 460730096,
+        "params_M": 460.73
+      },
+      "parameters": {
+        "hf_safetensors_total": 27781427952,
+        "hf_safetensors_dtypes": {
+          "BF16": 27781427952
+        },
+        "computed_total": 27781427952,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 27.781,
+        "core_llm_incl_vision_B": 27.357,
+        "core_llm_text_only_B": 26.896,
+        "active_text_with_embed": 26895998464,
+        "active_text_with_embed_B": 26.896,
+        "active_text_no_embed": 24353201664,
+        "active_text_no_embed_B": 24.353,
+        "active_ratio_of_core_pct": 100.0,
+        "breakdown": {
+          "embed_tokens": 1271398400,
+          "lm_head": 1271398400,
+          "attention_all_layers": 7239780864,
+          "ffn_or_moe_all_layers": 17112760320,
+          "norms_or_hyper_connections": 660480,
+          "vision_encoder": 460730096,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 424699392
+        },
+        "official_active_label": "26.90B Dense (+0.46B ViT +0.43B MTP = 27.78B)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 65536,
+        "kv_bytes_per_token_fp8": 32768,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 65536,
+        "total_per_token_bytes_fp8": 32768,
+        "total_per_token_KiB_bf16": 64.0,
+        "total_per_token_KiB_fp8": 32.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 147.75,
+        "linear_recurrent_state_MiB_bf16_ssm": 75.75,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 150994944,
+          "ssm_matrix_bf16": 75497472,
+          "conv1d_bf16": 3932160,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 8.1443,
+          "fp8_kv_fp32_ssm": 4.1443,
+          "bf16_kv_only": 8.0,
+          "fp8_kv_only": 4.0
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 16.1443,
+          "fp8_kv_fp32_ssm": 8.1443
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 64.1443,
+          "fp8_kv_fp32_ssm": 32.1443,
+          "bf16_kv_only": 64.0,
+          "fp8_kv_only": 32.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Qwen 3.8 flagship Dense model. Same 27.78B hybrid multimodal backbone with multi-step MTP & reasoning_effort control."
+    },
+    {
+      "slug": "Qwen3.8-2.4T-A95B",
+      "repo_id": "Qwen/Qwen3.8-2.4T-A95B",
+      "generation": "Qwen 3.8",
+      "generation_order": 5,
+      "track": "MoE",
+      "role": "flagship",
+      "release_date": "2026-08-12",
+      "hf_created_date": "2026-08-08",
+      "architecture_class": "Qwen3_5MoeForCausalLM",
+      "model_type": "qwen3_5_moe_text",
+      "multimodal": false,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (69L) + Gated Full Attn (23L)",
+      "layers": {
+        "total": 92,
+        "full_attention": 23,
+        "linear_attention": 69,
+        "mtp_layers": 1,
+        "hybrid_ratio": "69:23 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 8192,
+        "num_attention_heads": 64,
+        "num_key_value_heads": 4,
+        "head_dim": 256,
+        "gqa_ratio": 16,
+        "intermediate_size": null,
+        "vocab_size": 248320,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "swish"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 128,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": null,
+      "hyper_connections": null,
+      "ngram_ple": null,
+      "moe": {
+        "num_experts": 512,
+        "num_experts_per_tok": 10,
+        "moe_intermediate_size": 2048,
+        "shared_expert_intermediate_size": 2048,
+        "has_shared_expert": true,
+        "sparsity_ratio_total_over_active_experts": 51.2
+      },
+      "vision_encoder": null,
+      "parameters": {
+        "hf_safetensors_total": 2446182725504,
+        "hf_safetensors_dtypes": {
+          "BF16": 2446182725504
+        },
+        "computed_total": 2446182725504,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 2446.183,
+        "core_llm_incl_vision_B": 2419.805,
+        "core_llm_text_only_B": 2419.805,
+        "active_text_with_embed": 95287866752,
+        "active_text_with_embed_B": 95.288,
+        "active_text_no_embed": 91219391872,
+        "active_text_no_embed_B": 91.219,
+        "active_ratio_of_core_pct": 3.94,
+        "breakdown": {
+          "embed_tokens": 2034237440,
+          "lm_head": 2034237440,
+          "attention_all_layers": 39895618944,
+          "ffn_or_moe_all_layers": 2375839088640,
+          "norms_or_hyper_connections": 1515520,
+          "vision_encoder": 0,
+          "ple_ngram_table": 0,
+          "ple_projections": 0,
+          "ple_metadata_i64": 0,
+          "mtp_module": 26378027520
+        },
+        "official_active_label": "95.29B active w/embed (91.22B no-embed) / 2.420T core (+26.38B MTP = 2.446T)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 94208,
+        "kv_bytes_per_token_fp8": 47104,
+        "qsa_indexer_bytes_per_token_bf16": 0,
+        "qsa_indexer_bytes_per_token_fp8": 0,
+        "total_per_token_bytes_bf16": 94208,
+        "total_per_token_bytes_fp8": 47104,
+        "total_per_token_KiB_bf16": 92.0,
+        "total_per_token_KiB_fp8": 46.0,
+        "linear_recurrent_state_MiB_fp32_ssm": 562.78,
+        "linear_recurrent_state_MiB_bf16_ssm": 286.78,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 578813952,
+          "ssm_matrix_bf16": 289406976,
+          "conv1d_bf16": 11304960,
+          "ple_conv1d_bf16": 0
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 12.0496,
+          "fp8_kv_fp32_ssm": 6.2996,
+          "bf16_kv_only": 11.5,
+          "fp8_kv_only": 5.75
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 23.5496,
+          "fp8_kv_fp32_ssm": 12.0496
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 92.5496,
+          "fp8_kv_fp32_ssm": 46.5496,
+          "bf16_kv_only": 92.0,
+          "fp8_kv_only": 46.0
+        },
+        "decode_active_kv_read_cap_tokens": null
+      },
+      "notes": "Largest open-weight Qwen model (2.446T total in safetensors, text-only Qwen3_5MoeForCausalLM, base of Qwen3.8-Max). 92L = 69 DeltaNet + 23 Full Attn, d=8192, 512 experts top-10 + 1 shared."
+    },
+    {
+      "slug": "Qwen3.8-Flash-Next",
+      "repo_id": "Qwen/Qwen3.8-Flash-Next",
+      "generation": "Qwen 3.8",
+      "generation_order": 5,
+      "track": "MoE",
+      "role": "qwen4_arch_preview",
+      "release_date": "2026-08-26",
+      "hf_created_date": "2026-08-24",
+      "architecture_class": "Qwen4ExpForConditionalGeneration",
+      "model_type": "qwen4_exp",
+      "multimodal": true,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (36L) + QSA Sparse Attn (12L, budget=2048)",
+      "layers": {
+        "total": 48,
+        "full_attention": 12,
+        "linear_attention": 36,
+        "mtp_layers": 1,
+        "hybrid_ratio": "36:12 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 2560,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 2,
+        "head_dim": 256,
+        "gqa_ratio": 12,
+        "intermediate_size": null,
+        "vocab_size": 248320,
+        "max_position_embeddings": 262144,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "sigmoid"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 48,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": {
+        "indexer_budget": 2048,
+        "indexer_compress_ratio": 4,
+        "indexer_n_heads": 4,
+        "indexer_kv_heads": 1,
+        "indexer_head_dim": 128
+      },
+      "hyper_connections": {
+        "hc_count": 4,
+        "hc_lowrank": 320
+      },
+      "ngram_ple": {
+        "ngram_size": 3,
+        "ngram_vocab_size_base": 20000000,
+        "heads_per_ngram": 8,
+        "ple_embed_dim": 2560,
+        "ple_layer_ids": [
+          2
+        ],
+        "split_ngram_parts": 128,
+        "ple_table_params": 51200245760,
+        "ple_proj_params": 32839680
+      },
+      "moe": {
+        "num_experts": 512,
+        "num_experts_per_tok": 10,
+        "moe_intermediate_size": 640,
+        "shared_expert_intermediate_size": 640,
+        "has_shared_expert": true,
+        "sparsity_ratio_total_over_active_experts": 51.2
+      },
+      "vision_encoder": {
+        "depth": 27,
+        "hidden_size": 1152,
+        "num_heads": 16,
+        "intermediate_size": 4304,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "out_hidden_size": 2560,
+        "params": 448931056,
+        "params_M": 448.93
+      },
+      "parameters": {
+        "hf_safetensors_total": 179999981459,
+        "hf_safetensors_dtypes": {
+          "BF16": 179999981424,
+          "I64": 35
+        },
+        "computed_total": 179999981459,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 180.0,
+        "core_llm_incl_vision_B": 126.193,
+        "core_llm_text_only_B": 125.744,
+        "active_text_with_embed": 7306994560,
+        "active_text_with_embed_B": 7.307,
+        "active_text_no_embed": 6035596160,
+        "active_text_no_embed_B": 6.036,
+        "active_ratio_of_core_pct": 5.81,
+        "breakdown": {
+          "embed_tokens": 635699200,
+          "lm_head": 635699200,
+          "attention_all_layers": 2703868800,
+          "ffn_or_moe_all_layers": 121094922240,
+          "norms_or_hyper_connections": 640624640,
+          "vision_encoder": 448931056,
+          "ple_ngram_table": 51200245760,
+          "ple_projections": 32839680,
+          "ple_metadata_i64": 35,
+          "mtp_module": 2607150848
+        },
+        "official_active_label": "6.04B active no-embed (7.31B w/embed) / 126.19B core+ViT + 51.20B N-gram PLE + 2.61B MTP (180.00B total)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 24576,
+        "kv_bytes_per_token_fp8": 12288,
+        "qsa_indexer_bytes_per_token_bf16": 768,
+        "qsa_indexer_bytes_per_token_fp8": 384,
+        "total_per_token_bytes_bf16": 25344,
+        "total_per_token_bytes_fp8": 12672,
+        "total_per_token_KiB_bf16": 24.75,
+        "total_per_token_KiB_fp8": 12.38,
+        "linear_recurrent_state_MiB_fp32_ssm": 110.89,
+        "linear_recurrent_state_MiB_bf16_ssm": 56.89,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 113246208,
+          "ssm_matrix_bf16": 56623104,
+          "conv1d_bf16": 2949120,
+          "ple_conv1d_bf16": 81920
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 3.202,
+          "fp8_kv_fp32_ssm": 1.6552,
+          "bf16_kv_only": 3.0938,
+          "fp8_kv_only": 1.5469
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 6.2958,
+          "fp8_kv_fp32_ssm": 3.202
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 24.8583,
+          "fp8_kv_fp32_ssm": 12.4833,
+          "bf16_kv_only": 24.75,
+          "fp8_kv_only": 12.375
+        },
+        "decode_active_kv_read_cap_tokens": 2048
+      },
+      "notes": "Qwen4ExpForConditionalGeneration preview: debuts Qwen Sparse Attention (QSA, budget=2048), Gated Residual Hyper-Connections (hc=4), and 51.2B N-gram PLE memory table at layer 2."
+    },
+    {
+      "slug": "Qwen4-35B-A3B",
+      "repo_id": "Qwen/Qwen4-35B-A3B",
+      "generation": "Qwen 4",
+      "generation_order": 6,
+      "track": "MoE",
+      "role": "flagship",
+      "release_date": "2026-12-03",
+      "hf_created_date": "2026-12-03",
+      "architecture_class": "Qwen4MoeForConditionalGeneration",
+      "model_type": "qwen4_moe",
+      "multimodal": true,
+      "attention_mechanism": "Hybrid 3:1 Gated DeltaNet (30L) + QSA Sparse Attn (10L, budget=2048)",
+      "layers": {
+        "total": 40,
+        "full_attention": 10,
+        "linear_attention": 30,
+        "mtp_layers": 1,
+        "hybrid_ratio": "30:10 (3:1)"
+      },
+      "dimensions": {
+        "hidden_size": 2048,
+        "num_attention_heads": 16,
+        "num_key_value_heads": 2,
+        "head_dim": 256,
+        "gqa_ratio": 8,
+        "intermediate_size": null,
+        "vocab_size": 248320,
+        "max_position_embeddings": 1048576,
+        "tie_word_embeddings": false,
+        "rope_theta": 10000000,
+        "partial_rotary_factor": 0.25,
+        "qk_norm": true,
+        "qkv_bias": false,
+        "attn_output_gate": true,
+        "output_gate_type": "sigmoid"
+      },
+      "linear_attention": {
+        "key_heads": 16,
+        "key_head_dim": 128,
+        "value_heads": 32,
+        "value_head_dim": 128,
+        "conv_kernel_dim": 4,
+        "ssm_dtype": "float32"
+      },
+      "qsa_sparse_attention": {
+        "indexer_budget": 2048,
+        "indexer_compress_ratio": 4,
+        "indexer_n_heads": 4,
+        "indexer_kv_heads": 1,
+        "indexer_head_dim": 128
+      },
+      "hyper_connections": {
+        "hc_count": 4,
+        "hc_lowrank": 256
+      },
+      "ngram_ple": {
+        "ngram_size": 3,
+        "ngram_vocab_size_base": 10000000,
+        "heads_per_ngram": 8,
+        "ple_embed_dim": 2048,
+        "ple_layer_ids": [
+          2
+        ],
+        "split_ngram_parts": 128,
+        "ple_table_params": 20480458752,
+        "ple_proj_params": 21028864
+      },
+      "moe": {
+        "num_experts": 256,
+        "num_experts_per_tok": 8,
+        "moe_intermediate_size": 512,
+        "shared_expert_intermediate_size": 512,
+        "has_shared_expert": true,
+        "sparsity_ratio_total_over_active_experts": 32.0
+      },
+      "vision_encoder": {
+        "depth": 27,
+        "hidden_size": 1152,
+        "num_heads": 16,
+        "intermediate_size": 4304,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "out_hidden_size": 2048,
+        "params": 446571248,
+        "params_M": 446.57
+      },
+      "parameters": {
+        "hf_safetensors_total": 56823261843,
+        "hf_safetensors_dtypes": {
+          "BF16": 56823261808,
+          "I64": 35
+        },
+        "computed_total": 56823261843,
+        "verification_diff_params": 0,
+        "verification_diff_pct": 0.0,
+        "exact_match": true,
+        "computed_total_B": 56.823,
+        "core_llm_incl_vision_B": 35.484,
+        "core_llm_text_only_B": 35.038,
+        "active_text_with_embed": 3831985280,
+        "active_text_with_embed_B": 3.832,
+        "active_text_no_embed": 2814866560,
+        "active_text_no_embed_B": 2.815,
+        "active_ratio_of_core_pct": 10.94,
+        "breakdown": {
+          "embed_tokens": 508559360,
+          "lm_head": 508559360,
+          "attention_all_layers": 1297298560,
+          "ffn_or_moe_all_layers": 32359137280,
+          "norms_or_hyper_connections": 343023616,
+          "vision_encoder": 446571248,
+          "ple_ngram_table": 20480458752,
+          "ple_projections": 21028864,
+          "ple_metadata_i64": 35,
+          "mtp_module": 858624768
+        },
+        "official_active_label": "2.82B active no-embed (3.83B w/embed) / 35.48B core+ViT + 20.48B N-gram PLE + 0.86B MTP (56.82B total)"
+      },
+      "kv_and_state_memory": {
+        "kv_bytes_per_token_bf16": 20480,
+        "kv_bytes_per_token_fp8": 10240,
+        "qsa_indexer_bytes_per_token_bf16": 640,
+        "qsa_indexer_bytes_per_token_fp8": 320,
+        "total_per_token_bytes_bf16": 21120,
+        "total_per_token_bytes_fp8": 10560,
+        "total_per_token_KiB_bf16": 20.62,
+        "total_per_token_KiB_fp8": 10.31,
+        "linear_recurrent_state_MiB_fp32_ssm": 61.94,
+        "linear_recurrent_state_MiB_bf16_ssm": 31.94,
+        "linear_state_breakdown_bytes": {
+          "ssm_matrix_fp32": 62914560,
+          "ssm_matrix_bf16": 31457280,
+          "conv1d_bf16": 1966080,
+          "ple_conv1d_bf16": 65536
+        },
+        "context_128k_131072_GiB": {
+          "bf16_kv_fp32_ssm": 2.6386,
+          "fp8_kv_fp32_ssm": 1.3495,
+          "bf16_kv_only": 2.5781,
+          "fp8_kv_only": 1.2891
+        },
+        "context_256k_262144_GiB": {
+          "bf16_kv_fp32_ssm": 5.2167,
+          "fp8_kv_fp32_ssm": 2.6386
+        },
+        "context_1m_1048576_GiB": {
+          "bf16_kv_fp32_ssm": 20.6855,
+          "fp8_kv_fp32_ssm": 10.373,
+          "bf16_kv_only": 20.625,
+          "fp8_kv_only": 10.3125
+        },
+        "decode_active_kv_read_cap_tokens": 2048
+      },
+      "notes": "First official Qwen 4 open-weight model (Qwen4-Max is closed API-only; Qwen4-27B Dense not yet released on HF as of Jan 2027). Native 1M (1,048,576) context, 3:1 Gated DeltaNet + QSA (budget=2048), Hyper-Connections (hc=4), 20.48B N-gram PLE at layer 2."
+    }
+  ]
+}

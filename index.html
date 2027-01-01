@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060a12" />
+  <meta name="description" content="Weyee · AI Token Factory Atlas：从 800V 液冷超节点到万亿参数权重。10 大旗舰 AI 硬件 3D 拆解、22 款 DIFF=0 核验大模型 3D 图谱与 Model × Hardware 软硬件协同 Roofline 模拟器。" />
+  <title>WEYEE · AI Token Factory Atlas — 个人旗舰主页 &amp; 软硬件协同 3D 展厅</title>
+  <link rel="stylesheet" href="/src/home/home.css" />
+</head>
+<body id="top">
+  <!-- Sticky Top Navigation -->
+  <header class="tf-nav">
+    <div class="tf-nav-inner">
+      <a class="tf-brand" href="#top">
+        <span class="tf-brand-mark">TF</span>
+        <span class="tf-brand-text">
+          <span class="tf-brand-name">WEYEE · TOKEN FACTORY ATLAS</span>
+          <span class="tf-brand-sub">SILICON-TO-MODEL 3D CO-DESIGN LAB</span>
+        </span>
+      </a>
+
+      <nav class="tf-nav-links" aria-label="主导航">
+        <a class="tf-nav-link active" href="#top">首页总览</a>
+        <a class="tf-nav-link" href="./hardware/index.html">硬件 3D 展厅 <span class="nav-count">10</span></a>
+        <a class="tf-nav-link" href="./models/index.html">模型 3D 图谱 <span class="nav-count">5 馆 / 22</span></a>
+        <a class="tf-nav-link" href="./simulator/index.html">协同部署模拟器</a>
+        <a class="tf-nav-link" href="#profile">科研与开源</a>
+      </nav>
+
+      <div class="tf-nav-actions">
+        <button type="button" id="btn-theme" class="tf-icon-btn" aria-label="切换浅色或深色蓝图模式">☀ 浅色蓝图</button>
+        <a class="tf-icon-btn" href="https://github.com/weyeeji/token-factory-atlas" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="tf-main">
+    <!-- Section 1: Interactive 3D Token Factory Hero -->
+    <section class="tf-hero" aria-label="AI Token 工厂 3D 主展台">
+      <div class="tf-hero-left">
+        <div class="tf-identity-pill">
+          <span class="tf-live-dot"></span>
+          <span>Weyee · AI Systems &amp; Token Factory Architect</span>
+        </div>
+
+        <h1 class="tf-hero-title">
+          从 <span class="hl-green">800V 液冷超节点</span>到<span class="hl-cyan">万亿参数权重</span>：<br />
+          把 AI Token 工厂彻底拆给你看
+        </h1>
+
+        <p class="tf-hero-sub">
+          一座开源、纯静态 WebGL 驱动的全栈 AI 基础设施交互实验室。向上对 HuggingFace 权重与注意力状态执行
+          <strong class="mono">0-Byte DIFF=0</strong> 参数核验，向下将 800V DC 液冷机柜、NVLink 6 / UALink / 3D Torus 全光互连与 HBM4 Roofline 彻底透明化，服务软硬件协同设计与大模型推理系统研究。
+        </p>
+
+        <div class="tf-kpi-grid">
+          <div class="tf-kpi">
+            <span class="tf-kpi-val">10<em>大旗舰</em></span>
+            <span class="tf-kpi-lbl">AI 硬件 3D 拆解（NVIDIA · AMD · Google · Huawei · Cerebras）</span>
+          </div>
+          <div class="tf-kpi">
+            <span class="tf-kpi-val">22<em>款 DIFF=0</em></span>
+            <span class="tf-kpi-lbl">0 误差核验前沿大模型（Nemotron 3 · Qwen 2.5→4 · GLM · Kimi · DS）</span>
+          </div>
+          <div class="tf-kpi">
+            <span class="tf-kpi-val">105+<em>项校验</em></span>
+            <span class="tf-kpi-lbl">严格区分稠密/稀疏算力与单/双向 B/s vs b/s 零误差审计</span>
+          </div>
+          <div class="tf-kpi">
+            <span class="tf-kpi-val">2024 → 2027</span>
+            <span class="tf-kpi-lbl">从 HBM3e + Pure GQA 到 HBM4 800V + 混合线性/稀疏全栈演进</span>
+          </div>
+        </div>
+
+        <div class="tf-cta-row">
+          <a class="tf-btn tf-btn-primary" href="./hardware/index.html">进入 10 大硬件 3D 展厅 →</a>
+          <a class="tf-btn tf-btn-cyan" href="./models/index.html">进入模型 3D 图谱 →</a>
+          <a class="tf-btn" href="./simulator/index.html">打开协同部署模拟器 ↗</a>
+        </div>
+      </div>
+
+      <!-- Right: Live Interactive Three.js 3D Token Factory Core -->
+      <div class="tf-hero-stage" aria-label="交互式 Three.js 3D 展台">
+        <div class="tf-stage-topbar">
+          <div class="tf-stage-modes" role="tablist" aria-label="切换 3D Token 工厂核心场景">
+            <button type="button" class="tf-mode-btn active" data-scene="rack" role="tab" aria-selected="true">⚡ 800V 超节点机柜</button>
+            <button type="button" class="tf-mode-btn" data-scene="torus" role="tab" aria-selected="false">🌐 3D Torus 全光互联</button>
+            <button type="button" class="tf-mode-btn" data-scene="moe" role="tab" aria-selected="false">🧠 万亿 MoE 神经塔</button>
+          </div>
+          <span class="tf-stage-hint">左键拖拽旋转 · 滚轮缩放</span>
+        </div>
+
+        <div id="hero-3d-canvas" class="tf-stage-canvas"></div>
+
+        <div class="tf-stage-hud">
+          <div class="tf-stage-hud-title">
+            <span id="hud-dot" class="tf-stage-hud-dot"></span>
+            <span id="hud-title">Vera Rubin / GB300 NVL72 · 双机柜 800V 液冷超节点</span>
+          </div>
+          <span id="hud-specs" class="tf-stage-hud-specs">72× GPU · 20.7 TB HBM4 · 260 TB/s NVLink 6</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Token Factory Full-Stack Pipeline -->
+    <section class="tf-section" aria-label="AI Token 工厂全栈流水线">
+      <div class="tf-sec-head">
+        <div>
+          <div class="tf-kicker">GIGAWATT AI TOKEN FACTORY PIPELINE</div>
+          <h2 class="tf-sec-title">从兆瓦电力到每秒百万 Token：四阶全栈工程链路</h2>
+          <p class="tf-sec-desc">点击任意工程环节，直接跃迁至对应的 3D 交互展厅或协同部署物理仿真台。</p>
+        </div>
+      </div>
+
+      <div class="tf-pipeline">
+        <a class="tf-pipe-step" href="./hardware/vera-rubin-nvl72.html" style="--step-accent:#76b900;">
+          <div class="tf-pipe-top">
+            <span class="tf-pipe-idx">STAGE 01 · POWER &amp; DLC</span>
+            <span class="tf-pipe-arrow">→</span>
+          </div>
+          <h3 class="tf-pipe-title">电力与液冷供电 800V / MW</h3>
+          <p class="tf-pipe-desc">突破单机柜 130–246 kW 功率密度墙，引入 800V DC 高压直流母排与 100% 温水直触液冷冷板，降低 PUE 与配电铜损。</p>
+          <div class="tf-pipe-metric">
+            <span>典型代表：Rubin NVL72 / Helios</span>
+            <strong>180–246 kW/柜</strong>
+          </div>
+        </a>
+
+        <a class="tf-pipe-step" href="./hardware/tpu-v7-ironwood.html" style="--step-accent:#38bdf8;">
+          <div class="tf-pipe-top">
+            <span class="tf-pipe-idx">STAGE 02 · SCALE-UP FABRIC</span>
+            <span class="tf-pipe-arrow">→</span>
+          </div>
+          <h3 class="tf-pipe-title">Scale-Up 超节点全光/铜缆互联</h3>
+          <p class="tf-pipe-desc">通过 NVLink 6、UALink、3D Torus + OCS 或灵衢 UnifiedBus 2.0，将 72 至 9,216 颗芯片汇聚为统一内存语义域。</p>
+          <div class="tf-pipe-metric">
+            <span>单域互连峰值</span>
+            <strong>260 TB/s – 16 PB/s</strong>
+          </div>
+        </a>
+
+        <a class="tf-pipe-step" href="./models/index.html" style="--step-accent:#818cf8;">
+          <div class="tf-pipe-top">
+            <span class="tf-pipe-idx">STAGE 03 · 0-BYTE VERIFIED WEIGHTS</span>
+            <span class="tf-pipe-arrow">→</span>
+          </div>
+          <h3 class="tf-pipe-title">0-Byte 核验万亿大模型权重</h3>
+          <p class="tf-pipe-desc">混合 Mamba-2 / Gated DeltaNet / KDA 恒定状态 + LatentMoE / Sparse MLA / CSA2 + FP4 量化，将 1M KV 压缩 30×–734×。</p>
+          <div class="tf-pipe-metric">
+            <span>22 款前沿模型</span>
+            <strong>DIFF = 0 审计</strong>
+          </div>
+        </a>
+
+        <a class="tf-pipe-step" href="./simulator/index.html" style="--step-accent:#f59e0b;">
+          <div class="tf-pipe-top">
+            <span class="tf-pipe-idx">STAGE 04 · TOKEN THROUGHPUT</span>
+            <span class="tf-pipe-arrow">↗</span>
+          </div>
+          <h3 class="tf-pipe-title">高吞吐低延迟 Token 产出</h3>
+          <p class="tf-pipe-desc">基于 HBM Roofline 拐点、PD 分离与投机解码 (MTP / DSpark)，量化每一瓦电力与每 TB/s 显存带宽的真实 Token 产出。</p>
+          <div class="tf-pipe-metric">
+            <span>进入 Roofline 模拟器</span>
+            <strong>实时物理推演</strong>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Section 3A: 10 Flagship Hardware Platforms -->
+    <section class="tf-section" id="hardware-showcase" aria-label="10 大旗舰 AI 硬件 3D 展厅">
+      <div class="tf-sec-head">
+        <div>
+          <div class="tf-kicker">EXHIBITION HALL I · 10 AI HARDWARE PLATFORMS</div>
+          <h2 class="tf-sec-title">10 大旗舰 AI 算力硬件 3D 拆解展厅</h2>
+          <p class="tf-sec-desc">覆盖 2024–2027 全球五大算力路线：机柜级超节点、3D 环面全光 Pod、晶圆级 SRAM 引擎与标准机房 8卡/单卡加速节点。</p>
+        </div>
+
+        <div class="tf-filter-pills" id="hw-filters" role="tablist" aria-label="筛选硬件平台">
+          <button type="button" class="tf-pill active" data-filter="all">全部 10 款</button>
+          <button type="button" class="tf-pill" data-filter="new5">2026–2027 新增 5 旗舰</button>
+          <button type="button" class="tf-pill" data-filter="superpod">超节点 SuperPoD</button>
+          <button type="button" class="tf-pill" data-filter="server">8卡机 &amp; 单卡 / 晶圆</button>
+        </div>
+      </div>
+
+      <div id="hw-grid" class="tf-hw-grid"></div>
+    </section>
+
+    <!-- Section 3B: 5 Frontier Model Labs -->
+    <section class="tf-section" id="models-showcase" aria-label="5 大前沿大模型 3D 架构馆">
+      <div class="tf-sec-head">
+        <div>
+          <div class="tf-kicker">EXHIBITION HALL II · 5 MODEL ARCHITECTURE LABS (22 AUDITED MODELS)</div>
+          <h2 class="tf-sec-title">前沿大模型 3D 架构与演进图谱（5 馆 / 22 模型）</h2>
+          <p class="tf-sec-desc">全部参数、张量维度与 1M 上下文 KV/SSM 状态均由 HuggingFace 官方 <span class="mono">config.json</span> 与 <span class="mono">.safetensors</span> 头 0 误差核验。</p>
+        </div>
+        <a class="tf-btn tf-btn-cyan" href="./models/index.html">浏览全部模型展厅总览 →</a>
+      </div>
+
+      <div id="model-grid" class="tf-model-grid"></div>
+    </section>
+
+    <!-- Section 4: Live Embedded Model x Hardware Co-Design Simulator Preview -->
+    <section class="tf-section" id="codesign-preview" aria-label="Model x Hardware 协同部署模拟器预览">
+      <div class="tf-sec-head">
+        <div>
+          <div class="tf-kicker">LIVE CO-DESIGN ENGINE · MEMORY &amp; ROOFLINE PHYSICS</div>
+          <h2 class="tf-sec-title">Model × Hardware 协同部署模拟器（实时预览）</h2>
+          <p class="tf-sec-desc">选择任意核验大模型与旗舰硬件，秒级推演权重与 KV/SSM 显存分布、最小需卡数、理论 HBM Decode 上限及 Roofline 瓶颈判定。</p>
+        </div>
+        <a class="tf-btn tf-btn-primary" href="./simulator/index.html">全屏展开双硬件对比模拟器 ↗</a>
+      </div>
+
+      <div class="tf-sim-shell">
+        <div class="tf-sim-controls">
+          <div class="tf-ctrl-group">
+            <label class="tf-ctrl-label" for="mini-model">前沿大模型 (DIFF=0)</label>
+            <select id="mini-model" class="tf-select"></select>
+          </div>
+
+          <div class="tf-ctrl-group">
+            <label class="tf-ctrl-label" for="mini-hw">目标 AI 硬件平台</label>
+            <select id="mini-hw" class="tf-select"></select>
+          </div>
+
+          <div class="tf-ctrl-group">
+            <span class="tf-ctrl-label">权重 &amp; KV 精度</span>
+            <div class="tf-seg-bar" id="mini-prec-bar">
+              <button type="button" class="tf-seg-btn active" data-prec="NVFP4">NVFP4</button>
+              <button type="button" class="tf-seg-btn" data-prec="FP8">FP8</button>
+              <button type="button" class="tf-seg-btn" data-prec="BF16">BF16</button>
+            </div>
+          </div>
+
+          <div class="tf-ctrl-group">
+            <span class="tf-ctrl-label">单请求上下文长度</span>
+            <div class="tf-seg-bar" id="mini-ctx-bar">
+              <button type="button" class="tf-seg-btn" data-ctx="32768">32K</button>
+              <button type="button" class="tf-seg-btn active" data-ctx="131072">128K</button>
+              <button type="button" class="tf-seg-btn" data-ctx="262144">262K</button>
+              <button type="button" class="tf-seg-btn" data-ctx="1048576">1M</button>
+            </div>
+          </div>
+
+          <div class="tf-ctrl-group">
+            <label class="tf-ctrl-label" for="mini-batch">
+              <span>并发请求数 (Batch)</span>
+              <strong id="mini-batch-val">16 路</strong>
+            </label>
+            <input id="mini-batch" class="tf-range" type="range" min="0" max="8" step="1" value="4" />
+          </div>
+        </div>
+
+        <div id="mini-sim-output" class="tf-sim-body"></div>
+      </div>
+    </section>
+
+    <!-- Section 5: Personal Researcher Profile & Open-Source Portfolio -->
+    <section class="tf-section" id="profile" aria-label="研究者简介与开源项目">
+      <div class="tf-sec-head">
+        <div>
+          <div class="tf-kicker">RESEARCHER PROFILE &amp; OPEN-SOURCE PORTFOLIO</div>
+          <h2 class="tf-sec-title">科研方向与开源工程版图</h2>
+          <p class="tf-sec-desc">聚焦 AI Systems &amp; Infrastructure、大规模 LLM 推理调度与软硬件协同设计，坚持用第一性原理和可复现基准说话。</p>
+        </div>
+      </div>
+
+      <div class="tf-profile-grid">
+        <div class="tf-profile-card">
+          <div class="tf-avatar-row">
+            <div class="tf-avatar">WY</div>
+            <div>
+              <h3 style="margin:0;font-size:19px;font-weight:850;">Weyee</h3>
+              <div class="mono" style="font-size:12px;color:var(--cyan);">AI Systems Researcher · Token Factory Builder</div>
+            </div>
+          </div>
+
+          <p style="margin:0;font-size:13.8px;color:var(--text-2);">
+            长期深耕超大规模语言模型推理系统与 AI 算力集群架构，工作横跨 CUDA/CANN 算子微基准、MoE 专家通信优化、长上下文 KV Cache 显存管理与跨代硬件性能建模，研究成果面向 <strong class="mono">HPDC · ACL · ISSTA</strong> 等系统与人工智能顶会。
+          </p>
+
+          <ul class="tf-research-list">
+            <li>
+              <strong>01 · AI Systems &amp; Large-Scale LLM Serving</strong>
+              Prefill-Decode (PD) 分离调度、超节点 TP/EP/PP 混合并行与集群级吞吐/延迟建模。
+            </li>
+            <li>
+              <strong>02 · MoE · Speculative Decoding · KV Cache Optimization</strong>
+              超稀疏 MoE 路由通信压缩、MTP / DSpark 投机解码机制与混合线性-稀疏注意力状态优化。
+            </li>
+            <li>
+              <strong>03 · Hardware-Software Co-Design &amp; Benchmarking</strong>
+              面向 NVIDIA Blackwell/Rubin 与国产昇腾 Ascend 集群的 Roofline 实测剖析与开源推理框架贡献。
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="tf-repo-grid">
+            <a class="tf-repo-card" href="https://github.com/weyeeji/token-factory-atlas" target="_blank" rel="noopener">
+              <div class="tf-repo-head">
+                <span class="tf-repo-name">token-factory-atlas</span>
+                <span class="tf-repo-tag">WebGL 3D · Flagship</span>
+              </div>
+              <p class="tf-repo-desc">本统一旗舰站：10 大 AI 算力硬件 3D 拆解 + 22 款 DIFF=0 大模型图谱 + Model × Hardware Roofline 模拟器。</p>
+            </a>
+
+            <a class="tf-repo-card" href="https://github.com/weyeeji/B200-Benchmark" target="_blank" rel="noopener">
+              <div class="tf-repo-head">
+                <span class="tf-repo-name">B200-Benchmark</span>
+                <span class="tf-repo-tag">Blackwell · Perf</span>
+              </div>
+              <p class="tf-repo-desc">NVIDIA Blackwell B200 推理吞吐、NVLink 5 集合通信与低比特 GEMM 系统级实测基准套件。</p>
+            </a>
+
+            <a class="tf-repo-card" href="https://github.com/weyeeji/token-sim" target="_blank" rel="noopener">
+              <div class="tf-repo-head">
+                <span class="tf-repo-name">token-sim</span>
+                <span class="tf-repo-tag">Simulator · Serving</span>
+              </div>
+              <p class="tf-repo-desc">面向 LLM 推理集群的 Token 级仿真框架，用于推演 Prefill/Decode 排队延迟与并发调度策略。</p>
+            </a>
+
+            <a class="tf-repo-card" href="https://github.com/weyeeji/KVCal" target="_blank" rel="noopener">
+              <div class="tf-repo-head">
+                <span class="tf-repo-name">KVCal</span>
+                <span class="tf-repo-tag">KV Cache · Memory</span>
+              </div>
+              <p class="tf-repo-desc">高精度大模型权重与 KV Cache 显存预算计算器，覆盖 MHA/GQA/MLA 与混合量化部署场景。</p>
+            </a>
+
+            <a class="tf-repo-card" href="https://github.com/weyeeji/token_benchmark" target="_blank" rel="noopener">
+              <div class="tf-repo-head">
+                <span class="tf-repo-name">token_benchmark</span>
+                <span class="tf-repo-tag">TTFT / TPOT · Eval</span>
+              </div>
+              <p class="tf-repo-desc">端到端 LLM 推理压测工具链，自动化采集 TTFT、TPOT、ITL 长尾分布与吞吐-延迟帕累托前沿。</p>
+            </a>
+
+            <a class="tf-repo-card" href="https://github.com/vllm-project/vllm-ascend" target="_blank" rel="noopener">
+              <div class="tf-repo-head">
+                <span class="tf-repo-name">vllm-ascend</span>
+                <span class="tf-repo-tag">Ascend · Open Source</span>
+              </div>
+              <p class="tf-repo-desc">面向华为昇腾 Ascend NPU 的 vLLM 社区插件生态贡献，推进国产算力与前沿开源大模型推理协同。</p>
+            </a>
+          </div>
+
+          <div class="tf-contact-strip">
+            <div>
+              <div style="font-weight:800;font-size:14.5px;">开放交流 · 科研合作 &amp; 开源共建</div>
+              <div style="font-size:12.5px;color:var(--muted);">欢迎就 AI Infra、MoE 推理加速、Roofline 建模或 3D 可视化勘误发起 Issue / PR</div>
+            </div>
+            <div class="tf-contact-links">
+              <a class="tf-contact-chip" href="https://github.com/weyeeji" target="_blank" rel="noopener">GitHub @weyeeji ↗</a>
+              <a class="tf-contact-chip" href="mailto:weyee@example.com" title="可替换为个人科研邮箱">Email (待替换)</a>
+              <a class="tf-contact-chip" href="#profile" title="可替换为 Google Scholar 主页链接">Google Scholar (待绑定)</a>
+              <a class="tf-contact-chip" href="#profile" title="可替换为 X / Twitter 主页链接">X / Social (待绑定)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tf-footer">
+    <div>WEYEE · AI TOKEN FACTORY ATLAS · 纯静态 Three.js WebGL 实时渲染 · 所有算力/带宽/权重参数 100% 溯源审计</div>
+    <div class="tf-footer-links">
+      <a href="./hardware/index.html">10 大硬件 3D 展厅</a>
+      <a href="./models/index.html">5 大模型 3D 图谱</a>
+      <a href="./simulator/index.html">双硬件 Roofline 模拟器</a>
+      <a href="https://github.com/weyeeji/token-factory-atlas" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/home/homeMain.js"></script>
+</body>
+</html>

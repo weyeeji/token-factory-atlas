@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060a12" />
+  <meta name="description" content="Model × Hardware 软硬件协同部署与 Roofline 性能模拟器：支持 10 大旗舰 AI 硬件双机横向对比、1M 上下文 KV/SSM 显存剖析、Log-Log Roofline 图谱与全公式透明审计。" />
+  <title>Model × Hardware 协同部署与 Roofline 模拟器 · WEYEE Token Factory Atlas</title>
+  <link rel="stylesheet" href="/src/home/home.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="tf-nav">
+    <div class="tf-nav-inner">
+      <a class="tf-brand" href="../index.html">
+        <span class="tf-brand-mark">TF</span>
+        <span class="tf-brand-text">
+          <span class="tf-brand-name">WEYEE · TOKEN FACTORY ATLAS</span>
+          <span class="tf-brand-sub">CO-DESIGN &amp; ROOFLINE WORKBENCH</span>
+        </span>
+      </a>
+
+      <nav class="tf-nav-links" aria-label="主导航">
+        <a class="tf-nav-link" href="../index.html">← 返回主页总览</a>
+        <a class="tf-nav-link" href="../hardware/index.html">硬件 3D 展厅 <span class="nav-count">10</span></a>
+        <a class="tf-nav-link" href="../models/index.html">模型 3D 图谱 <span class="nav-count">5 馆</span></a>
+        <a class="tf-nav-link active" href="./index.html">协同部署模拟器</a>
+      </nav>
+
+      <div class="tf-nav-actions">
+        <button type="button" id="btn-theme" class="tf-icon-btn" aria-label="切换浅色或深色蓝图模式">☀ 浅色蓝图</button>
+        <a class="tf-icon-btn" href="https://github.com/weyeeji/token-factory-atlas" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="tf-main">
+    <div class="tf-sec-head" style="margin-top:0;">
+      <div>
+        <div class="tf-kicker">MODEL × HARDWARE CO-DESIGN &amp; ROOFLINE WORKBENCH</div>
+        <h1 class="tf-sec-title" style="font-size:clamp(24px,3vw,34px);">AI Token 工厂软硬件协同部署与 Roofline 模拟器</h1>
+        <p class="tf-sec-desc">
+          将 10 大旗舰 AI 硬件与 10+ 款 <span class="mono">DIFF=0</span> 核验前沿大模型同台推演。对比双硬件显存容量结构、最小需卡数、~70% HBM 有效利用率理论 Decode 上限及 Log-Log Roofline 屋脊拐点。
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Presets -->
+    <div style="margin-bottom:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="mono" style="font-size:11.5px;color:var(--muted);font-weight:700;">经典协同对比预设：</span>
+      <button type="button" class="tf-pill preset-btn active" data-preset="rubin-helios">Rubin NVL72 vs AMD Helios · Nemotron 550B</button>
+      <button type="button" class="tf-pill preset-btn" data-preset="rubin-gb300">Rubin vs GB300 · Qwen3.8-2.4T</button>
+      <button type="button" class="tf-pill preset-btn" data-preset="tpu-atlas">TPU v7 vs Atlas 950 · DeepSeek-V4.1 (1M)</button>
+      <button type="button" class="tf-pill preset-btn" data-preset="b200-6000d">DGX B200 vs RTX 6000D · GLM-5.4</button>
+      <button type="button" class="tf-pill preset-btn" data-preset="cs3-rubin">Cerebras CS-3 vs Rubin · Kimi-K3.1 2.78T</button>
+    </div>
+
+    <!-- Control Bar -->
+    <section class="tf-sim-shell" aria-label="仿真参数控制栏">
+      <div class="tf-sim-controls" style="grid-template-columns:repeat(6,minmax(0,1fr));">
+        <div class="tf-ctrl-group">
+          <label class="tf-ctrl-label" for="sim-model">前沿大模型</label>
+          <select id="sim-model" class="tf-select"></select>
+        </div>
+
+        <div class="tf-ctrl-group">
+          <label class="tf-ctrl-label" for="sim-hw-a">硬件平台 A (主参照)</label>
+          <select id="sim-hw-a" class="tf-select"></select>
+        </div>
+
+        <div class="tf-ctrl-group">
+          <label class="tf-ctrl-label" for="sim-hw-b">硬件平台 B (对比项)</label>
+          <select id="sim-hw-b" class="tf-select"></select>
+        </div>
+
+        <div class="tf-ctrl-group">
+          <span class="tf-ctrl-label">计算与存储精度</span>
+          <div class="tf-seg-bar" id="sim-prec-bar">
+            <button type="button" class="tf-seg-btn active" data-prec="NVFP4">NVFP4</button>
+            <button type="button" class="tf-seg-btn" data-prec="FP8">FP8</button>
+            <button type="button" class="tf-seg-btn" data-prec="BF16">BF16</button>
+          </div>
+        </div>
+
+        <div class="tf-ctrl-group">
+          <span class="tf-ctrl-label">单请求上下文</span>
+          <div class="tf-seg-bar" id="sim-ctx-bar">
+            <button type="button" class="tf-seg-btn" data-ctx="32768">32K</button>
+            <button type="button" class="tf-seg-btn active" data-ctx="131072">128K</button>
+            <button type="button" class="tf-seg-btn" data-ctx="262144">262K</button>
+            <button type="button" class="tf-seg-btn" data-ctx="1048576">1M</button>
+          </div>
+        </div>
+
+        <div class="tf-ctrl-group">
+          <label class="tf-ctrl-label" for="sim-batch">
+            <span>并发 Batch</span>
+            <strong id="sim-batch-val">16 路</strong>
+          </label>
+          <input id="sim-batch" class="tf-range" type="range" min="0" max="9" step="1" value="4" />
+        </div>
+      </div>
+
+      <!-- Fine-tuning Efficiency Strip -->
+      <div style="padding:10px 22px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;">
+        <div id="sim-model-meta" class="mono" style="color:var(--text-2);"></div>
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+          <label class="mono" style="display:inline-flex;align-items:center;gap:8px;color:var(--muted);">
+            HBM 有效利用率:
+            <input id="sim-hbm-eff" type="range" min="50" max="85" step="5" value="70" style="width:84px;accent-color:var(--cyan);" />
+            <strong id="sim-hbm-eff-val" style="color:var(--cyan);">70%</strong>
+          </label>
+          <label class="mono" style="display:inline-flex;align-items:center;gap:8px;color:var(--muted);">
+            算力 MFU 上限:
+            <input id="sim-mfu" type="range" min="40" max="80" step="5" value="60" style="width:84px;accent-color:var(--nv);" />
+            <strong id="sim-mfu-val" style="color:var(--nv);">60%</strong>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Head-to-Head Delta Telemetry Strip -->
+    <section id="sim-delta-strip" class="sim-delta-strip" aria-label="双硬件横向对比摘要"></section>
+
+    <!-- Side-by-Side Hardware A vs Hardware B Cards -->
+    <section id="sim-compare-grid" class="sim-page-grid" aria-label="硬件 A 与硬件 B 详细推演对比"></section>
+
+    <!-- Live Log-Log SVG Roofline Chart -->
+    <section class="sim-roofline-card" aria-label="Log-Log Roofline 屋脊模型图谱">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <div class="tf-kicker">INTERACTIVE LOG-LOG ROOFLINE MODEL (PER-CHIP ENVELOPE)</div>
+          <h2 class="tf-sec-title" style="font-size:20px;">单芯片 Log-Log Roofline 算力-带宽屋脊对比图</h2>
+          <p class="tf-sec-desc" style="margin-top:4px;font-size:13px;">
+            斜线为显存带宽天花板（<span class="mono">Perf = BW × AI</span>），水平线为稠密矩阵算力天花板，折点为硬件屋脊拐点（<span class="mono">Ridge = Peak TFLOPS / HBM BW</span>）。
+          </p>
+        </div>
+        <div id="roofline-legend" class="tf-bar-legend" style="margin:0;"></div>
+      </div>
+      <div id="sim-roofline-svg" class="sim-svg-wrap"></div>
+    </section>
+
+    <!-- Transparent Formula Audit Drawer -->
+    <details class="sim-audit-drawer" open>
+      <summary>
+        <span>📐 透明物理公式与实时数值代入审计抽屉（Zero Black-Box Audit）</span>
+        <span class="mono" style="font-size:12px;color:var(--cyan);">展开 / 收起 ▾</span>
+      </summary>
+      <div id="sim-formula-audit" class="sim-audit-body"></div>
+    </details>
+  </main>
+
+  <footer class="tf-footer">
+    <div>WEYEE · Model × Hardware Co-Design Simulator · 所有参数均源自项目 <span class="mono">data/*-verified.json</span> 零误差核验数据</div>
+    <div class="tf-footer-links">
+      <a href="../index.html">主页总览</a>
+      <a href="../hardware/index.html">10 大硬件 3D 展厅</a>
+      <a href="../models/index.html">5 大模型 3D 图谱</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/simulator/simMain.js"></script>
+</body>
+</html>

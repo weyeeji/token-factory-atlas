@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>华为 昇腾 950DT 8卡风冷服务器 (Atlas 650E / 850E) — 14U 3D 交互爆炸图</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body data-theme="a950dt">
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="callouts-layer"></div>
+    <div id="bandwidth-layer"></div>
+    <div id="hover-tooltip" class="hidden"></div>
+
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="nv-badge">
+          <span class="nv-dot"></span>
+          <span>HUAWEI ASCEND 950DT · ATLAS 650E / 850E</span>
+        </div>
+        <div class="brand-title">
+          <h1>昇腾 950DT (8卡)</h1>
+          <span class="brand-sub">14U VCE 相变纯风冷旗舰 · 灵衢 UB 2.0 &amp; 朱雀 HiZQ 2.0 HBM</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="chassis"><span class="tab-icon">▤</span> 14U 风冷整机</button>
+        <button class="mode-tab" data-mode="npu_board"><span class="tab-icon">❖</span> 8卡 950DT 主板</button>
+        <button class="mode-tab" data-mode="cpu_power"><span class="tab-icon">⚡</span> 鲲鹏 950 &amp; 供电</button>
+        <button class="mode-tab" data-mode="dual_16"><span class="tab-icon">⇄</span> 双机 16卡无交换互联</button>
+      </nav>
+
+      <div class="top-right-group">
+        <div class="top-metrics">
+          <div class="metric-pill"><span class="m-val">8× 950DT</span><span class="m-lbl">4.0 TB/s/卡 HBM</span></div>
+          <div class="metric-pill"><span class="m-val">14.3–16 PF</span><span class="m-lbl">MXFP4 算力</span></div>
+          <div class="metric-pill"><span class="m-val">13.4 TB/s</span><span class="m-lbl">UB 2.0 双向全互联</span></div>
+          <div class="metric-pill accent"><span class="m-val">14U 纯风冷</span><span class="m-lbl">14.5–15.6 kW</span></div>
+        </div>
+        <button class="specs-trigger-btn guide-btn" data-open-specs="guide"><span>🎓</span> 新手导览</button>
+        <button class="specs-trigger-btn" data-open-specs="compute"><span>📊</span> 参数手册</button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">爆炸视图控制 · EXPLODE</span>
+          <span class="explode-value" id="explode-pct">0%</span>
+        </div>
+        <input type="range" id="explode-slider" min="0" max="100" value="0" step="1" class="nv-slider" />
+        <div class="preset-row">
+          <button class="chip-btn active" data-explode="0">装配 0%</button>
+          <button class="chip-btn" data-explode="50">半展开 50%</button>
+          <button class="chip-btn" data-explode="100">全爆炸 100%</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">可视化图层 · OVERLAYS</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item highlight-toggle">
+            <input type="checkbox" id="toggle-bandwidth" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">⚡ 互联带宽图谱 <em class="tag-new">BW</em></span>
+          </label>
+          <div class="bw-filter-bar">
+            <button class="bw-fbtn active" data-bw-filter="all">全部</button>
+            <button class="bw-fbtn" data-bw-filter="ub2">灵衢 UB 2.0</button>
+            <button class="bw-fbtn" data-bw-filter="memory">HiZQ HBM</button>
+            <button class="bw-fbtn" data-bw-filter="network">400G UBoE</button>
+            <button class="bw-fbtn" data-bw-filter="power">VCE 风冷/供电</button>
+          </div>
+          <div class="quick-doc-row">
+            <button class="topo-quick-btn" data-open-specs="bandwidth">🗺️ 2D 拓扑图</button>
+            <button class="topo-quick-btn accent-purple" data-open-specs="compare">⚖ 四大旗舰对比</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="toggle-xray" /><span class="toggle-box"></span><span class="toggle-text">机箱透视 X-Ray</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-coolant" checked /><span class="toggle-box"></span><span class="toggle-text">VCE 相变风冷流场</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-nvlink" checked /><span class="toggle-box"></span><span class="toggle-text">UB 2.0 全互联信号流</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-callouts" checked /><span class="toggle-box"></span><span class="toggle-text">3D 结构标注</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-autorotate" /><span class="toggle-box"></span><span class="toggle-text">自动巡展旋转</span></label>
+        </div>
+      </div>
+
+      <div class="panel-section nav-section">
+        <div class="section-header"><span class="section-title" id="left-list-title">14U 机箱层级</span></div>
+        <div class="hierarchy-list" id="hierarchy-list"></div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <div class="insp-badge" id="insp-category">14U VCE AIR-COOLED 8-NPU SERVER</div>
+          <h2 id="insp-title">华为 昇腾 950DT (Atlas 650E)</h2>
+          <p class="insp-subtitle" id="insp-subtitle">8× 昇腾 950DT + 2× 鲲鹏 950 · 灵衢 UB 2.0 · 支持双机 16 卡无交换互联</p>
+        </div>
+      </div>
+      <div class="inspector-body">
+        <div class="spec-grid" id="insp-specs"></div>
+        <div class="insp-desc" id="insp-desc"></div>
+        <div class="insp-subparts-wrap" id="insp-subparts-wrap">
+          <div class="section-title" style="margin-bottom:8px;">点击高亮核心组件 · SUB-ASSEMBLIES</div>
+          <div class="subparts-list" id="insp-subparts"></div>
+        </div>
+      </div>
+      <div class="inspector-footer" id="insp-actions"></div>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="cam-controls">
+        <button class="cam-btn" data-cam="front">正视图 Front</button>
+        <button class="cam-btn" data-cam="rear">背板 UB/供电 Rear</button>
+        <button class="cam-btn active" data-cam="iso">轴测视角 3/4 Iso</button>
+        <button class="cam-btn" data-cam="side">侧面风道 Side</button>
+        <button class="cam-btn" data-cam="top">俯视图 Top</button>
+        <span class="divider"></span>
+        <button class="cam-btn highlight" id="btn-reset-view">↺ 重置视角</button>
+      </div>
+      <div class="hint-text"><span>左键旋转</span> · <span>右键平移</span> · <span>滚轮缩放</span> · <span>单击选中 / 双击钻取 8卡 950DT 主板或双机 16卡无交换互联</span></div>
+    </footer>
+
+    <div id="specs-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <div>
+            <div class="insp-badge">OFFICIAL ARCHITECTURE · HUAWEI ATLAS 650E / 850E · ASCEND 950DT</div>
+            <h2>华为 昇腾 950DT 8卡风冷服务器全景手册</h2>
+            <p class="modal-sub">透明核验 Atlas 650E 14U 实机版与 950DT 架构白皮书满血版：达芬奇 v3 SIMD/SIMT、HiZQ 2.0 HBM、灵衢 UB 2.0、双机 16卡无交换互联</p>
+          </div>
+          <button id="close-specs-modal" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="specs-modal-tabs"></div>
+        <div class="modal-content" id="specs-modal-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/platforms/ascend950dt/a950dtMain.js"></script>
+</body>
+</html>

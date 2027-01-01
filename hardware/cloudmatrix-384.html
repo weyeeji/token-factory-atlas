@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>华为 CloudMatrix 384 (Atlas 900 A3 SuperPoD) — 16柜全光超节点 3D 交互爆炸图</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body data-theme="cm384">
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="callouts-layer"></div>
+    <div id="bandwidth-layer"></div>
+    <div id="hover-tooltip" class="hidden"></div>
+
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="nv-badge">
+          <span class="nv-dot"></span>
+          <span>HUAWEI ASCEND · ATLAS 900 A3 SUPERPOD</span>
+        </div>
+        <div class="brand-title">
+          <h1>CloudMatrix 384</h1>
+          <span class="brand-sub">16 柜全光超节点 (384× 昇腾 910C + 192× 鲲鹏 920 · 灵衢 UB)</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="pod"><span class="tab-icon">▤</span> 16柜超节点全景</button>
+        <button class="mode-tab" data-mode="compute_rack"><span class="tab-icon">▣</span> 单计算柜 (32×910C)</button>
+        <button class="mode-tab" data-mode="node_910c"><span class="tab-icon">❖</span> 8卡 910C 节点爆炸图</button>
+        <button class="mode-tab" data-mode="ub_rack"><span class="tab-icon">⇄</span> UB 全光总线交换柜</button>
+      </nav>
+
+      <div class="top-right-group">
+        <div class="top-metrics">
+          <div class="metric-pill"><span class="m-val">384× 910C</span><span class="m-lbl">49.2 TB HBM</span></div>
+          <div class="metric-pill"><span class="m-val">~300 PF</span><span class="m-lbl">BF16 稠密</span></div>
+          <div class="metric-pill"><span class="m-val">6,912×400G</span><span class="m-lbl">LPO 硅光互联</span></div>
+          <div class="metric-pill accent"><span class="m-val">~559 kW</span><span class="m-lbl">12液冷+4风冷</span></div>
+        </div>
+        <button class="specs-trigger-btn guide-btn" data-open-specs="guide"><span>🎓</span> 新手导览</button>
+        <button class="specs-trigger-btn" data-open-specs="compute"><span>📊</span> 参数手册</button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">爆炸视图控制 · EXPLODE</span>
+          <span class="explode-value" id="explode-pct">0%</span>
+        </div>
+        <input type="range" id="explode-slider" min="0" max="100" value="0" step="1" class="nv-slider" />
+        <div class="preset-row">
+          <button class="chip-btn active" data-explode="0">装配 0%</button>
+          <button class="chip-btn" data-explode="50">半展开 50%</button>
+          <button class="chip-btn" data-explode="100">全爆炸 100%</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">可视化图层 · OVERLAYS</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item highlight-toggle">
+            <input type="checkbox" id="toggle-bandwidth" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">⚡ 互联带宽图谱 <em class="tag-new">BW</em></span>
+          </label>
+          <div class="bw-filter-bar">
+            <button class="bw-fbtn active" data-bw-filter="all">全部</button>
+            <button class="bw-fbtn" data-bw-filter="ub">灵衢 UB 全光</button>
+            <button class="bw-fbtn" data-bw-filter="memory">HBM 显存</button>
+            <button class="bw-fbtn" data-bw-filter="cpu">鲲鹏 920</button>
+            <button class="bw-fbtn" data-bw-filter="power">液冷/供电</button>
+          </div>
+          <div class="quick-doc-row">
+            <button class="topo-quick-btn" data-open-specs="bandwidth">🗺️ 2D 拓扑图</button>
+            <button class="topo-quick-btn accent-purple" data-open-specs="compare">⚖ 四大旗舰对比</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="toggle-xray" /><span class="toggle-box"></span><span class="toggle-text">机柜透视 X-Ray</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-coolant" checked /><span class="toggle-box"></span><span class="toggle-text">计算柜液冷循环流</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-nvlink" checked /><span class="toggle-box"></span><span class="toggle-text">6,912路 LPO 光脉冲</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-callouts" checked /><span class="toggle-box"></span><span class="toggle-text">3D 结构标注</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-autorotate" /><span class="toggle-box"></span><span class="toggle-text">自动巡展旋转</span></label>
+        </div>
+      </div>
+
+      <div class="panel-section nav-section">
+        <div class="section-header"><span class="section-title" id="left-list-title">16柜超节点架构</span></div>
+        <div class="hierarchy-list" id="hierarchy-list"></div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <div class="insp-badge" id="insp-category">16-RACK ALL-OPTICAL SUPERPOD</div>
+          <h2 id="insp-title">华为 CloudMatrix 384</h2>
+          <p class="insp-subtitle" id="insp-subtitle">Atlas 900 A3 SuperPoD · 384× 昇腾 910C + 192× 鲲鹏 920</p>
+        </div>
+      </div>
+      <div class="inspector-body">
+        <div class="spec-grid" id="insp-specs"></div>
+        <div class="insp-desc" id="insp-desc"></div>
+        <div class="insp-subparts-wrap" id="insp-subparts-wrap">
+          <div class="section-title" style="margin-bottom:8px;">点击高亮核心组件 · SUB-ASSEMBLIES</div>
+          <div class="subparts-list" id="insp-subparts"></div>
+        </div>
+      </div>
+      <div class="inspector-footer" id="insp-actions"></div>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="cam-controls">
+        <button class="cam-btn" data-cam="front">正面矩阵 Front</button>
+        <button class="cam-btn" data-cam="rear">液冷/背面 Rear</button>
+        <button class="cam-btn active" data-cam="iso">轴测全景 3/4 Iso</button>
+        <button class="cam-btn" data-cam="side">侧视图 Side</button>
+        <button class="cam-btn" data-cam="top">俯视矩阵 Top</button>
+        <span class="divider"></span>
+        <button class="cam-btn highlight" id="btn-reset-view">↺ 重置视角</button>
+      </div>
+      <div class="hint-text"><span>左键旋转</span> · <span>右键平移</span> · <span>滚轮缩放</span> · <span>单击选中 / 双击钻取单计算柜、910C主板或 UB 光交换柜</span></div>
+    </footer>
+
+    <div id="specs-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <div>
+            <div class="insp-badge">VERIFIED ARCHITECTURE · HUAWEI CLOUDMATRIX 384 / ATLAS 900 A3</div>
+            <h2>华为 CloudMatrix 384 全景技术参数手册</h2>
+            <p class="modal-sub">12 液冷计算柜 + 4 风冷灵衢 UB 全光交换柜：384× 昇腾 910C、49.2 TB HBM、6,912× 400G LPO 硅光模块、~559 kW 混合散热</p>
+          </div>
+          <button id="close-specs-modal" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="specs-modal-tabs"></div>
+        <div class="modal-content" id="specs-modal-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/platforms/cm384/cm384Main.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMD Helios Rack (72× Instinct MI455X · CDNA 5) — 44 OU ORW 3D 交互爆炸图</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    body[data-theme="helios"] {
+      --nv-green: #ef4444;
+      --nv-green-bright: #f87171;
+      --nv-green-glow: rgba(239, 68, 68, 0.34);
+      --border-nv: rgba(239, 68, 68, 0.52);
+    }
+    body[data-theme="helios"] .callout-tag {
+      border-color: rgba(239, 68, 68, 0.58);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 10px rgba(239, 68, 68, 0.22);
+    }
+    body[data-theme="helios"] .callout-pin:hover .callout-tag,
+    body[data-theme="helios"] .callout-pin.active .callout-tag {
+      background: rgba(42, 12, 14, 0.96);
+      border-color: #f87171;
+    }
+    body[data-theme="helios"] .callout-stem {
+      background: linear-gradient(to bottom, rgba(239, 68, 68, 0.85), rgba(239, 68, 68, 0.15));
+    }
+    body[data-theme="helios"] .callout-anchor {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.35);
+    }
+  </style>
+</head>
+<body data-theme="helios">
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="callouts-layer"></div>
+    <div id="bandwidth-layer"></div>
+    <div id="hover-tooltip" class="hidden"></div>
+
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="nv-badge">
+          <span class="nv-dot"></span>
+          <span>AMD HELIOS RACK · 44 OU OCP ORW · CDNA 5</span>
+        </div>
+        <div class="brand-title">
+          <h1>AMD Helios (72× MI455X)</h1>
+          <span class="brand-sub">44 OU 双宽开放液冷机柜 · 31.104 TB HBM4 (+50% vs Rubin) · UALink + Ultra Ethernet</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="rack"><span class="tab-icon">▤</span> 44 OU ORW 整柜</button>
+        <button class="mode-tab" data-mode="compute_tray"><span class="tab-icon">❖</span> 4卡计算托盘</button>
+        <button class="mode-tab" data-mode="mi455x_chip"><span class="tab-icon">◈</span> MI455X 芯粒拆解</button>
+        <button class="mode-tab" data-mode="open_fabric"><span class="tab-icon">⇄</span> 开放互联集群</button>
+      </nav>
+
+      <div class="top-right-group">
+        <div class="top-metrics">
+          <div class="metric-pill"><span class="m-val">72× MI455X</span><span class="m-lbl">18× EPYC Venice</span></div>
+          <div class="metric-pill"><span class="m-val">2.902 EF</span><span class="m-lbl">MXFP4 稠密 (标称2.9)</span></div>
+          <div class="metric-pill accent"><span class="m-val">31.104 TB</span><span class="m-lbl">HBM4 · 1.678 PB/s</span></div>
+          <div class="metric-pill"><span class="m-val">260 TB/s 双</span><span class="m-lbl">UALink · 43.2T UEC</span></div>
+        </div>
+        <button class="specs-trigger-btn guide-btn" data-open-specs="guide"><span>🎓</span> 新手导览</button>
+        <button class="specs-trigger-btn" data-open-specs="compute"><span>📊</span> 参数手册</button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">爆炸视图控制 · EXPLODE</span>
+          <span class="explode-value" id="explode-pct">0%</span>
+        </div>
+        <input type="range" id="explode-slider" min="0" max="100" value="0" step="1" class="nv-slider" />
+        <div class="preset-row">
+          <button class="chip-btn active" data-explode="0">装配 0%</button>
+          <button class="chip-btn" data-explode="50">半展开 50%</button>
+          <button class="chip-btn" data-explode="100">全爆炸 100%</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">可视化图层 · OVERLAYS</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item highlight-toggle">
+            <input type="checkbox" id="toggle-bandwidth" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">⚡ 互联带宽图谱 <em class="tag-new">BW</em></span>
+          </label>
+          <div class="bw-filter-bar">
+            <button class="bw-fbtn active" data-bw-filter="all">全部</button>
+            <button class="bw-fbtn" data-bw-filter="ualink">UALink 260T</button>
+            <button class="bw-fbtn" data-bw-filter="hbm4">HBM4 31.1TB</button>
+            <button class="bw-fbtn" data-bw-filter="uec">Vulcano 800G</button>
+            <button class="bw-fbtn" data-bw-filter="power">50V DC/DLC</button>
+          </div>
+          <div class="quick-doc-row">
+            <button class="topo-quick-btn" data-open-specs="bandwidth">🗺️ 2D 拓扑图</button>
+            <button class="topo-quick-btn accent-purple" data-open-specs="compare">⚖ vs Vera Rubin</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="toggle-xray" /><span class="toggle-box"></span><span class="toggle-text">机柜透视 X-Ray</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-coolant" checked /><span class="toggle-box"></span><span class="toggle-text">ORW 直触液冷流场</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-nvlink" checked /><span class="toggle-box"></span><span class="toggle-text">UALink / UEC 信号流</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-callouts" checked /><span class="toggle-box"></span><span class="toggle-text">3D 结构标注</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-autorotate" /><span class="toggle-box"></span><span class="toggle-text">自动巡展旋转</span></label>
+        </div>
+      </div>
+
+      <div class="panel-section nav-section">
+        <div class="section-header"><span class="section-title" id="left-list-title">44 OU ORW 机柜层级</span></div>
+        <div class="hierarchy-list" id="hierarchy-list"></div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <div class="insp-badge" id="insp-category">44 OU OCP OPEN RACK WIDE (ORW) · 72× MI455X</div>
+          <h2 id="insp-title">AMD Helios Rack (72× Instinct MI455X)</h2>
+          <p class="insp-subtitle" id="insp-subtitle">18× 1P:4G 液冷计算托盘 · 18× EPYC Venice + 72× CDNA 5 · 31.104 TB HBM4</p>
+        </div>
+      </div>
+      <div class="inspector-body">
+        <div class="spec-grid" id="insp-specs"></div>
+        <div class="insp-desc" id="insp-desc"></div>
+        <div class="insp-subparts-wrap" id="insp-subparts-wrap">
+          <div class="section-title" style="margin-bottom:8px;">点击高亮核心组件 · SUB-ASSEMBLIES</div>
+          <div class="subparts-list" id="insp-subparts"></div>
+        </div>
+      </div>
+      <div class="inspector-footer" id="insp-actions"></div>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="cam-controls">
+        <button class="cam-btn" data-cam="front">正视图 Front</button>
+        <button class="cam-btn" data-cam="rear">背板 UALink/50V Rear</button>
+        <button class="cam-btn active" data-cam="iso">轴测视角 3/4 Iso</button>
+        <button class="cam-btn" data-cam="side">侧面液冷 Side</button>
+        <button class="cam-btn" data-cam="top">俯视图 Top</button>
+        <span class="divider"></span>
+        <button class="cam-btn highlight" id="btn-reset-view">↺ 重置视角</button>
+      </div>
+      <div class="hint-text"><span>左键旋转</span> · <span>右键平移</span> · <span>滚轮缩放</span> · <span>单击选中 / 双击钻取 4卡托盘、MI455X 12栈 HBM4 芯粒或开放互联集群</span></div>
+    </footer>
+
+    <div id="specs-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <div>
+            <div class="insp-badge">OFFICIAL ARCHITECTURE · AMD HELIOS RACK · INSTINCT MI455X + EPYC VENICE</div>
+            <h2>AMD Helios Rack (72× MI455X · CDNA 5) 全景参数手册</h2>
+            <p class="modal-sub">44 OU OCP Open Rack Wide (ORW) 开放双宽液冷超节点：2nm/3nm CDNA 5、12× HBM4 (31.104 TB)、UALink 260 TB/s 与 Pensando Vulcano 43.2 TB/s</p>
+          </div>
+          <button id="close-specs-modal" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="specs-modal-tabs"></div>
+        <div class="modal-content" id="specs-modal-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/platforms/helios/heliosMain.js"></script>
+</body>
+</html>

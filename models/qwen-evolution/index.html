@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <meta name="description" content="Qwen 2.5 → Qwen 4 架构演进 3D 交互实验室：16 个开源旗舰模型 100% DIFF=0 Safetensors 核验，Dense 与 MoE 双脉络 3D 双塔对比、KV Cache 坍缩实验、QSA/HC4/20.48B N-gram PLE 参数解剖。" />
+  <title>Qwen 2.5 → Qwen 4 · Architectural Evolution 3D Lab</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.172.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.172.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --bg-glow: #e8effc;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #f1f5f9;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-soft: #eef2f6;
+      --brand: #2563eb;
+      --brand-hover: #1d4ed8;
+      --brand-fg: #ffffff;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+
+      /* Architectural semantic palette (exact 3D color sync) */
+      --c-full: #2563eb;
+      --c-full-soft: #eff6ff;
+      --c-full-border: #bfdbfe;
+      --c-linear: #0d9488;
+      --c-linear-soft: #f0fdfa;
+      --c-linear-border: #99f6e4;
+      --c-qsa: #7c3aed;
+      --c-qsa-soft: #f5f3ff;
+      --c-qsa-border: #ddd6fe;
+      --c-ffn: #ea580c;
+      --c-ffn-soft: #fff7ed;
+      --c-ffn-border: #fed7aa;
+      --c-ple: #ca8a04;
+      --c-ple-soft: #fefce8;
+      --c-ple-border: #fde047;
+      --c-vit: #0891b2;
+      --c-vit-soft: #ecfeff;
+      --c-vit-border: #a5f3fc;
+      --c-mtp: #d97706;
+      --c-mtp-soft: #fffbeb;
+      --c-mtp-border: #fde68a;
+      --c-hc: #10b981;
+      --c-hc-soft: #ecfdf5;
+      --c-hc-border: #a7f3d0;
+      --c-rose: #e11d48;
+      --c-rose-soft: #fff1f2;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.16);
+    }
+
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #090d16;
+      --bg-glow: #111b2e;
+      --surface: #111827;
+      --surface-2: #161f32;
+      --surface-3: #1e293b;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --line: #233044;
+      --line-soft: #1b2536;
+      --brand: #60a5fa;
+      --brand-hover: #93c5fd;
+      --brand-fg: #090d16;
+      --brand-soft: #172554;
+      --brand-border: #1e40af;
+
+      --c-full: #60a5fa;
+      --c-full-soft: rgba(37, 99, 235, 0.18);
+      --c-full-border: rgba(96, 165, 250, 0.42);
+      --c-linear: #2dd4bf;
+      --c-linear-soft: rgba(13, 148, 136, 0.18);
+      --c-linear-border: rgba(45, 212, 191, 0.42);
+      --c-qsa: #a78bfa;
+      --c-qsa-soft: rgba(124, 58, 237, 0.2);
+      --c-qsa-border: rgba(167, 139, 250, 0.44);
+      --c-ffn: #fb923c;
+      --c-ffn-soft: rgba(234, 88, 12, 0.18);
+      --c-ffn-border: rgba(251, 146, 60, 0.42);
+      --c-ple: #facc15;
+      --c-ple-soft: rgba(234, 179, 8, 0.18);
+      --c-ple-border: rgba(250, 204, 21, 0.46);
+      --c-vit: #22d3ee;
+      --c-vit-soft: rgba(8, 145, 178, 0.18);
+      --c-vit-border: rgba(34, 211, 238, 0.42);
+      --c-mtp: #fbbf24;
+      --c-mtp-soft: rgba(217, 119, 6, 0.2);
+      --c-mtp-border: rgba(251, 191, 36, 0.44);
+      --c-hc: #34d399;
+      --c-hc-soft: rgba(16, 185, 129, 0.18);
+      --c-hc-border: rgba(52, 211, 153, 0.42);
+      --c-rose: #fb7185;
+      --c-rose-soft: rgba(225, 29, 72, 0.18);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.7);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: var(--bg); color: var(--text);
+      font: 14.5px/1.6 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; letter-spacing: -0.022em; }
+    .font-mono { font-family: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    button, select, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.9em; background: var(--surface-3); padding: 1px 5px; border-radius: 4px; }
+
+    /* ==================== 1. UNIFIED STICKY NAV BAR ==================== */
+    .app-header {
+      position: sticky; top: 0; z-index: 60;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .app-header-inner {
+      max-width: 1920px; width: 100%; margin: 0 auto; padding: 10px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .nav-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .brand-wordmark {
+      font-size: 16.5px; font-weight: 800; letter-spacing: -0.03em; color: var(--text);
+      display: inline-flex; align-items: center; gap: 8px; margin-right: 4px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-full), var(--c-qsa));
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+    .portal-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .portal-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--text-2); font-size: 12.2px; font-weight: 600;
+      text-decoration: none; transition: all 0.15s ease;
+    }
+    .portal-link:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); text-decoration: none; }
+
+    .section-pills {
+      display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px;
+      border-radius: 10px; background: var(--surface-3); border: 1px solid var(--line);
+    }
+    .sec-pill {
+      padding: 5px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+      color: var(--muted); text-decoration: none; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .sec-pill:hover { color: var(--text); background: var(--surface); text-decoration: none; }
+    .sec-pill.active { color: var(--brand); background: var(--surface); box-shadow: var(--shadow-sm); }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .verified-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--c-hc-soft); border: 1px solid var(--c-hc-border);
+      color: var(--c-hc); font-size: 11.8px; font-weight: 700; white-space: nowrap;
+    }
+    .verified-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--c-hc);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-hc) 26%, transparent);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--text-2);
+      font-size: 12.8px; font-weight: 600; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--muted); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
+    .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: var(--brand-fg); }
+    .btn-soft { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
+    .btn-soft:hover { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+
+    /* ==================== SHARED CONTAINERS & TYPOGRAPHY ==================== */
+    .page-wrap { max-width: 1920px; width: 100%; margin: 0 auto; padding: 18px 24px 56px; display: flex; flex-direction: column; gap: 22px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 20px 24px; box-shadow: var(--shadow);
+    }
+    .card-sub {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    }
+    .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--brand); }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .sec-title { font-size: 21px; font-weight: 800; margin: 4px 0 0; line-height: 1.25; }
+    .sec-desc { font-size: 13.8px; color: var(--text-2); margin: 4px 0 0; max-width: 920px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11.3px; font-weight: 700; white-space: nowrap;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2);
+    }
+    .b-blue { background: var(--c-full-soft); border-color: var(--c-full-border); color: var(--c-full); }
+    .b-teal { background: var(--c-linear-soft); border-color: var(--c-linear-border); color: var(--c-linear); }
+    .b-purple { background: var(--c-qsa-soft); border-color: var(--c-qsa-border); color: var(--c-qsa); }
+    .b-orange { background: var(--c-ffn-soft); border-color: var(--c-ffn-border); color: var(--c-ffn); }
+    .b-gold { background: var(--c-ple-soft); border-color: var(--c-ple-border); color: var(--c-ple); }
+    .b-cyan { background: var(--c-vit-soft); border-color: var(--c-vit-border); color: var(--c-vit); }
+    .b-amber { background: var(--c-mtp-soft); border-color: var(--c-mtp-border); color: var(--c-mtp); }
+    .b-green { background: var(--c-hc-soft); border-color: var(--c-hc-border); color: var(--c-hc); }
+
+    /* ==================== 2. HERO & 4 PARADIGM LEAPS ==================== */
+    .hero-top { display: grid; grid-template-columns: 1.32fr 1fr; gap: 26px; align-items: center; }
+    .hero-title { font-size: 26px; font-weight: 800; line-height: 1.24; margin: 6px 0 9px; letter-spacing: -0.026em; }
+    .hero-lead { font-size: 14.3px; line-height: 1.66; color: var(--text-2); margin: 0; }
+    .hero-kpis {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+      border-left: 1px solid var(--line); padding-left: 22px;
+    }
+    .kpi-box {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    }
+    .kpi-val { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+    .era-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px;
+      padding-top: 18px; border-top: 1px solid var(--line-soft);
+    }
+    .era-card {
+      text-align: left; background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px;
+      padding: 14px 15px; display: flex; flex-direction: column; gap: 7px; transition: all 0.16s ease;
+      border-top-width: 3px;
+    }
+    .era-card:hover { background: var(--surface); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .era-1 { border-top-color: var(--c-full); }
+    .era-2 { border-top-color: var(--c-ffn); }
+    .era-3 { border-top-color: var(--c-linear); }
+    .era-4 { border-top-color: var(--c-qsa); }
+    .era-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 700; }
+    .era-title { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.3; }
+    .era-body { font-size: 12.6px; color: var(--text-2); line-height: 1.54; margin: 0; }
+    .era-foot { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+    /* Dual-track genealogy swimlanes */
+    .lineage-wrap {
+      margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .lineage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .lineage-grid {
+      display: grid; grid-template-columns: 92px repeat(7, minmax(128px, 1fr)); gap: 8px;
+      overflow-x: auto; padding-bottom: 4px;
+    }
+    .lin-col-hdr {
+      font-size: 11.5px; font-weight: 800; text-align: center; padding: 6px 8px;
+      border-radius: 8px; background: var(--surface-3); color: var(--text-2); border: 1px solid var(--line);
+    }
+    .lin-track-lbl {
+      display: flex; flex-direction: column; justify-content: center; gap: 3px;
+      font-size: 12px; font-weight: 800; padding: 8px 10px; border-radius: 10px;
+    }
+    .lin-cell {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+      padding: 7px; display: flex; flex-direction: column; gap: 6px; min-height: 76px;
+    }
+    .lin-node {
+      text-align: left; width: 100%; border: 1px solid var(--line); background: var(--surface);
+      border-radius: 8px; padding: 6px 8px; transition: all 0.14s ease;
+    }
+    .lin-node:hover { border-color: var(--brand); background: var(--brand-soft); transform: translateY(-1px); }
+    .lin-node.is-a { border-color: var(--c-full); box-shadow: 0 0 0 2px var(--c-full-soft); }
+    .lin-node.is-b { border-color: var(--c-qsa); box-shadow: 0 0 0 2px var(--c-qsa-soft); }
+    .lin-node-name { font-size: 11.8px; font-weight: 800; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .lin-node-meta { font-size: 10.6px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .lin-closed {
+      border: 1px dashed var(--line); border-radius: 8px; padding: 6px 8px;
+      background: color-mix(in srgb, var(--surface-3) 55%, transparent);
+      font-size: 10.8px; color: var(--muted); line-height: 1.35;
+    }
+
+    /* ==================== 3. DUAL-TOWER 3D COMPARATOR ==================== */
+    .preset-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px;
+      background: var(--surface-2); border-bottom: 1px solid var(--line-soft);
+    }
+    .preset-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--text-2);
+      padding: 5px 10px; border-radius: 8px; font-size: 12.2px; font-weight: 600;
+      transition: all 0.14s ease;
+    }
+    .preset-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .preset-btn.active { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
+    .preset-btn.featured { border-color: var(--c-qsa-border); background: var(--c-qsa-soft); color: var(--c-qsa); font-weight: 700; }
+    .preset-btn.featured.active { background: var(--c-qsa); border-color: var(--c-qsa); color: #ffffff; }
+
+    .selector-toolbar {
+      padding: 11px 16px; border-bottom: 1px solid var(--line-soft); background: var(--surface);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .model-pickers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .picker-group {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2);
+    }
+    .picker-tag { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px; color: #fff; }
+    .picker-tag.tag-a { background: var(--c-full); }
+    .picker-tag.tag-b { background: var(--c-qsa); }
+    .picker-select {
+      border: 0; background: transparent; font-weight: 700; font-size: 13px; color: var(--text);
+      outline: none; min-width: 195px; cursor: pointer;
+    }
+    .picker-select option, .picker-select optgroup { background: var(--surface); color: var(--text); }
+
+    .cam-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .slider-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2);
+      font-size: 12.2px; font-weight: 600; color: var(--muted);
+    }
+    .slider-pill input[type="range"] { width: 88px; accent-color: var(--brand); }
+
+    .comparator-card { padding: 0; overflow: hidden; }
+    .comparator-card.is-fullscreen {
+      position: fixed; inset: 0; z-index: 990; border-radius: 0; border: 0; width: 100vw; height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    .comparator-card.is-fullscreen .stage-grid { flex: 1; min-height: 0; }
+    .comparator-card.is-fullscreen #three-stage { height: 100%; }
+
+    .stage-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(350px, 0.95fr); }
+    #three-stage {
+      position: relative; width: 100%; height: clamp(560px, 64vh, 740px);
+      background: radial-gradient(circle at 50% 35%, var(--bg-glow), var(--bg));
+      overflow: hidden; border-right: 1px solid var(--line);
+    }
+    #three-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #three-canvas:active { cursor: grabbing; }
+
+    .tower-float-label {
+      position: absolute; top: 12px; z-index: 10; pointer-events: none;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 11px;
+      padding: 8px 12px; box-shadow: var(--shadow-sm); max-width: 270px;
+    }
+    .tower-float-a { left: 14px; border-left: 3.5px solid var(--c-full); }
+    .tower-float-b { right: 14px; border-left: 3.5px solid var(--c-qsa); text-align: left; }
+    .tfl-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .tfl-sub { font-size: 11.4px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+    .stage-legend {
+      position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 10;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 12px; border-radius: 10px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px); border: 1px solid var(--line); font-size: 11.5px;
+    }
+    .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text-2); }
+    .leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    .hover-tooltip {
+      position: absolute; z-index: 25; pointer-events: none;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px 12px; box-shadow: var(--shadow-lg); max-width: 310px; font-size: 12px;
+    }
+    .webgl-fallback {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px; text-align: center; gap: 10px; background: var(--surface-2);
+    }
+
+    /* Right Inspector Panel */
+    .inspector-pane {
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 13px;
+      max-height: clamp(560px, 64vh, 740px); overflow-y: auto; background: var(--surface);
+    }
+    .delta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .delta-card {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+    }
+    .delta-k { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .delta-vals { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; font-size: 12.2px; }
+    .delta-a { color: var(--c-full); font-weight: 700; }
+    .delta-b { color: var(--c-qsa); font-weight: 700; }
+    .delta-ratio { margin-top: 3px; font-size: 11.4px; font-weight: 800; color: var(--c-hc); }
+
+    .layer-insp-box {
+      border: 1px solid var(--brand-border); background: var(--surface-2);
+      border-left: 4px solid var(--brand); border-radius: 11px; padding: 12px 14px;
+    }
+    .insp-kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin-top: 8px; font-size: 12px; }
+    .insp-kv-row { display: flex; flex-direction: column; }
+    .insp-kv-lbl { font-size: 10.8px; color: var(--muted); }
+    .insp-kv-val { font-weight: 700; color: var(--text); }
+
+    /* ==================== 4. KV COLLAPSE LAB ==================== */
+    .kv-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .seg-group {
+      display: inline-flex; gap: 3px; padding: 3px; border-radius: 9px;
+      background: var(--surface-3); border: 1px solid var(--line);
+    }
+    .seg-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 5px 10px; border-radius: 6px; font-size: 12.2px; font-weight: 700; transition: all 0.14s ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--surface); color: var(--brand); box-shadow: var(--shadow-sm); }
+
+    .kv-callout-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kv-callout {
+      border-radius: 12px; padding: 12px 15px; border: 1px solid var(--line); background: var(--surface-2);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .kv-main-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr); gap: 16px; align-items: start; }
+    .kv-bar-list { display: flex; flex-direction: column; gap: 8px; }
+    .kv-bar-row {
+      display: grid; grid-template-columns: 175px minmax(0, 1fr) 128px; align-items: center; gap: 10px;
+      padding: 7px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line-soft);
+      transition: border-color 0.14s ease;
+    }
+    .kv-bar-row:hover { border-color: var(--brand-border); }
+    .kv-track-bg {
+      height: 20px; border-radius: 6px; background: var(--surface-3); overflow: hidden;
+      display: flex; align-items: stretch; position: relative;
+    }
+    .kv-seg { height: 100%; transition: width 0.32s cubic-bezier(.22,.61,.36,1); }
+    .kv-right-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* ==================== 5. PARAMETER ANATOMY ==================== */
+    .anatomy-list { display: flex; flex-direction: column; gap: 8px; }
+    .anat-row {
+      display: grid; grid-template-columns: 185px minmax(0, 1fr) 168px; align-items: center; gap: 10px;
+      padding: 7px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line-soft);
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .anat-row:hover, .anat-row.selected { border-color: var(--brand); background: color-mix(in srgb, var(--brand-soft) 40%, var(--surface-2)); }
+    .anat-bar-bg { height: 22px; border-radius: 6px; background: var(--surface-3); overflow: hidden; display: flex; }
+    .anat-seg { height: 100%; transition: width 0.3s ease; }
+
+    .ple-spotlight {
+      margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+    }
+    .ple-card {
+      border-radius: 13px; padding: 15px 17px;
+      background: linear-gradient(135deg, var(--c-ple-soft), var(--surface-2));
+      border: 1px solid var(--c-ple-border);
+    }
+
+    /* ==================== 6. 16-MODEL AUDIT TABLE ==================== */
+    .table-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;
+    }
+    .search-input {
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); min-width: 240px; outline: none; font-size: 13px;
+    }
+    .search-input:focus { border-color: var(--brand); background: var(--surface); }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table.audit-table { width: 100%; border-collapse: collapse; font-size: 12.4px; min-width: 1180px; }
+    .audit-table th {
+      position: sticky; top: 0; background: var(--surface-2); color: var(--muted);
+      font-weight: 700; text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line);
+      cursor: pointer; user-select: none; white-space: nowrap;
+    }
+    .audit-table th:hover { color: var(--brand); }
+    .audit-table td {
+      padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle;
+    }
+    .audit-table tbody tr:hover { background: color-mix(in srgb, var(--brand-soft) 35%, var(--surface)); }
+    .closed-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .closed-card {
+      border: 1px dashed var(--line); border-radius: 11px; padding: 11px 13px; background: var(--surface-2);
+      font-size: 12.2px;
+    }
+
+    .hidden { display: none !important; }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+    @media (max-width: 1260px) {
+      .hero-top { grid-template-columns: 1fr; }
+      .hero-kpis { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-top: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .era-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-grid { grid-template-columns: 1fr; }
+      #three-stage { border-right: 0; border-bottom: 1px solid var(--line); height: 520px; }
+      .inspector-pane { max-height: none; }
+      .kv-main-grid { grid-template-columns: 1fr; }
+      .ple-spotlight, .kv-callout-row { grid-template-columns: 1fr; }
+      .closed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .page-wrap { padding: 12px 12px 42px; }
+      .hero-kpis, .era-grid, .closed-grid { grid-template-columns: 1fr; }
+      .kv-bar-row { grid-template-columns: 125px minmax(0, 1fr) 92px; }
+      .anat-row { grid-template-columns: 130px minmax(0, 1fr) 110px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+
+  <!-- ==================== 1. UNIFIED TOP NAV BAR ==================== -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="nav-left">
+        <span class="brand-wordmark font-display"><span class="brand-dot"></span>Qwen 2.5 → Qwen 4 3D Lab</span>
+        <nav class="portal-links" aria-label="Token Factory 统一导航">
+          <a class="portal-link" href="../../index.html">Token Factory Home</a>
+          <a class="portal-link" href="../index.html">Model Atlas</a>
+          <a class="portal-link" href="../../hardware/index.html">Hardware Museum</a>
+          <a class="portal-link" href="../../simulator/index.html">Co-Design Simulator</a>
+        </nav>
+      </div>
+
+      <nav class="section-pills" aria-label="页内实验模块">
+        <a class="sec-pill active" href="#sec-timeline">01 四代跃迁</a>
+        <a class="sec-pill" href="#sec-3d">02 3D 双塔对比</a>
+        <a class="sec-pill" href="#sec-kv">03 KV 坍缩实验</a>
+        <a class="sec-pill" href="#sec-anatomy">04 参数解剖</a>
+        <a class="sec-pill" href="#sec-audit">05 16模型审计表</a>
+      </nav>
+
+      <div class="nav-right">
+        <span class="verified-badge font-mono" title="全部 16 个开源模型参数公式与 HuggingFace safetensors.total 误差严格为 0">
+          <span class="verified-dot"></span>DIFF = 0 (16/16 HF Safetensors Verified)
+        </span>
+        <button type="button" id="btn-theme" class="btn" aria-label="切换浅色或深色主题">🌙 深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+
+    <!-- ==================== 2. HERO & GENERATIONAL EVOLUTION TIMELINE ==================== -->
+    <section id="sec-timeline" class="card">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow font-mono">QWEN 2.5 → QWEN 3 → QWEN 3-NEXT → QWEN 3.5 → QWEN 3.6 → QWEN 3.8 → QWEN 4 · 2024–2026</div>
+          <h1 class="hero-title font-display">通义千问四代架构演进：Dense 与 MoE 双脉络 3D 实验室</h1>
+          <p class="hero-lead">
+            基于 HuggingFace 官方 <code>config.json</code> 与 <code>safetensors.total</code> <strong>0 误差核验（16/16 DIFF = 0）</strong>，完整复盘 Qwen 从 2024 年纯 Full GQA（<strong>320 KiB/tok</strong>）到 2025 年 QK-Norm 与 3:1 <strong>Gated DeltaNet 线性混合注意力</strong>，再到 2026 年 <strong>2.446T 巨型 MoE</strong> 与 Qwen 4「<strong>QSA 稀疏注意力 + 4 流 Hyper-Connections + Layer-2 可卸载 N-gram PLE 记忆表</strong>」的四大范式跃迁。
+          </p>
+        </div>
+
+        <div class="hero-kpis font-mono">
+          <div class="kpi-box">
+            <div class="kpi-val" style="color:var(--c-hc);">16 / 16 · DIFF=0</div>
+            <div class="kpi-lbl">覆盖 7 个代际 · 6 Dense + 10 MoE<br/>单参数级对齐 HF Safetensors</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color:var(--c-linear);">5.0× / 9.1×</div>
+            <div class="kpi-lbl">Dense KV 320→64 KiB/tok (5×)<br/>MoE KV 188→20.63 KiB/tok (9.1×)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color:var(--c-ffn);">2.446T · 92 KiB</div>
+            <div class="kpi-lbl">Qwen3.8-2.4T-A95B 开源最大 MoE<br/>参数 10.4× 于 Q3-235B，KV 仅其一半</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color:var(--c-qsa);">1M + 20.48B PLE</div>
+            <div class="kpi-lbl">Qwen4-35B-A3B = 56.823B 真权重<br/>原生 1M 上下文 + QSA 2048 读上界</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Paradigm Leaps -->
+      <div class="era-grid">
+        <button type="button" class="era-card era-1" data-preset="Qwen2.5-72B-Instruct|Qwen2-57B-A14B-Instruct">
+          <div class="era-head font-mono">
+            <span style="color:var(--c-full);">ERA 1 · QWEN 2.5 (2024)</span>
+            <span class="badge b-blue">Pure Full GQA</span>
+          </div>
+          <div class="era-title font-display">纯全注意力 GQA + QKV Bias</div>
+          <p class="era-body">
+            <code>Qwen2.5-72B-Instruct</code>（80L, d=8192, <strong>320 KiB/tok</strong>）与 <code>Qwen2.5-32B</code>（64L, 256 KiB/tok）奠定经典 Dense 架构。
+            <strong style="color:var(--c-mtp);">注：Qwen2.5 MoE（Turbo/Plus）仅闭源 API</strong>，本馆以 <code>Qwen2-57B-A14B</code>（28L, 64E Top-8 + 共享专家）作该代开源 MoE 基线。
+          </p>
+          <div class="era-foot font-mono">
+            <span class="badge">点击 3D 对比 72B vs 57B-A14B →</span>
+          </div>
+        </button>
+
+        <button type="button" class="era-card era-2" data-preset="Qwen3-32B|Qwen3-235B-A22B">
+          <div class="era-head font-mono">
+            <span style="color:var(--c-ffn);">ERA 2 · QWEN 3 (2025.04)</span>
+            <span class="badge b-orange">QK-Norm · 128E</span>
+          </div>
+          <div class="era-title font-display">QK-Norm 全注意力 + 无共享细粒度 MoE</div>
+          <p class="era-body">
+            全面移除 QKV Bias，引入 <strong>QK-Norm</strong> 并解耦 <code>head_dim=128</code>。MoE 走向 <strong>128 专家 Top-8</strong> 且取消共享专家：<code>Qwen3-235B-A22B</code>（94L, 188 KiB/tok）与 <code>Qwen3-30B-A3B</code>（48L, 96 KiB/tok）对垒 <code>Qwen3-32B</code> Dense（256 KiB/tok）。
+          </p>
+          <div class="era-foot font-mono">
+            <span class="badge">点击 3D 对比 Q3-32B vs Q3-235B →</span>
+          </div>
+        </button>
+
+        <button type="button" class="era-card era-3" data-preset="Qwen3.5-397B-A17B|Qwen3.8-2.4T-A95B">
+          <div class="era-head font-mono">
+            <span style="color:var(--c-linear);">ERA 3 · QWEN 3-NEXT → 3.5 / 3.6 / 3.8</span>
+            <span class="badge b-teal">3:1 DeltaNet + ViT</span>
+          </div>
+          <div class="era-title font-display">3:1 Gated DeltaNet 混合 + 早融合 ViT + 2.4T</div>
+          <p class="era-body">
+            <code>Qwen3-Next-80B</code> 开启 <strong>3:1 Gated DeltaNet + 门控全注意力</strong>（Swish/Sigmoid 门控, <code>head_dim=256</code>, 25% 部分 RoPE）与 512E + 共享专家 + MTP。<code>3.5/3.6/3.8</code> 引入 27L 早融合 ViT，并扩展至 <strong><code>Qwen3.8-2.4T-A95B</code></strong>（2.446T 总参，KV 仅 <strong>92 KiB/tok</strong>，不足 Q3-235B 一半！）。
+          </p>
+          <div class="era-foot font-mono">
+            <span class="badge">点击 3D 对比 3.5-397B vs 3.8-2.4T →</span>
+          </div>
+        </button>
+
+        <button type="button" class="era-card era-4" data-preset="Qwen3.5-35B-A3B|Qwen4-35B-A3B">
+          <div class="era-head font-mono">
+            <span style="color:var(--c-qsa);">ERA 4 · 3.8-FLASH-NEXT → QWEN 4</span>
+            <span class="badge b-purple">QSA + HC4 + PLE</span>
+          </div>
+          <div class="era-title font-display">QSA 稀疏 + 4 流 HC + Layer-2 N-gram PLE</div>
+          <p class="era-body">
+            <code>3.8-Flash-Next</code>（180B）首发、<code>Qwen4-35B-A3B</code> 正式定型新三件套：<strong>QSA 稀疏注意力</strong>（<code>budget=2048</code> 解码读上界）+ <strong>4 流 Hyper-Connections</strong> + <strong>Layer-2 可卸载 N-gram PLE</strong>（35.04B 文本 + 0.45B ViT + <strong>20.48B PLE</strong> + 0.86B MTP = <strong>56.823B</strong> 真权重，原生 <strong>1M</strong> 上下文！）。
+          </p>
+          <div class="era-foot font-mono">
+            <span class="badge b-purple">★ 点击 3D 对比 3.5-35B vs Qwen4-35B →</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Dual-Track Genealogy Swimlanes -->
+      <div class="lineage-wrap">
+        <div class="lineage-head">
+          <div style="font-size:12.8px;font-weight:800;color:var(--text);">Dense vs MoE 双脉络代际族谱（单击设为 <span style="color:var(--c-full);">Model A</span>，按住 Shift 单击设为 <span style="color:var(--c-qsa);">Model B</span>）</div>
+          <div class="font-mono" style="font-size:11.6px;color:var(--muted);">虚线框 = 闭源 API 或尚未开源权重（非 HF 审计范围）</div>
+        </div>
+        <div id="lineage-matrix" class="lineage-grid thin-scroll"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. INTERACTIVE DUAL-TOWER 3D COMPARATOR ==================== -->
+    <section id="sec-3d" class="card comparator-card">
+      <div style="padding:16px 20px 12px;border-bottom:1px solid var(--line-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div class="eyebrow font-mono">THREE.JS WEBGL · DUAL-TOWER SIDE-BY-SIDE 3D COMPARATOR</div>
+          <h2 class="sec-title font-display">3D 双塔并排架构对比仪（点击任意层查看精确张量维度与 KV 行为）</h2>
+        </div>
+        <div class="font-mono" style="font-size:12px;color:var(--muted);">拖拽旋转 · 滚轮缩放 · 右键平移 · 点击高亮单层</div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div id="preset-bar" class="preset-bar"></div>
+
+      <!-- Left & Right Dropdowns + 3D Camera Controls -->
+      <div class="selector-toolbar">
+        <div class="model-pickers">
+          <div class="picker-group">
+            <span class="picker-tag tag-a font-mono">A</span>
+            <select id="select-model-a" class="picker-select font-mono" aria-label="选择左侧对比模型 A"></select>
+          </div>
+          <button type="button" id="btn-swap" class="btn btn-sm" title="互换 Model A 与 Model B">⇄ 互换</button>
+          <div class="picker-group">
+            <span class="picker-tag tag-b font-mono">B</span>
+            <select id="select-model-b" class="picker-select font-mono" aria-label="选择右侧对比模型 B"></select>
+          </div>
+        </div>
+
+        <div class="cam-controls">
+          <label class="slider-pill">
+            <span>拆解 Explode</span>
+            <input id="slider-explode" type="range" min="0" max="100" value="28" />
+            <span id="lbl-explode" class="font-mono" style="min-width:34px;text-align:right;color:var(--text);">28%</span>
+          </label>
+          <button type="button" id="btn-explode-toggle" class="btn btn-sm">展开/合拢</button>
+          <button type="button" id="btn-pulse" class="btn btn-sm">暂停数据流</button>
+          <button type="button" id="btn-autorotate" class="btn btn-sm">自动旋转</button>
+          <button type="button" id="btn-reset-cam" class="btn btn-sm">重置视角</button>
+          <button type="button" id="btn-fullscreen" class="btn btn-sm btn-soft">⛶ 全屏 3D</button>
+        </div>
+      </div>
+
+      <!-- 3D Viewport + Side Inspector -->
+      <div class="stage-grid">
+        <div id="three-stage">
+          <canvas id="three-canvas"></canvas>
+
+          <div id="float-a" class="tower-float-label tower-float-a"></div>
+          <div id="float-b" class="tower-float-label tower-float-b"></div>
+
+          <div id="hover-tip" class="hover-tooltip hidden"></div>
+
+          <div class="stage-legend">
+            <div class="legend-items">
+              <span class="leg-item"><span class="leg-dot" style="background:#2563eb;"></span>Full GQA / QK-Norm</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#0d9488;"></span>Gated DeltaNet 线性</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#7c3aed;"></span>QSA 稀疏 (2048)</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#ea580c;"></span>MoE / Dense FFN</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#eab308;"></span>L2 N-gram PLE 巨表</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#06b6d4;"></span>27L ViT 早融合</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#f59e0b;"></span>MTP 投机头</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#10b981;"></span>HC×4 残差轨</span>
+            </div>
+            <span class="font-mono" style="font-size:11px;color:var(--muted);">塔宽 ∝ hidden_size · PLE 宽度 ∝ 表体积</span>
+          </div>
+
+          <div id="webgl-fallback" class="webgl-fallback hidden">
+            <div style="font-size:18px;font-weight:800;">3D WebGL 引擎加载受限</div>
+            <div id="webgl-fallback-msg" style="max-width:520px;font-size:13px;color:var(--muted);">未能加载 Three.js CDN 或当前环境禁用 WebGL。右侧 A vs B 架构对比面板与下方所有交互式图表仍可 100% 离线使用。</div>
+          </div>
+        </div>
+
+        <!-- Right Comparison & Clickable Layer Inspector -->
+        <aside class="inspector-pane thin-scroll">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="eyebrow font-mono">A VS B HEAD-TO-HEAD DELTA</span>
+            <span id="compare-badge" class="badge b-green font-mono">DIFF = 0</span>
+          </div>
+
+          <div id="delta-grid" class="delta-grid font-mono"></div>
+
+          <!-- Selected Layer / Module Deep Inspector -->
+          <div id="layer-inspector" class="layer-insp-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span class="eyebrow font-mono" id="insp-eyebrow">CLICKED LAYER INSPECTOR</span>
+              <span class="badge b-blue font-mono" id="insp-badge">点击 3D 塔内任意模块</span>
+            </div>
+            <div id="insp-title" style="font-size:15px;font-weight:800;margin-top:4px;">点击左侧 3D 场景中的任意层 / PLE / ViT / MTP</div>
+            <p id="insp-desc" style="font-size:12.6px;color:var(--text-2);margin:5px 0 0;line-height:1.55;">
+              鼠标悬停可预览模块类型，点击任意层即可锁定查看该层的注意力机制、头维度、局部 RoPE 比例、FFN/MoE 专家配置以及单层 KV / SSM 状态开销。
+            </p>
+            <div id="insp-kv-grid" class="insp-kv-grid font-mono"></div>
+          </div>
+
+          <!-- Architectural Differences Summary -->
+          <div class="card-sub">
+            <div class="eyebrow font-mono" style="margin-bottom:6px;">关键代际差异拆解</div>
+            <ul id="diff-bullets" style="margin:0;padding-left:17px;font-size:12.5px;color:var(--text-2);line-height:1.62;display:flex;flex-direction:column;gap:5px;"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 4. KV CACHE COLLAPSE & MEMORY SCALING LAB ==================== -->
+    <section id="sec-kv" class="card">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow font-mono">MEMORY BANDWIDTH &amp; CONTEXT SCALING LAB</div>
+          <h2 class="sec-title font-display">KV Cache 坍缩与百万上下文显存缩放实验室</h2>
+          <p class="sec-desc">
+            调节上下文长度（<strong>32K → 1M</strong>）与 KV 精度（<strong>BF16 / FP8</strong>），直观观察 3:1 Gated DeltaNet 混合架构如何将 O(S) 线性增长的 KV Cache 压低 5×–9.1×，同时以 O(1) 恒定大小的 FP32 SSM 循环状态替代 75% 的注意力层。
+          </p>
+        </div>
+      </div>
+
+      <!-- Lab Controls -->
+      <div class="kv-controls">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;font-weight:700;color:var(--muted);">上下文长度 S</span>
+          <input id="kv-ctx-slider" type="range" min="0" max="5" step="1" value="5" style="width:140px;accent-color:var(--brand);" />
+          <strong id="kv-ctx-label" class="font-mono" style="font-size:14px;color:var(--brand);min-width:96px;">1M (1,048,576)</strong>
+          <div class="seg-group" id="kv-ctx-presets">
+            <button type="button" class="seg-btn font-mono" data-ctx-idx="0">32K</button>
+            <button type="button" class="seg-btn font-mono" data-ctx-idx="2">128K</button>
+            <button type="button" class="seg-btn font-mono" data-ctx-idx="3">262K</button>
+            <button type="button" class="seg-btn font-mono active" data-ctx-idx="5">1M</button>
+          </div>
+        </div>
+
+        <div class="seg-group" id="kv-prec-group">
+          <button type="button" class="seg-btn font-mono active" data-prec="bf16">BF16 KV</button>
+          <button type="button" class="seg-btn font-mono" data-prec="fp8">FP8 KV</button>
+        </div>
+
+        <div class="seg-group" id="kv-track-group">
+          <button type="button" class="seg-btn active" data-track="all">全部 16 模型</button>
+          <button type="button" class="seg-btn" data-track="Dense">Dense 脉络 (6)</button>
+          <button type="button" class="seg-btn" data-track="MoE">MoE 脉络 (10)</button>
+        </div>
+
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.3px;font-weight:600;color:var(--text-2);margin-left:auto;cursor:pointer;">
+          <input id="kv-include-ssm" type="checkbox" checked style="accent-color:var(--c-linear);" />
+          计入 O(1) FP32 DeltaNet SSM 状态
+        </label>
+      </div>
+
+      <!-- Dense & MoE Collapse Highlight Cards -->
+      <div class="kv-callout-row">
+        <div class="kv-callout" style="border-left:4px solid var(--c-full);">
+          <div class="eyebrow font-mono" style="color:var(--c-full);">DENSE TRACK · 5.0× KV COLLAPSE</div>
+          <div class="font-mono" style="font-size:13.8px;font-weight:800;">
+            320.0 KiB/tok <span style="color:var(--muted);font-weight:500;">(Q2.5-72B)</span> → 256.0 <span style="color:var(--muted);font-weight:500;">(Q3-32B)</span> → <span style="color:var(--c-linear);">64.0 KiB/tok</span> <span style="color:var(--muted);font-weight:500;">(Q3.5/3.6/3.8-27B)</span>
+          </div>
+          <div style="font-size:12.3px;color:var(--text-2);">
+            3:1 混合注意力将全注意力层从 80L/64L 砍至 16L，1M 上下文 BF16 显存由 <strong>320.0 GiB</strong> 暴跌至 <strong>64.14 GiB</strong>（含 147.75 MiB 恒定 SSM 状态），单张 H200/B200 即可轻松承载。
+          </div>
+        </div>
+        <div class="kv-callout" style="border-left:4px solid var(--c-qsa);">
+          <div class="eyebrow font-mono" style="color:var(--c-qsa);">MOE TRACK · 9.1× KV COLLAPSE + QSA 2048 READ CAP</div>
+          <div class="font-mono" style="font-size:13.8px;font-weight:800;">
+            188.0 <span style="color:var(--muted);font-weight:500;">(Q3-235B)</span> → 30.0 <span style="color:var(--muted);font-weight:500;">(Q3.5-397B)</span> · 92.0 <span style="color:var(--muted);font-weight:500;">(Q3.8-2.4T)</span> → <span style="color:var(--c-qsa);">20.625 KiB/tok</span> <span style="color:var(--muted);font-weight:500;">(Q4-35B)</span>
+          </div>
+          <div style="font-size:12.3px;color:var(--text-2);">
+            <code>Qwen3.8-2.4T</code> 以 10.4× 参数仅占 Q3-235B <strong>48.9%</strong> 的 KV；<code>Qwen4-35B-A3B</code> 原生 1M 仅 <strong>20.69 GiB</strong>（BF16），且 QSA 索引器将解码期单步 KV 读取锁定在 <strong>≤ 2,048 tokens</strong>！
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Bars + Scaling Curve & SSM State Breakdown -->
+      <div class="kv-main-grid">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <strong style="font-size:13.5px;">单序列总显存占用（GiB @ 选定上下文）与单 Token KV 速率</strong>
+            <div style="display:flex;gap:10px;font-size:11.5px;color:var(--muted);">
+              <span class="leg-item"><span class="leg-dot" style="background:var(--c-full);"></span>Attn KV</span>
+              <span class="leg-item"><span class="leg-dot" style="background:var(--c-qsa);"></span>QSA Indexer KV</span>
+              <span class="leg-item"><span class="leg-dot" style="background:var(--c-linear);"></span>O(1) SSM 状态</span>
+            </div>
+          </div>
+          <div id="kv-bar-list" class="kv-bar-list"></div>
+        </div>
+
+        <div class="kv-right-stack">
+          <div class="card-sub">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <strong style="font-size:13px;">32K → 1M 上下文显存缩放曲线 (GiB)</strong>
+              <span id="curve-prec-tag" class="badge b-blue font-mono">BF16</span>
+            </div>
+            <svg id="kv-curve-svg" viewBox="0 0 560 275" width="100%" style="display:block;height:auto;"></svg>
+          </div>
+
+          <div class="card-sub">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <strong style="font-size:13px;">O(1) Gated DeltaNet 循环状态显存 (MiB · 与上下文长度无关)</strong>
+              <span class="badge b-teal font-mono">FP32 SSM + BF16 Conv1D</span>
+            </div>
+            <div id="ssm-state-bars" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PARAMETER ANATOMY STACKED BREAKDOWN ==================== -->
+    <section id="sec-anatomy" class="card">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow font-mono">EXACT SAFETENSORS PARAMETER ANATOMY (DIFF = 0)</div>
+          <h2 class="sec-title font-display">参数解剖：Core Text vs 27L ViT vs Layer-2 N-gram PLE vs MTP</h2>
+          <p class="sec-desc">
+            每一字节均源自 <code>parameters.breakdown</code> 严格累加（与 HF <code>safetensors.total</code> 差值 = 0）。点击任意模型条可查看单参数级精确构成，直观揭示为什么 <strong>Qwen4-35B-A3B</strong> 的物理文件是 <strong>56.823B</strong> 而 <strong>Qwen3.8-Flash-Next</strong> 是 <strong>180.000B</strong>。
+          </p>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="seg-group" id="anat-mode-group">
+            <button type="button" class="seg-btn active" data-anatmode="share">100% 构成占比</button>
+            <button type="button" class="seg-btn" data-anatmode="log">绝对规模 (对数尺度)</button>
+            <button type="button" class="seg-btn" data-anatmode="linear">绝对规模 (线性尺度)</button>
+          </div>
+          <div class="seg-group" id="anat-track-group">
+            <button type="button" class="seg-btn active" data-anattrack="all">全部 (16)</button>
+            <button type="button" class="seg-btn" data-anattrack="Dense">Dense (6)</button>
+            <button type="button" class="seg-btn" data-anattrack="MoE">MoE (10)</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:11.8px;">
+        <span class="leg-item"><span class="leg-dot" style="background:#64748b;"></span>Embed + LM Head</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#2563eb;"></span>Attention (All Layers)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#ea580c;"></span>FFN / MoE Experts</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#10b981;"></span>Norms / HC4</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#06b6d4;"></span>27L ViT Vision</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#eab308;"></span>Layer-2 N-gram PLE Table</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#f59e0b;"></span>MTP Module</span>
+      </div>
+
+      <div id="anatomy-list" class="anatomy-list"></div>
+
+      <div id="anatomy-detail-box" class="card-sub" style="margin-top:12px;"></div>
+
+      <!-- PLE Mystery Solved Spotlight -->
+      <div class="ple-spotlight">
+        <div class="ple-card">
+          <div class="eyebrow font-mono" style="color:var(--c-ple);">QWEN4-35B-A3B · 35B 命名 vs 56.823B 真权重拆解</div>
+          <div class="font-mono" style="font-size:16px;font-weight:800;margin:4px 0 8px;">
+            35.038B 核心文本 + 0.447B ViT + <span style="color:var(--c-ple);">20.480B PLE 巨表</span> + 0.859B MTP = 56,823,261,843
+          </div>
+          <p style="font-size:12.6px;color:var(--text-2);margin:0;line-height:1.58;">
+            <strong>为什么叫 35B 却重达 56.823B？</strong>因为 Qwen 4 在 <strong>Layer 2</strong> 挂载了一张 <code>10,000,000 × 2048</code>（8 哈希头 × 3-gram，128 分片）的 <strong>20.48B N-gram PLE 条件记忆表</strong>（纯 O(1) 哈希查表，0 矩阵乘 FLOPs，推理时可完整卸载至 CPU 主机内存或 NVMe SSD！）。剔除可卸载 PLE 与 MTP 后，GPU 常驻核心骨干为 <strong>35.484B</strong>（含 446.57M ViT），单步文本激活仅 <strong>2.815B</strong>（不含词表）/ <strong>3.832B</strong>（含词表）。
+          </p>
+        </div>
+
+        <div class="ple-card" style="background:linear-gradient(135deg, var(--c-qsa-soft), var(--surface-2));border-color:var(--c-qsa-border);">
+          <div class="eyebrow font-mono" style="color:var(--c-qsa);">QWEN3.8-FLASH-NEXT · QWEN 4 架构前瞻体 (180.000B)</div>
+          <div class="font-mono" style="font-size:16px;font-weight:800;margin:4px 0 8px;">
+            125.744B 核心文本 + 0.449B ViT + <span style="color:var(--c-ple);">51.200B PLE 巨表</span> + 2.607B MTP = 179,999,981,459
+          </div>
+          <p style="font-size:12.6px;color:var(--text-2);margin:0;line-height:1.58;">
+            作为 <code>Qwen4ExpForConditionalGeneration</code> 首发实验体，它率先验证了「<strong>36L DeltaNet + 12L QSA (budget=2048) + 4 流 HC (lowrank=320, 640.6M 参) + 51.20B L2 N-gram PLE（20M 基表 × 2560d）</strong>」的整套新范式：512 专家 Top-10 仅激活 <strong>6.036B</strong>（不含词表），将 28.4% 的总参数以零计算查表形式外置。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. COMPLETE 16-MODEL DIFF=0 AUDITED TABLE ==================== -->
+    <section id="sec-audit" class="card">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow font-mono">COMPLETE AUDITED REGISTRY · ZERO MANUAL INVENTION</div>
+          <h2 class="sec-title font-display">16 模型全量 DIFF = 0 审计注册表（点击列头排序 / 一键装入 3D 对比）</h2>
+        </div>
+        <span class="badge b-green font-mono">Source: data/qwen-evolution-verified.json · 16/16 Exact Match</span>
+      </div>
+
+      <div class="table-controls">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input id="table-search" class="search-input" type="search" placeholder="搜索模型名 / 架构类 / 注意力 / 特性..." />
+          <div class="seg-group" id="table-filter-group">
+            <button type="button" class="seg-btn active" data-tfilter="all">全部 (16)</button>
+            <button type="button" class="seg-btn" data-tfilter="Dense">Dense (6)</button>
+            <button type="button" class="seg-btn" data-tfilter="MoE">MoE (10)</button>
+            <button type="button" class="seg-btn" data-tfilter="mm">Multimodal ViT (9)</button>
+            <button type="button" class="seg-btn" data-tfilter="ple">PLE + QSA + HC4 (2)</button>
+          </div>
+        </div>
+        <div id="table-count-lbl" class="font-mono" style="font-size:12px;color:var(--muted);">显示 16 / 16 模型</div>
+      </div>
+
+      <div class="table-scroll thin-scroll">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th data-sort="generation_order">代际 / 模型 ↕</th>
+              <th data-sort="track">路线 ↕</th>
+              <th data-sort="release_date">发布日期 ↕</th>
+              <th data-sort="total_params">HF Safetensors 总参 ↕</th>
+              <th data-sort="active_no_embed">激活参 (不含/含词表) ↕</th>
+              <th data-sort="layers_total">层数与混合比 ↕</th>
+              <th>维度与 MoE 配置</th>
+              <th data-sort="kv_bf16">KV BF16 KiB/tok ↕</th>
+              <th data-sort="ssm_mib">O(1) SSM MiB ↕</th>
+              <th data-sort="ctx_1m">1M BF16 GiB ↕</th>
+              <th data-sort="max_ctx">原生上下文 ↕</th>
+              <th>特殊模块</th>
+              <th>3D 装入</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Closed / API-Only / Unreleased Footnote -->
+      <div style="margin-top:16px;">
+        <div class="eyebrow font-mono" style="color:var(--muted);margin-bottom:6px;">CLOSED API-ONLY / UNRELEASED REFERENCES（严谨边界声明 · 未纳入 16 项 HF 审计）</div>
+        <div id="closed-refs-grid" class="closed-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script id="qwen-verified-data" type="application/json">{"schema_version":"1.0.0","generated_at_utc":"2027-01-01T10:38:51Z","verification_summary":{"total_models_audited":16,"all_exact_zero_param_match":true,"source":"HuggingFace official config.json + /api/models safetensors.total + shard header verification","closed_api_only_references":[{"name":"Qwen2.5-Turbo / Qwen2.5-Plus","generation":"Qwen 2.5","track":"MoE (API-only)","status":"Closed / proprietary API-only; no HF config.json. Use Qwen2-57B-A14B-Instruct as Qwen2/2.5 open MoE baseline."},{"name":"Qwen3.6-Plus","generation":"Qwen 3.6","track":"MoE (API-only)","status":"Closed / proprietary API-only; open-weight Qwen3.6 MoE is Qwen3.6-35B-A3B."},{"name":"Qwen4-Max","generation":"Qwen 4","track":"MoE (API-only)","status":"Closed / proprietary flagship API (Nov 2026); no HF config.json."},{"name":"Qwen4-27B","generation":"Qwen 4","track":"Dense (Unreleased on HF)","status":"Transformers support landed Dec 2026, but open weights not yet published on HuggingFace as of 2027-01-01."}]},"models":[{"slug":"Qwen2.5-72B-Instruct","repo_id":"Qwen/Qwen2.5-72B-Instruct","generation":"Qwen 2.5","generation_order":1,"track":"Dense","role":"flagship","release_date":"2024-09-19","hf_created_date":"2024-09-16","architecture_class":"Qwen2ForCausalLM","model_type":"qwen2","multimodal":false,"attention_mechanism":"Full GQA + QKV-Bias (80L)","layers":{"total":80,"full_attention":80,"linear_attention":0,"mtp_layers":0,"hybrid_ratio":"0:1 (100% Full)"},"dimensions":{"hidden_size":8192,"num_attention_heads":64,"num_key_value_heads":8,"head_dim":128,"gqa_ratio":8,"intermediate_size":29568,"vocab_size":152064,"max_position_embeddings":32768,"tie_word_embeddings":false,"rope_theta":1000000.0,"partial_rotary_factor":1.0,"qk_norm":false,"qkv_bias":true,"attn_output_gate":false,"output_gate_type":null},"linear_attention":null,"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":null,"vision_encoder":null,"parameters":{"hf_safetensors_total":72706203648,"hf_safetensors_dtypes":{"BF16":72706203648},"computed_total":72706203648,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":72.706,"core_llm_incl_vision_B":72.706,"core_llm_text_only_B":72.706,"active_text_with_embed":72706203648,"active_text_with_embed_B":72.706,"active_text_no_embed":70214787072,"active_text_no_embed_B":70.215,"active_ratio_of_core_pct":100.0,"breakdown":{"embed_tokens":1245708288,"lm_head":1245708288,"attention_all_layers":12080414720,"ffn_or_moe_all_layers":58133053440,"norms_or_hyper_connections":1318912,"vision_encoder":0,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":0},"official_active_label":"72.7B (100% Dense)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":327680,"kv_bytes_per_token_fp8":163840,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":327680,"total_per_token_bytes_fp8":163840,"total_per_token_KiB_bf16":320.0,"total_per_token_KiB_fp8":160.0,"linear_recurrent_state_MiB_fp32_ssm":0.0,"linear_recurrent_state_MiB_bf16_ssm":0.0,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":0,"ssm_matrix_bf16":0,"conv1d_bf16":0,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":40.0,"fp8_kv_fp32_ssm":20.0,"bf16_kv_only":40.0,"fp8_kv_only":20.0},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":80.0,"fp8_kv_fp32_ssm":40.0},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":320.0,"fp8_kv_fp32_ssm":160.0,"bf16_kv_only":320.0,"fp8_kv_only":160.0},"decode_active_kv_read_cap_tokens":null},"notes":"Qwen 2.5 flagship open-weight Dense model. Pure GQA with QKV biases, 80L, 128K context via YaRN (32K native config)."},{"slug":"Qwen2.5-32B-Instruct","repo_id":"Qwen/Qwen2.5-32B-Instruct","generation":"Qwen 2.5","generation_order":1,"track":"Dense","role":"secondary_32b_lineage","release_date":"2024-09-19","hf_created_date":"2024-09-17","architecture_class":"Qwen2ForCausalLM","model_type":"qwen2","multimodal":false,"attention_mechanism":"Full GQA + QKV-Bias (64L)","layers":{"total":64,"full_attention":64,"linear_attention":0,"mtp_layers":0,"hybrid_ratio":"0:1 (100% Full)"},"dimensions":{"hidden_size":5120,"num_attention_heads":40,"num_key_value_heads":8,"head_dim":128,"gqa_ratio":5,"intermediate_size":27648,"vocab_size":152064,"max_position_embeddings":32768,"tie_word_embeddings":false,"rope_theta":1000000.0,"partial_rotary_factor":1.0,"qk_norm":false,"qkv_bias":true,"attn_output_gate":false,"output_gate_type":null},"linear_attention":null,"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":null,"vision_encoder":null,"parameters":{"hf_safetensors_total":32763876352,"hf_safetensors_dtypes":{"BF16":32763876352},"computed_total":32763876352,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":32.764,"core_llm_incl_vision_B":32.764,"core_llm_text_only_B":32.764,"active_text_with_embed":32763876352,"active_text_with_embed_B":32.764,"active_text_no_embed":31206740992,"active_text_no_embed_B":31.207,"active_ratio_of_core_pct":100.0,"breakdown":{"embed_tokens":778567680,"lm_head":778567680,"attention_all_layers":4026990592,"ffn_or_moe_all_layers":27179089920,"norms_or_hyper_connections":660480,"vision_encoder":0,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":0},"official_active_label":"32.8B (100% Dense)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":262144,"kv_bytes_per_token_fp8":131072,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":262144,"total_per_token_bytes_fp8":131072,"total_per_token_KiB_bf16":256.0,"total_per_token_KiB_fp8":128.0,"linear_recurrent_state_MiB_fp32_ssm":0.0,"linear_recurrent_state_MiB_bf16_ssm":0.0,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":0,"ssm_matrix_bf16":0,"conv1d_bf16":0,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":32.0,"fp8_kv_fp32_ssm":16.0,"bf16_kv_only":32.0,"fp8_kv_only":16.0},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":64.0,"fp8_kv_fp32_ssm":32.0},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":256.0,"fp8_kv_fp32_ssm":128.0,"bf16_kv_only":256.0,"fp8_kv_only":128.0},"decode_active_kv_read_cap_tokens":null},"notes":"Direct 32B Dense ancestor to Qwen3-32B and Qwen3.5/3.6/3.8-27B."},{"slug":"Qwen2-57B-A14B-Instruct","repo_id":"Qwen/Qwen2-57B-A14B-Instruct","generation":"Qwen 2.5","generation_order":1,"track":"MoE","role":"era_open_moe_baseline","release_date":"2024-06-07","hf_created_date":"2024-06-04","architecture_class":"Qwen2MoeForCausalLM","model_type":"qwen2_moe","multimodal":false,"attention_mechanism":"Full GQA + QKV-Bias (28L)","layers":{"total":28,"full_attention":28,"linear_attention":0,"mtp_layers":0,"hybrid_ratio":"0:1 (100% Full)"},"dimensions":{"hidden_size":3584,"num_attention_heads":28,"num_key_value_heads":4,"head_dim":128,"gqa_ratio":7,"intermediate_size":18944,"vocab_size":151936,"max_position_embeddings":32768,"tie_word_embeddings":false,"rope_theta":1000000.0,"partial_rotary_factor":1.0,"qk_norm":false,"qkv_bias":true,"attn_output_gate":false,"output_gate_type":null},"linear_attention":null,"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":{"num_experts":64,"num_experts_per_tok":8,"moe_intermediate_size":2560,"shared_expert_intermediate_size":20480,"has_shared_expert":true,"sparsity_ratio_total_over_active_experts":8.0},"vision_encoder":null,"parameters":{"hf_safetensors_total":57408658944,"hf_safetensors_dtypes":{"BF16":57408658944},"computed_total":57408658944,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":57.409,"core_llm_incl_vision_B":57.409,"core_llm_text_only_B":57.409,"active_text_with_embed":14249270784,"active_text_with_embed_B":14.249,"active_text_no_embed":13160193536,"active_text_no_embed_B":13.16,"active_ratio_of_core_pct":24.82,"breakdown":{"embed_tokens":544538624,"lm_head":544538624,"attention_all_layers":822212608,"ffn_or_moe_all_layers":55497164800,"norms_or_hyper_connections":204288,"vision_encoder":0,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":0},"official_active_label":"14.3B active / 57.4B total"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":57344,"kv_bytes_per_token_fp8":28672,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":57344,"total_per_token_bytes_fp8":28672,"total_per_token_KiB_bf16":56.0,"total_per_token_KiB_fp8":28.0,"linear_recurrent_state_MiB_fp32_ssm":0.0,"linear_recurrent_state_MiB_bf16_ssm":0.0,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":0,"ssm_matrix_bf16":0,"conv1d_bf16":0,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":7.0,"fp8_kv_fp32_ssm":3.5,"bf16_kv_only":7.0,"fp8_kv_only":3.5},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":14.0,"fp8_kv_fp32_ssm":7.0},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":56.0,"fp8_kv_fp32_ssm":28.0,"bf16_kv_only":56.0,"fp8_kv_only":28.0},"decode_active_kv_read_cap_tokens":null},"notes":"Qwen 2.5 had NO open-weight MoE (Qwen2.5-Turbo/Plus were API-only). Qwen2-57B-A14B is the canonical Qwen2/2.5-era open-weight MoE baseline (64 routed top-8 + 1 gated shared expert)."},{"slug":"Qwen3-32B","repo_id":"Qwen/Qwen3-32B","generation":"Qwen 3","generation_order":2,"track":"Dense","role":"flagship","release_date":"2025-04-29","hf_created_date":"2025-04-27","architecture_class":"Qwen3ForCausalLM","model_type":"qwen3","multimodal":false,"attention_mechanism":"Full GQA + QK-Norm (64L)","layers":{"total":64,"full_attention":64,"linear_attention":0,"mtp_layers":0,"hybrid_ratio":"0:1 (100% Full)"},"dimensions":{"hidden_size":5120,"num_attention_heads":64,"num_key_value_heads":8,"head_dim":128,"gqa_ratio":8,"intermediate_size":25600,"vocab_size":151936,"max_position_embeddings":40960,"tie_word_embeddings":false,"rope_theta":1000000,"partial_rotary_factor":1.0,"qk_norm":true,"qkv_bias":false,"attn_output_gate":false,"output_gate_type":null},"linear_attention":null,"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":null,"vision_encoder":null,"parameters":{"hf_safetensors_total":32762123264,"hf_safetensors_dtypes":{"BF16":32762123264},"computed_total":32762123264,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":32.762,"core_llm_incl_vision_B":32.762,"core_llm_text_only_B":32.762,"active_text_with_embed":32762123264,"active_text_with_embed_B":32.762,"active_text_no_embed":31206298624,"active_text_no_embed_B":31.206,"active_ratio_of_core_pct":100.0,"breakdown":{"embed_tokens":777912320,"lm_head":777912320,"attention_all_layers":6039814144,"ffn_or_moe_all_layers":25165824000,"norms_or_hyper_connections":660480,"vision_encoder":0,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":0},"official_active_label":"32.8B (100% Dense)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":262144,"kv_bytes_per_token_fp8":131072,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":262144,"total_per_token_bytes_fp8":131072,"total_per_token_KiB_bf16":256.0,"total_per_token_KiB_fp8":128.0,"linear_recurrent_state_MiB_fp32_ssm":0.0,"linear_recurrent_state_MiB_bf16_ssm":0.0,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":0,"ssm_matrix_bf16":0,"conv1d_bf16":0,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":32.0,"fp8_kv_fp32_ssm":16.0,"bf16_kv_only":32.0,"fp8_kv_only":16.0},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":64.0,"fp8_kv_fp32_ssm":32.0},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":256.0,"fp8_kv_fp32_ssm":128.0,"bf16_kv_only":256.0,"fp8_kv_only":128.0},"decode_active_kv_read_cap_tokens":null},"notes":"Qwen 3 flagship Dense model. Removes QKV biases, adds QK-Norm, decouples head_dim=128 (64Q x 128 = 8192 > d=5120)."},{"slug":"Qwen3-235B-A22B","repo_id":"Qwen/Qwen3-235B-A22B","generation":"Qwen 3","generation_order":2,"track":"MoE","role":"flagship","release_date":"2025-04-29","hf_created_date":"2025-04-27","architecture_class":"Qwen3MoeForCausalLM","model_type":"qwen3_moe","multimodal":false,"attention_mechanism":"Full GQA + QK-Norm (94L)","layers":{"total":94,"full_attention":94,"linear_attention":0,"mtp_layers":0,"hybrid_ratio":"0:1 (100% Full)"},"dimensions":{"hidden_size":4096,"num_attention_heads":64,"num_key_value_heads":4,"head_dim":128,"gqa_ratio":16,"intermediate_size":12288,"vocab_size":151936,"max_position_embeddings":40960,"tie_word_embeddings":false,"rope_theta":1000000.0,"partial_rotary_factor":1.0,"qk_norm":true,"qkv_bias":false,"attn_output_gate":false,"output_gate_type":null},"linear_attention":null,"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":{"num_experts":128,"num_experts_per_tok":8,"moe_intermediate_size":1536,"shared_expert_intermediate_size":0,"has_shared_expert":false,"sparsity_ratio_total_over_active_experts":16.0},"vision_encoder":null,"parameters":{"hf_safetensors_total":235093634560,"hf_safetensors_dtypes":{"BF16":235093634560},"computed_total":235093634560,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":235.094,"core_llm_incl_vision_B":235.094,"core_llm_text_only_B":235.094,"active_text_with_embed":22190763520,"active_text_with_embed_B":22.191,"active_text_no_embed":20946103808,"active_text_no_embed_B":20.946,"active_ratio_of_core_pct":9.44,"breakdown":{"embed_tokens":622329856,"lm_head":622329856,"attention_all_layers":6702521856,"ffn_or_moe_all_layers":227145678848,"norms_or_hyper_connections":774144,"vision_encoder":0,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":0},"official_active_label":"22B active / 235B total"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":192512,"kv_bytes_per_token_fp8":96256,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":192512,"total_per_token_bytes_fp8":96256,"total_per_token_KiB_bf16":188.0,"total_per_token_KiB_fp8":94.0,"linear_recurrent_state_MiB_fp32_ssm":0.0,"linear_recurrent_state_MiB_bf16_ssm":0.0,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":0,"ssm_matrix_bf16":0,"conv1d_bf16":0,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":23.5,"fp8_kv_fp32_ssm":11.75,"bf16_kv_only":23.5,"fp8_kv_only":11.75},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":47.0,"fp8_kv_fp32_ssm":23.5},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":188.0,"fp8_kv_fp32_ssm":94.0,"bf16_kv_only":188.0,"fp8_kv_only":94.0},"decode_active_kv_read_cap_tokens":null},"notes":"Qwen 3 flagship MoE. 94L pure GQA + QK-Norm, 128 experts top-8, drops shared expert (restored in Qwen3-Next)."},{"slug":"Qwen3-30B-A3B","repo_id":"Qwen/Qwen3-30B-A3B","generation":"Qwen 3","generation_order":2,"track":"MoE","role":"secondary_30b_lineage","release_date":"2025-04-29","hf_created_date":"2025-04-27","architecture_class":"Qwen3MoeForCausalLM","model_type":"qwen3_moe","multimodal":false,"attention_mechanism":"Full GQA + QK-Norm (48L)","layers":{"total":48,"full_attention":48,"linear_attention":0,"mtp_layers":0,"hybrid_ratio":"0:1 (100% Full)"},"dimensions":{"hidden_size":2048,"num_attention_heads":32,"num_key_value_heads":4,"head_dim":128,"gqa_ratio":8,"intermediate_size":6144,"vocab_size":151936,"max_position_embeddings":40960,"tie_word_embeddings":false,"rope_theta":1000000.0,"partial_rotary_factor":1.0,"qk_norm":true,"qkv_bias":false,"attn_output_gate":false,"output_gate_type":null},"linear_attention":null,"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":{"num_experts":128,"num_experts_per_tok":8,"moe_intermediate_size":768,"shared_expert_intermediate_size":0,"has_shared_expert":false,"sparsity_ratio_total_over_active_experts":16.0},"vision_encoder":null,"parameters":{"hf_safetensors_total":30532122624,"hf_safetensors_dtypes":{"BF16":30532122624},"computed_total":30532122624,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":30.532,"core_llm_incl_vision_B":30.532,"core_llm_text_only_B":30.532,"active_text_with_embed":3353032704,"active_text_with_embed_B":3.353,"active_text_no_embed":2730702848,"active_text_no_embed_B":2.731,"active_ratio_of_core_pct":10.98,"breakdown":{"embed_tokens":311164928,"lm_head":311164928,"attention_all_layers":905981952,"ffn_or_moe_all_layers":29003612160,"norms_or_hyper_connections":198656,"vision_encoder":0,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":0},"official_active_label":"3.3B active / 30.5B total"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":98304,"kv_bytes_per_token_fp8":49152,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":98304,"total_per_token_bytes_fp8":49152,"total_per_token_KiB_bf16":96.0,"total_per_token_KiB_fp8":48.0,"linear_recurrent_state_MiB_fp32_ssm":0.0,"linear_recurrent_state_MiB_bf16_ssm":0.0,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":0,"ssm_matrix_bf16":0,"conv1d_bf16":0,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":12.0,"fp8_kv_fp32_ssm":6.0,"bf16_kv_only":12.0,"fp8_kv_only":6.0},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":24.0,"fp8_kv_fp32_ssm":12.0},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":96.0,"fp8_kv_fp32_ssm":48.0,"bf16_kv_only":96.0,"fp8_kv_only":48.0},"decode_active_kv_read_cap_tokens":null},"notes":"Mid-tier Qwen 3 MoE; direct lineage ancestor to Qwen3.5/3.6/4-35B-A3B."},{"slug":"Qwen3-Next-80B-A3B-Instruct","repo_id":"Qwen/Qwen3-Next-80B-A3B-Instruct","generation":"Qwen 3-Next","generation_order":2.5,"track":"MoE","role":"architecture_bridge","release_date":"2025-09-11","hf_created_date":"2025-09-09","architecture_class":"Qwen3NextForCausalLM","model_type":"qwen3_next","multimodal":false,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (36L) + Gated Full Attn (12L)","layers":{"total":48,"full_attention":12,"linear_attention":36,"mtp_layers":1,"hybrid_ratio":"36:12 (3:1)"},"dimensions":{"hidden_size":2048,"num_attention_heads":16,"num_key_value_heads":2,"head_dim":256,"gqa_ratio":8,"intermediate_size":5120,"vocab_size":151936,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"sigmoid"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":32,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":{"num_experts":512,"num_experts_per_tok":10,"moe_intermediate_size":512,"shared_expert_intermediate_size":512,"has_shared_expert":true,"sparsity_ratio_total_over_active_experts":51.2},"vision_encoder":null,"parameters":{"hf_safetensors_total":81324862720,"hf_safetensors_dtypes":{"BF16":81324862720},"computed_total":81324862720,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":81.325,"core_llm_incl_vision_B":79.674,"core_llm_text_only_B":79.674,"active_text_with_embed":3874929408,"active_text_with_embed_B":3.875,"active_text_no_embed":3252599552,"active_text_no_embed_B":3.253,"active_ratio_of_core_pct":4.86,"breakdown":{"embed_tokens":311164928,"lm_head":311164928,"attention_all_layers":1541026560,"ffn_or_moe_all_layers":77510836224,"norms_or_hyper_connections":198656,"vision_encoder":0,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":1650471424},"official_active_label":"3B active / 80B total (+MTP)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":24576,"kv_bytes_per_token_fp8":12288,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":24576,"total_per_token_bytes_fp8":12288,"total_per_token_KiB_bf16":24.0,"total_per_token_KiB_fp8":12.0,"linear_recurrent_state_MiB_fp32_ssm":74.25,"linear_recurrent_state_MiB_bf16_ssm":38.25,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":75497472,"ssm_matrix_bf16":37748736,"conv1d_bf16":2359296,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":3.0725,"fp8_kv_fp32_ssm":1.5725,"bf16_kv_only":3.0,"fp8_kv_only":1.5},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":6.0725,"fp8_kv_fp32_ssm":3.0725},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":24.0725,"fp8_kv_fp32_ssm":12.0725,"bf16_kv_only":24.0,"fp8_kv_only":12.0},"decode_active_kv_read_cap_tokens":null},"notes":"Architectural inflection point: first 3:1 Gated DeltaNet + Gated Full Attention hybrid, 512 ultra-sparse experts top-10 + gated shared expert, head_dim=256, kv_heads=2, 262K native context, 1 MTP layer."},{"slug":"Qwen3.5-27B","repo_id":"Qwen/Qwen3.5-27B","generation":"Qwen 3.5","generation_order":3,"track":"Dense","role":"flagship","release_date":"2026-02-24","hf_created_date":"2026-02-24","architecture_class":"Qwen3_5ForConditionalGeneration","model_type":"qwen3_5","multimodal":true,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (48L) + Gated Full Attn (16L)","layers":{"total":64,"full_attention":16,"linear_attention":48,"mtp_layers":1,"hybrid_ratio":"48:16 (3:1)"},"dimensions":{"hidden_size":5120,"num_attention_heads":24,"num_key_value_heads":4,"head_dim":256,"gqa_ratio":6,"intermediate_size":17408,"vocab_size":248320,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"sigmoid"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":48,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":null,"vision_encoder":{"depth":27,"hidden_size":1152,"num_heads":16,"intermediate_size":4304,"patch_size":16,"spatial_merge_size":2,"out_hidden_size":5120,"params":460730096,"params_M":460.73},"parameters":{"hf_safetensors_total":27781427952,"hf_safetensors_dtypes":{"BF16":27781419504,"F32":8448},"computed_total":27781427952,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":27.781,"core_llm_incl_vision_B":27.357,"core_llm_text_only_B":26.896,"active_text_with_embed":26895998464,"active_text_with_embed_B":26.896,"active_text_no_embed":24353201664,"active_text_no_embed_B":24.353,"active_ratio_of_core_pct":100.0,"breakdown":{"embed_tokens":1271398400,"lm_head":1271398400,"attention_all_layers":7239780864,"ffn_or_moe_all_layers":17112760320,"norms_or_hyper_connections":660480,"vision_encoder":460730096,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":424699392},"official_active_label":"26.90B Dense (+0.46B ViT +0.43B MTP = 27.78B)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":65536,"kv_bytes_per_token_fp8":32768,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":65536,"total_per_token_bytes_fp8":32768,"total_per_token_KiB_bf16":64.0,"total_per_token_KiB_fp8":32.0,"linear_recurrent_state_MiB_fp32_ssm":147.75,"linear_recurrent_state_MiB_bf16_ssm":75.75,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":150994944,"ssm_matrix_bf16":75497472,"conv1d_bf16":3932160,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":8.1443,"fp8_kv_fp32_ssm":4.1443,"bf16_kv_only":8.0,"fp8_kv_only":4.0},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":16.1443,"fp8_kv_fp32_ssm":8.1443},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":64.1443,"fp8_kv_fp32_ssm":32.1443,"bf16_kv_only":64.0,"fp8_kv_only":32.0},"decode_active_kv_read_cap_tokens":null},"notes":"Native early-fusion multimodal Dense flagship. 64L = 48 Gated DeltaNet + 16 Gated Full Attention, 248K vocab, 262K native context, 1 MTP layer."},{"slug":"Qwen3.5-397B-A17B","repo_id":"Qwen/Qwen3.5-397B-A17B","generation":"Qwen 3.5","generation_order":3,"track":"MoE","role":"flagship","release_date":"2026-02-16","hf_created_date":"2026-02-16","architecture_class":"Qwen3_5MoeForConditionalGeneration","model_type":"qwen3_5_moe","multimodal":true,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (45L) + Gated Full Attn (15L)","layers":{"total":60,"full_attention":15,"linear_attention":45,"mtp_layers":1,"hybrid_ratio":"45:15 (3:1)"},"dimensions":{"hidden_size":4096,"num_attention_heads":32,"num_key_value_heads":2,"head_dim":256,"gqa_ratio":16,"intermediate_size":null,"vocab_size":248320,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"sigmoid"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":64,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":{"num_experts":512,"num_experts_per_tok":10,"moe_intermediate_size":1024,"shared_expert_intermediate_size":1024,"has_shared_expert":true,"sparsity_ratio_total_over_active_experts":51.2},"vision_encoder":{"depth":27,"hidden_size":1152,"num_heads":16,"intermediate_size":4304,"patch_size":16,"spatial_merge_size":2,"out_hidden_size":4096,"params":456010480,"params_M":456.01},"parameters":{"hf_safetensors_total":403397928944,"hf_safetensors_dtypes":{"BF16":403397920304,"F32":8640},"computed_total":403397928944,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":403.398,"core_llm_incl_vision_B":396.802,"core_llm_text_only_B":396.346,"active_text_with_embed":17349040896,"active_text_with_embed_B":17.349,"active_text_no_embed":15314803456,"active_text_no_embed_B":15.315,"active_ratio_of_core_pct":4.38,"breakdown":{"embed_tokens":1017118720,"lm_head":1017118720,"attention_all_layers":6883511040,"ffn_or_moe_all_layers":387428106240,"norms_or_hyper_connections":495616,"vision_encoder":456010480,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":6595568128},"official_active_label":"17.35B active w/embed (15.32B no-embed) / 396.80B core+ViT (+6.60B MTP = 403.40B)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":30720,"kv_bytes_per_token_fp8":15360,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":30720,"total_per_token_bytes_fp8":15360,"total_per_token_KiB_bf16":30.0,"total_per_token_KiB_fp8":15.0,"linear_recurrent_state_MiB_fp32_ssm":184.22,"linear_recurrent_state_MiB_bf16_ssm":94.22,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":188743680,"ssm_matrix_bf16":94371840,"conv1d_bf16":4423680,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":3.9299,"fp8_kv_fp32_ssm":2.0549,"bf16_kv_only":3.75,"fp8_kv_only":1.875},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":7.6799,"fp8_kv_fp32_ssm":3.9299},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":30.1799,"fp8_kv_fp32_ssm":15.1799,"bf16_kv_only":30.0,"fp8_kv_only":15.0},"decode_active_kv_read_cap_tokens":null},"notes":"Qwen 3.5 flagship multimodal MoE. 60L = 45 Gated DeltaNet + 15 Gated Full Attention, 512 experts top-10 + 1 gated shared expert, 262K native context."},{"slug":"Qwen3.5-35B-A3B","repo_id":"Qwen/Qwen3.5-35B-A3B","generation":"Qwen 3.5","generation_order":3,"track":"MoE","role":"secondary_35b_lineage","release_date":"2026-02-24","hf_created_date":"2026-02-24","architecture_class":"Qwen3_5MoeForConditionalGeneration","model_type":"qwen3_5_moe","multimodal":true,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (30L) + Gated Full Attn (10L)","layers":{"total":40,"full_attention":10,"linear_attention":30,"mtp_layers":1,"hybrid_ratio":"30:10 (3:1)"},"dimensions":{"hidden_size":2048,"num_attention_heads":16,"num_key_value_heads":2,"head_dim":256,"gqa_ratio":8,"intermediate_size":null,"vocab_size":248320,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"sigmoid"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":32,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":{"num_experts":256,"num_experts_per_tok":8,"moe_intermediate_size":512,"shared_expert_intermediate_size":512,"has_shared_expert":true,"sparsity_ratio_total_over_active_experts":32.0},"vision_encoder":{"depth":27,"hidden_size":1152,"num_heads":16,"intermediate_size":4304,"patch_size":16,"spatial_merge_size":2,"out_hidden_size":2048,"params":446571248,"params_M":446.57},"parameters":{"hf_safetensors_total":35951822704,"hf_safetensors_dtypes":{"BF16":35951817904,"F32":4800},"computed_total":35951822704,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":35.952,"core_llm_incl_vision_B":35.107,"core_llm_text_only_B":34.661,"active_text_with_embed":3454988928,"active_text_with_embed_B":3.455,"active_text_no_embed":2437870208,"active_text_no_embed_B":2.438,"active_ratio_of_core_pct":9.97,"breakdown":{"embed_tokens":508559360,"lm_head":508559360,"attention_all_layers":1284188800,"ffn_or_moe_all_layers":32359137280,"norms_or_hyper_connections":165888,"vision_encoder":446571248,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":844640768},"official_active_label":"3.46B active w/embed (2.44B no-embed) / 35.11B core+ViT (+0.85B MTP = 35.95B)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":20480,"kv_bytes_per_token_fp8":10240,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":20480,"total_per_token_bytes_fp8":10240,"total_per_token_KiB_bf16":20.0,"total_per_token_KiB_fp8":10.0,"linear_recurrent_state_MiB_fp32_ssm":61.88,"linear_recurrent_state_MiB_bf16_ssm":31.88,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":62914560,"ssm_matrix_bf16":31457280,"conv1d_bf16":1966080,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":2.5604,"fp8_kv_fp32_ssm":1.3104,"bf16_kv_only":2.5,"fp8_kv_only":1.25},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":5.0604,"fp8_kv_fp32_ssm":2.5604},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":20.0604,"fp8_kv_fp32_ssm":10.0604,"bf16_kv_only":20.0,"fp8_kv_only":10.0},"decode_active_kv_read_cap_tokens":null},"notes":"Mid-tier Qwen 3.5 multimodal MoE. 40L = 30 Gated DeltaNet + 10 Gated Full Attention, 256 experts top-8 + 1 shared expert."},{"slug":"Qwen3.6-27B","repo_id":"Qwen/Qwen3.6-27B","generation":"Qwen 3.6","generation_order":4,"track":"Dense","role":"flagship","release_date":"2026-04-21","hf_created_date":"2026-04-21","architecture_class":"Qwen3_5ForConditionalGeneration","model_type":"qwen3_5","multimodal":true,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (48L) + Gated Full Attn (16L)","layers":{"total":64,"full_attention":16,"linear_attention":48,"mtp_layers":1,"hybrid_ratio":"48:16 (3:1)"},"dimensions":{"hidden_size":5120,"num_attention_heads":24,"num_key_value_heads":4,"head_dim":256,"gqa_ratio":6,"intermediate_size":17408,"vocab_size":248320,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"swish"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":48,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":null,"vision_encoder":{"depth":27,"hidden_size":1152,"num_heads":16,"intermediate_size":4304,"patch_size":16,"spatial_merge_size":2,"out_hidden_size":5120,"params":460730096,"params_M":460.73},"parameters":{"hf_safetensors_total":27781427952,"hf_safetensors_dtypes":{"BF16":27781427952},"computed_total":27781427952,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":27.781,"core_llm_incl_vision_B":27.357,"core_llm_text_only_B":26.896,"active_text_with_embed":26895998464,"active_text_with_embed_B":26.896,"active_text_no_embed":24353201664,"active_text_no_embed_B":24.353,"active_ratio_of_core_pct":100.0,"breakdown":{"embed_tokens":1271398400,"lm_head":1271398400,"attention_all_layers":7239780864,"ffn_or_moe_all_layers":17112760320,"norms_or_hyper_connections":660480,"vision_encoder":460730096,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":424699392},"official_active_label":"26.90B Dense (+0.46B ViT +0.43B MTP = 27.78B)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":65536,"kv_bytes_per_token_fp8":32768,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":65536,"total_per_token_bytes_fp8":32768,"total_per_token_KiB_bf16":64.0,"total_per_token_KiB_fp8":32.0,"linear_recurrent_state_MiB_fp32_ssm":147.75,"linear_recurrent_state_MiB_bf16_ssm":75.75,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":150994944,"ssm_matrix_bf16":75497472,"conv1d_bf16":3932160,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":8.1443,"fp8_kv_fp32_ssm":4.1443,"bf16_kv_only":8.0,"fp8_kv_only":4.0},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":16.1443,"fp8_kv_fp32_ssm":8.1443},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":64.1443,"fp8_kv_fp32_ssm":32.1443,"bf16_kv_only":64.0,"fp8_kv_only":32.0},"decode_active_kv_read_cap_tokens":null},"notes":"Same Qwen3.5-27B backbone (identical 27,781,427,952 safetensors params) with explicit output_gate_type=swish, Thinking Preservation, and upgraded agentic/coding RL."},{"slug":"Qwen3.6-35B-A3B","repo_id":"Qwen/Qwen3.6-35B-A3B","generation":"Qwen 3.6","generation_order":4,"track":"MoE","role":"flagship","release_date":"2026-04-15","hf_created_date":"2026-04-15","architecture_class":"Qwen3_5MoeForConditionalGeneration","model_type":"qwen3_5_moe","multimodal":true,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (30L) + Gated Full Attn (10L)","layers":{"total":40,"full_attention":10,"linear_attention":30,"mtp_layers":1,"hybrid_ratio":"30:10 (3:1)"},"dimensions":{"hidden_size":2048,"num_attention_heads":16,"num_key_value_heads":2,"head_dim":256,"gqa_ratio":8,"intermediate_size":null,"vocab_size":248320,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"sigmoid"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":32,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":{"num_experts":256,"num_experts_per_tok":8,"moe_intermediate_size":512,"shared_expert_intermediate_size":512,"has_shared_expert":true,"sparsity_ratio_total_over_active_experts":32.0},"vision_encoder":{"depth":27,"hidden_size":1152,"num_heads":16,"intermediate_size":4304,"patch_size":16,"spatial_merge_size":2,"out_hidden_size":2048,"params":446571248,"params_M":446.57},"parameters":{"hf_safetensors_total":35951822704,"hf_safetensors_dtypes":{"BF16":35951822704},"computed_total":35951822704,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":35.952,"core_llm_incl_vision_B":35.107,"core_llm_text_only_B":34.661,"active_text_with_embed":3454988928,"active_text_with_embed_B":3.455,"active_text_no_embed":2437870208,"active_text_no_embed_B":2.438,"active_ratio_of_core_pct":9.97,"breakdown":{"embed_tokens":508559360,"lm_head":508559360,"attention_all_layers":1284188800,"ffn_or_moe_all_layers":32359137280,"norms_or_hyper_connections":165888,"vision_encoder":446571248,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":844640768},"official_active_label":"3.46B active w/embed (2.44B no-embed) / 35.11B core+ViT (+0.85B MTP = 35.95B)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":20480,"kv_bytes_per_token_fp8":10240,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":20480,"total_per_token_bytes_fp8":10240,"total_per_token_KiB_bf16":20.0,"total_per_token_KiB_fp8":10.0,"linear_recurrent_state_MiB_fp32_ssm":61.88,"linear_recurrent_state_MiB_bf16_ssm":31.88,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":62914560,"ssm_matrix_bf16":31457280,"conv1d_bf16":1966080,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":2.5604,"fp8_kv_fp32_ssm":1.3104,"bf16_kv_only":2.5,"fp8_kv_only":1.25},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":5.0604,"fp8_kv_fp32_ssm":2.5604},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":20.0604,"fp8_kv_fp32_ssm":10.0604,"bf16_kv_only":20.0,"fp8_kv_only":10.0},"decode_active_kv_read_cap_tokens":null},"notes":"Only open-weight Qwen 3.6 MoE (Qwen3.6-Plus was closed API-only). Same 35,951,822,704-param backbone as Qwen3.5-35B-A3B with Thinking Preservation & coding/agent upgrades."},{"slug":"Qwen3.8-27B","repo_id":"Qwen/Qwen3.8-27B","generation":"Qwen 3.8","generation_order":5,"track":"Dense","role":"flagship","release_date":"2026-08-14","hf_created_date":"2026-08-05","architecture_class":"Qwen3_5ForConditionalGeneration","model_type":"qwen3_5","multimodal":true,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (48L) + Gated Full Attn (16L)","layers":{"total":64,"full_attention":16,"linear_attention":48,"mtp_layers":1,"hybrid_ratio":"48:16 (3:1)"},"dimensions":{"hidden_size":5120,"num_attention_heads":24,"num_key_value_heads":4,"head_dim":256,"gqa_ratio":6,"intermediate_size":17408,"vocab_size":248320,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"swish"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":48,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":null,"vision_encoder":{"depth":27,"hidden_size":1152,"num_heads":16,"intermediate_size":4304,"patch_size":16,"spatial_merge_size":2,"out_hidden_size":5120,"params":460730096,"params_M":460.73},"parameters":{"hf_safetensors_total":27781427952,"hf_safetensors_dtypes":{"BF16":27781427952},"computed_total":27781427952,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":27.781,"core_llm_incl_vision_B":27.357,"core_llm_text_only_B":26.896,"active_text_with_embed":26895998464,"active_text_with_embed_B":26.896,"active_text_no_embed":24353201664,"active_text_no_embed_B":24.353,"active_ratio_of_core_pct":100.0,"breakdown":{"embed_tokens":1271398400,"lm_head":1271398400,"attention_all_layers":7239780864,"ffn_or_moe_all_layers":17112760320,"norms_or_hyper_connections":660480,"vision_encoder":460730096,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":424699392},"official_active_label":"26.90B Dense (+0.46B ViT +0.43B MTP = 27.78B)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":65536,"kv_bytes_per_token_fp8":32768,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":65536,"total_per_token_bytes_fp8":32768,"total_per_token_KiB_bf16":64.0,"total_per_token_KiB_fp8":32.0,"linear_recurrent_state_MiB_fp32_ssm":147.75,"linear_recurrent_state_MiB_bf16_ssm":75.75,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":150994944,"ssm_matrix_bf16":75497472,"conv1d_bf16":3932160,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":8.1443,"fp8_kv_fp32_ssm":4.1443,"bf16_kv_only":8.0,"fp8_kv_only":4.0},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":16.1443,"fp8_kv_fp32_ssm":8.1443},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":64.1443,"fp8_kv_fp32_ssm":32.1443,"bf16_kv_only":64.0,"fp8_kv_only":32.0},"decode_active_kv_read_cap_tokens":null},"notes":"Qwen 3.8 flagship Dense model. Same 27.78B hybrid multimodal backbone with multi-step MTP & reasoning_effort control."},{"slug":"Qwen3.8-2.4T-A95B","repo_id":"Qwen/Qwen3.8-2.4T-A95B","generation":"Qwen 3.8","generation_order":5,"track":"MoE","role":"flagship","release_date":"2026-08-12","hf_created_date":"2026-08-08","architecture_class":"Qwen3_5MoeForCausalLM","model_type":"qwen3_5_moe_text","multimodal":false,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (69L) + Gated Full Attn (23L)","layers":{"total":92,"full_attention":23,"linear_attention":69,"mtp_layers":1,"hybrid_ratio":"69:23 (3:1)"},"dimensions":{"hidden_size":8192,"num_attention_heads":64,"num_key_value_heads":4,"head_dim":256,"gqa_ratio":16,"intermediate_size":null,"vocab_size":248320,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"swish"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":128,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":null,"hyper_connections":null,"ngram_ple":null,"moe":{"num_experts":512,"num_experts_per_tok":10,"moe_intermediate_size":2048,"shared_expert_intermediate_size":2048,"has_shared_expert":true,"sparsity_ratio_total_over_active_experts":51.2},"vision_encoder":null,"parameters":{"hf_safetensors_total":2446182725504,"hf_safetensors_dtypes":{"BF16":2446182725504},"computed_total":2446182725504,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":2446.183,"core_llm_incl_vision_B":2419.805,"core_llm_text_only_B":2419.805,"active_text_with_embed":95287866752,"active_text_with_embed_B":95.288,"active_text_no_embed":91219391872,"active_text_no_embed_B":91.219,"active_ratio_of_core_pct":3.94,"breakdown":{"embed_tokens":2034237440,"lm_head":2034237440,"attention_all_layers":39895618944,"ffn_or_moe_all_layers":2375839088640,"norms_or_hyper_connections":1515520,"vision_encoder":0,"ple_ngram_table":0,"ple_projections":0,"ple_metadata_i64":0,"mtp_module":26378027520},"official_active_label":"95.29B active w/embed (91.22B no-embed) / 2.420T core (+26.38B MTP = 2.446T)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":94208,"kv_bytes_per_token_fp8":47104,"qsa_indexer_bytes_per_token_bf16":0,"qsa_indexer_bytes_per_token_fp8":0,"total_per_token_bytes_bf16":94208,"total_per_token_bytes_fp8":47104,"total_per_token_KiB_bf16":92.0,"total_per_token_KiB_fp8":46.0,"linear_recurrent_state_MiB_fp32_ssm":562.78,"linear_recurrent_state_MiB_bf16_ssm":286.78,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":578813952,"ssm_matrix_bf16":289406976,"conv1d_bf16":11304960,"ple_conv1d_bf16":0},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":12.0496,"fp8_kv_fp32_ssm":6.2996,"bf16_kv_only":11.5,"fp8_kv_only":5.75},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":23.5496,"fp8_kv_fp32_ssm":12.0496},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":92.5496,"fp8_kv_fp32_ssm":46.5496,"bf16_kv_only":92.0,"fp8_kv_only":46.0},"decode_active_kv_read_cap_tokens":null},"notes":"Largest open-weight Qwen model (2.446T total in safetensors, text-only Qwen3_5MoeForCausalLM, base of Qwen3.8-Max). 92L = 69 DeltaNet + 23 Full Attn, d=8192, 512 experts top-10 + 1 shared."},{"slug":"Qwen3.8-Flash-Next","repo_id":"Qwen/Qwen3.8-Flash-Next","generation":"Qwen 3.8","generation_order":5,"track":"MoE","role":"qwen4_arch_preview","release_date":"2026-08-26","hf_created_date":"2026-08-24","architecture_class":"Qwen4ExpForConditionalGeneration","model_type":"qwen4_exp","multimodal":true,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (36L) + QSA Sparse Attn (12L, budget=2048)","layers":{"total":48,"full_attention":12,"linear_attention":36,"mtp_layers":1,"hybrid_ratio":"36:12 (3:1)"},"dimensions":{"hidden_size":2560,"num_attention_heads":24,"num_key_value_heads":2,"head_dim":256,"gqa_ratio":12,"intermediate_size":null,"vocab_size":248320,"max_position_embeddings":262144,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"sigmoid"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":48,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":{"indexer_budget":2048,"indexer_compress_ratio":4,"indexer_n_heads":4,"indexer_kv_heads":1,"indexer_head_dim":128},"hyper_connections":{"hc_count":4,"hc_lowrank":320},"ngram_ple":{"ngram_size":3,"ngram_vocab_size_base":20000000,"heads_per_ngram":8,"ple_embed_dim":2560,"ple_layer_ids":[2],"split_ngram_parts":128,"ple_table_params":51200245760,"ple_proj_params":32839680},"moe":{"num_experts":512,"num_experts_per_tok":10,"moe_intermediate_size":640,"shared_expert_intermediate_size":640,"has_shared_expert":true,"sparsity_ratio_total_over_active_experts":51.2},"vision_encoder":{"depth":27,"hidden_size":1152,"num_heads":16,"intermediate_size":4304,"patch_size":16,"spatial_merge_size":2,"out_hidden_size":2560,"params":448931056,"params_M":448.93},"parameters":{"hf_safetensors_total":179999981459,"hf_safetensors_dtypes":{"BF16":179999981424,"I64":35},"computed_total":179999981459,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":180.0,"core_llm_incl_vision_B":126.193,"core_llm_text_only_B":125.744,"active_text_with_embed":7306994560,"active_text_with_embed_B":7.307,"active_text_no_embed":6035596160,"active_text_no_embed_B":6.036,"active_ratio_of_core_pct":5.81,"breakdown":{"embed_tokens":635699200,"lm_head":635699200,"attention_all_layers":2703868800,"ffn_or_moe_all_layers":121094922240,"norms_or_hyper_connections":640624640,"vision_encoder":448931056,"ple_ngram_table":51200245760,"ple_projections":32839680,"ple_metadata_i64":35,"mtp_module":2607150848},"official_active_label":"6.04B active no-embed (7.31B w/embed) / 126.19B core+ViT + 51.20B N-gram PLE + 2.61B MTP (180.00B total)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":24576,"kv_bytes_per_token_fp8":12288,"qsa_indexer_bytes_per_token_bf16":768,"qsa_indexer_bytes_per_token_fp8":384,"total_per_token_bytes_bf16":25344,"total_per_token_bytes_fp8":12672,"total_per_token_KiB_bf16":24.75,"total_per_token_KiB_fp8":12.38,"linear_recurrent_state_MiB_fp32_ssm":110.89,"linear_recurrent_state_MiB_bf16_ssm":56.89,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":113246208,"ssm_matrix_bf16":56623104,"conv1d_bf16":2949120,"ple_conv1d_bf16":81920},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":3.202,"fp8_kv_fp32_ssm":1.6552,"bf16_kv_only":3.0938,"fp8_kv_only":1.5469},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":6.2958,"fp8_kv_fp32_ssm":3.202},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":24.8583,"fp8_kv_fp32_ssm":12.4833,"bf16_kv_only":24.75,"fp8_kv_only":12.375},"decode_active_kv_read_cap_tokens":2048},"notes":"Qwen4ExpForConditionalGeneration preview: debuts Qwen Sparse Attention (QSA, budget=2048), Gated Residual Hyper-Connections (hc=4), and 51.2B N-gram PLE memory table at layer 2."},{"slug":"Qwen4-35B-A3B","repo_id":"Qwen/Qwen4-35B-A3B","generation":"Qwen 4","generation_order":6,"track":"MoE","role":"flagship","release_date":"2026-12-03","hf_created_date":"2026-12-03","architecture_class":"Qwen4MoeForConditionalGeneration","model_type":"qwen4_moe","multimodal":true,"attention_mechanism":"Hybrid 3:1 Gated DeltaNet (30L) + QSA Sparse Attn (10L, budget=2048)","layers":{"total":40,"full_attention":10,"linear_attention":30,"mtp_layers":1,"hybrid_ratio":"30:10 (3:1)"},"dimensions":{"hidden_size":2048,"num_attention_heads":16,"num_key_value_heads":2,"head_dim":256,"gqa_ratio":8,"intermediate_size":null,"vocab_size":248320,"max_position_embeddings":1048576,"tie_word_embeddings":false,"rope_theta":10000000,"partial_rotary_factor":0.25,"qk_norm":true,"qkv_bias":false,"attn_output_gate":true,"output_gate_type":"sigmoid"},"linear_attention":{"key_heads":16,"key_head_dim":128,"value_heads":32,"value_head_dim":128,"conv_kernel_dim":4,"ssm_dtype":"float32"},"qsa_sparse_attention":{"indexer_budget":2048,"indexer_compress_ratio":4,"indexer_n_heads":4,"indexer_kv_heads":1,"indexer_head_dim":128},"hyper_connections":{"hc_count":4,"hc_lowrank":256},"ngram_ple":{"ngram_size":3,"ngram_vocab_size_base":10000000,"heads_per_ngram":8,"ple_embed_dim":2048,"ple_layer_ids":[2],"split_ngram_parts":128,"ple_table_params":20480458752,"ple_proj_params":21028864},"moe":{"num_experts":256,"num_experts_per_tok":8,"moe_intermediate_size":512,"shared_expert_intermediate_size":512,"has_shared_expert":true,"sparsity_ratio_total_over_active_experts":32.0},"vision_encoder":{"depth":27,"hidden_size":1152,"num_heads":16,"intermediate_size":4304,"patch_size":16,"spatial_merge_size":2,"out_hidden_size":2048,"params":446571248,"params_M":446.57},"parameters":{"hf_safetensors_total":56823261843,"hf_safetensors_dtypes":{"BF16":56823261808,"I64":35},"computed_total":56823261843,"verification_diff_params":0,"verification_diff_pct":0.0,"exact_match":true,"computed_total_B":56.823,"core_llm_incl_vision_B":35.484,"core_llm_text_only_B":35.038,"active_text_with_embed":3831985280,"active_text_with_embed_B":3.832,"active_text_no_embed":2814866560,"active_text_no_embed_B":2.815,"active_ratio_of_core_pct":10.94,"breakdown":{"embed_tokens":508559360,"lm_head":508559360,"attention_all_layers":1297298560,"ffn_or_moe_all_layers":32359137280,"norms_or_hyper_connections":343023616,"vision_encoder":446571248,"ple_ngram_table":20480458752,"ple_projections":21028864,"ple_metadata_i64":35,"mtp_module":858624768},"official_active_label":"2.82B active no-embed (3.83B w/embed) / 35.48B core+ViT + 20.48B N-gram PLE + 0.86B MTP (56.82B total)"},"kv_and_state_memory":{"kv_bytes_per_token_bf16":20480,"kv_bytes_per_token_fp8":10240,"qsa_indexer_bytes_per_token_bf16":640,"qsa_indexer_bytes_per_token_fp8":320,"total_per_token_bytes_bf16":21120,"total_per_token_bytes_fp8":10560,"total_per_token_KiB_bf16":20.62,"total_per_token_KiB_fp8":10.31,"linear_recurrent_state_MiB_fp32_ssm":61.94,"linear_recurrent_state_MiB_bf16_ssm":31.94,"linear_state_breakdown_bytes":{"ssm_matrix_fp32":62914560,"ssm_matrix_bf16":31457280,"conv1d_bf16":1966080,"ple_conv1d_bf16":65536},"context_128k_131072_GiB":{"bf16_kv_fp32_ssm":2.6386,"fp8_kv_fp32_ssm":1.3495,"bf16_kv_only":2.5781,"fp8_kv_only":1.2891},"context_256k_262144_GiB":{"bf16_kv_fp32_ssm":5.2167,"fp8_kv_fp32_ssm":2.6386},"context_1m_1048576_GiB":{"bf16_kv_fp32_ssm":20.6855,"fp8_kv_fp32_ssm":10.373,"bf16_kv_only":20.625,"fp8_kv_only":10.3125},"decode_active_kv_read_cap_tokens":2048},"notes":"First official Qwen 4 open-weight model (Qwen4-Max is closed API-only; Qwen4-27B Dense not yet released on HF as of Jan 2027). Native 1M (1,048,576) context, 3:1 Gated DeltaNet + QSA (budget=2048), Hyper-Connections (hc=4), 20.48B N-gram PLE at layer 2."}]}</script>
+
+  <script type="module">
+    // =========================================================================
+    // 0. LOAD VERIFIED DATA (SOLE SOURCE OF TRUTH: qwen-evolution-verified.json)
+    // =========================================================================
+    const RAW_DATA = JSON.parse(document.getElementById("qwen-verified-data").textContent);
+    const MODELS = RAW_DATA.models;
+    const MODEL_MAP = Object.fromEntries(MODELS.map(m => [m.slug, m]));
+    const CLOSED_REFS = RAW_DATA.verification_summary.closed_api_only_references;
+
+    // Exact format helpers
+    const fmtInt = n => Math.round(n).toLocaleString("en-US");
+    const fmtB = n => (n >= 1e12 ? (n / 1e12).toFixed(3) + "T" : (n / 1e9).toFixed(2) + "B");
+    const fmtB3 = n => (n >= 1e12 ? (n / 1e12).toFixed(3) + "T" : (n / 1e9).toFixed(3) + "B");
+    const fmtCtx = c => c >= 1048576 ? "1M" : Math.round(c / 1024) + "K";
+    const exactKiB = bytes => bytes / 1024;
+    const fmtKiB = bytes => {
+      const k = bytes / 1024;
+      if (Math.abs(k - Math.round(k)) < 1e-6) return k.toFixed(1);
+      if (Math.abs(k * 100 - Math.round(k * 100)) < 1e-6) return k.toFixed(2);
+      return k.toFixed(3);
+    };
+    const isLinearLayer = (m, idx) => m.layers.linear_attention > 0 && ((idx + 1) % 4 !== 0);
+
+    // Application state
+    const state = {
+      theme: localStorage.getItem("qwen-evo-theme") || "light",
+      modelA: "Qwen3.5-35B-A3B",
+      modelB: "Qwen4-35B-A3B",
+      explode: 0.28,
+      pulseOn: true,
+      autoRotate: false,
+      selectedMeta: null,
+      kvCtxIdx: 5, // [32K, 64K, 128K, 262K, 512K, 1M]
+      kvPrec: "bf16",
+      kvTrack: "all",
+      kvIncludeSsm: true,
+      anatMode: "share",
+      anatTrack: "all",
+      anatSelected: "Qwen4-35B-A3B",
+      tableFilter: "all",
+      tableSearch: "",
+      tableSortKey: "generation_order",
+      tableSortAsc: true
+    };
+
+    const CTX_STEPS = [
+      { label: "32K", tokens: 32768 },
+      { label: "64K", tokens: 65536 },
+      { label: "128K", tokens: 131072 },
+      { label: "262K", tokens: 262144 },
+      { label: "512K", tokens: 524288 },
+      { label: "1M", tokens: 1048576 }
+    ];
+
+    const PRESETS = [
+      { label: "★ Qwen 4 新三件套: 3.5-35B vs 4-35B", a: "Qwen3.5-35B-A3B", b: "Qwen4-35B-A3B", featured: true },
+      { label: "Dense 脉络: 2.5-72B vs 3-32B", a: "Qwen2.5-72B-Instruct", b: "Qwen3-32B" },
+      { label: "Dense 混合跃迁: 3-32B vs 3.5-27B", a: "Qwen3-32B", b: "Qwen3.5-27B" },
+      { label: "Dense 跨代终极: 2.5-72B vs 3.8-27B", a: "Qwen2.5-72B-Instruct", b: "Qwen3.8-27B" },
+      { label: "MoE 早期跃迁: Qwen2-57B vs 3-235B", a: "Qwen2-57B-A14B-Instruct", b: "Qwen3-235B-A22B" },
+      { label: "MoE 3:1 拐点: 3-235B vs 3.5-397B", a: "Qwen3-235B-A22B", b: "Qwen3.5-397B-A17B" },
+      { label: "MoE 2.4T 巨兽: 3.5-397B vs 3.8-2.4T", a: "Qwen3.5-397B-A17B", b: "Qwen3.8-2.4T-A95B" },
+      { label: "MoE 全史跨代: 3-235B vs 4-35B", a: "Qwen3-235B-A22B", b: "Qwen4-35B-A3B" },
+      { label: "同代 Qwen 3: 32B Dense vs 235B MoE", a: "Qwen3-32B", b: "Qwen3-235B-A22B" },
+      { label: "同代 Qwen 3.5: 27B Dense vs 397B MoE", a: "Qwen3.5-27B", b: "Qwen3.5-397B-A17B" },
+      { label: "同代 Qwen 3.8: 27B Dense vs 2.4T MoE", a: "Qwen3.8-27B", b: "Qwen3.8-2.4T-A95B" },
+      { label: "Qwen 4 预览→正式: 3.8-Flash-Next vs 4-35B", a: "Qwen3.8-Flash-Next", b: "Qwen4-35B-A3B" }
+    ];
+
+    // =========================================================================
+    // 1. THEME SYNC
+    // =========================================================================
+    const btnTheme = document.getElementById("btn-theme");
+    let updateThreeTheme = () => {};
+
+    function applyTheme(t) {
+      state.theme = t;
+      document.body.setAttribute("data-theme", t);
+      localStorage.setItem("qwen-evo-theme", t);
+      btnTheme.textContent = t === "light" ? "🌙 深色" : "☀️ 浅色";
+      updateThreeTheme(t);
+    }
+    btnTheme.addEventListener("click", () => applyTheme(state.theme === "light" ? "dark" : "light"));
+
+    // =========================================================================
+    // 2. DUAL-TRACK LINEAGE MATRIX
+    // =========================================================================
+    const GENS = ["Qwen 2.5", "Qwen 3", "Qwen 3-Next", "Qwen 3.5", "Qwen 3.6", "Qwen 3.8", "Qwen 4"];
+
+    function renderLineageMatrix() {
+      const el = document.getElementById("lineage-matrix");
+      const closedByCell = {
+        "MoE|Qwen 2.5": "Qwen2.5-Turbo / Plus (闭源 API)",
+        "MoE|Qwen 3.6": "Qwen3.6-Plus (闭源 API)",
+        "MoE|Qwen 4": "Qwen4-Max (闭源 API)",
+        "Dense|Qwen 4": "Qwen4-27B (HF 尚未发布)"
+      };
+
+      let html = `<div></div>` + GENS.map(g => `<div class="lin-col-hdr font-mono">${g}</div>`).join("");
+      ["Dense", "MoE"].forEach(track => {
+        const isDense = track === "Dense";
+        html += `<div class="lin-track-lbl font-mono" style="background:${isDense ? "var(--c-full-soft)" : "var(--c-ffn-soft)"};border:1px solid ${isDense ? "var(--c-full-border)" : "var(--c-ffn-border)"};color:${isDense ? "var(--c-full)" : "var(--c-ffn)"};">
+          <span>${isDense ? "Dense 脉络" : "MoE 脉络"}</span>
+          <span style="font-size:10.5px;opacity:0.85;">${isDense ? "6 开源" : "10 开源"}</span>
+        </div>`;
+
+        GENS.forEach(gen => {
+          const ms = MODELS.filter(m => m.track === track && m.generation === gen);
+          const closedTxt = closedByCell[`${track}|${gen}`];
+          html += `<div class="lin-cell">`;
+          ms.forEach(m => {
+            const clsA = m.slug === state.modelA ? "is-a" : "";
+            const clsB = m.slug === state.modelB ? "is-b" : "";
+            const shortName = m.slug.replace("-Instruct", "");
+            const kvStr = fmtKiB(m.kv_and_state_memory.total_per_token_bytes_bf16);
+            const badges = [];
+            if (m.ngram_ple) badges.push("PLE");
+            if (m.qsa_sparse_attention) badges.push("QSA");
+            else if (m.layers.linear_attention > 0) badges.push("3:1");
+            html += `<button type="button" class="lin-node ${clsA} ${clsB}" data-lin-slug="${m.slug}" title="单击设为 Model A，Shift+单击设为 Model B">
+              <div class="lin-node-name font-mono">
+                <span>${shortName}</span>
+                ${m.slug === state.modelA ? '<span style="color:var(--c-full);font-size:10px;">[A]</span>' : m.slug === state.modelB ? '<span style="color:var(--c-qsa);font-size:10px;">[B]</span>' : ""}
+              </div>
+              <div class="lin-node-meta font-mono">
+                ${fmtB(m.parameters.hf_safetensors_total)} · ${kvStr} KiB${badges.length ? " · " + badges.join("+") : ""}
+              </div>
+            </button>`;
+          });
+          if (closedTxt) {
+            html += `<div class="lin-closed font-mono">${closedTxt}</div>`;
+          }
+          if (!ms.length && !closedTxt) {
+            html += `<div style="font-size:11px;color:var(--muted);margin:auto;opacity:0.5;">—</div>`;
+          }
+          html += `</div>`;
+        });
+      });
+
+      el.innerHTML = html;
+      el.querySelectorAll("[data-lin-slug]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          const slug = btn.dataset.linSlug;
+          if (e.shiftKey) setPair(state.modelA, slug, true);
+          else setPair(slug, state.modelB, true);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 3. PRESETS, DROPDOWNS & SIDE-BY-SIDE COMPARISON LOGIC
+    // =========================================================================
+    const selA = document.getElementById("select-model-a");
+    const selB = document.getElementById("select-model-b");
+
+    function populateDropdowns() {
+      const buildOptions = () => {
+        const denseOpts = MODELS.filter(m => m.track === "Dense").map(m =>
+          `<option value="${m.slug}">${m.slug} (${fmtB(m.parameters.hf_safetensors_total)} · ${fmtKiB(m.kv_and_state_memory.total_per_token_bytes_bf16)} KiB)</option>`
+        ).join("");
+        const moeOpts = MODELS.filter(m => m.track === "MoE").map(m =>
+          `<option value="${m.slug}">${m.slug} (${fmtB(m.parameters.hf_safetensors_total)} · ${fmtKiB(m.kv_and_state_memory.total_per_token_bytes_bf16)} KiB)</option>`
+        ).join("");
+        return `<optgroup label="Dense 脉络 (6 模型)">${denseOpts}</optgroup><optgroup label="MoE 脉络 (10 模型)">${moeOpts}</optgroup>`;
+      };
+      const html = buildOptions();
+      selA.innerHTML = html;
+      selB.innerHTML = html;
+      selA.value = state.modelA;
+      selB.value = state.modelB;
+    }
+
+    function renderPresets() {
+      const bar = document.getElementById("preset-bar");
+      bar.innerHTML = PRESETS.map((p, i) => {
+        const active = state.modelA === p.a && state.modelB === p.b;
+        return `<button type="button" class="preset-btn ${p.featured ? "featured" : ""} ${active ? "active" : ""}" data-pi="${i}">${p.label}</button>`;
+      }).join("");
+      bar.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[+btn.dataset.pi];
+          setPair(p.a, p.b, false);
+        });
+      });
+    }
+
+    // Era card clicks load pair and scroll to 3D Comparator
+    document.querySelectorAll(".era-card[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [a, b] = btn.dataset.preset.split("|");
+        setPair(a, b, true);
+      });
+    });
+
+    selA.addEventListener("change", () => setPair(selA.value, state.modelB, false));
+    selB.addEventListener("change", () => setPair(state.modelA, selB.value, false));
+    document.getElementById("btn-swap").addEventListener("click", () => setPair(state.modelB, state.modelA, false));
+
+    let rebuildThreeScene = () => {};
+
+    function setPair(a, b, scrollTo3D = false) {
+      state.modelA = a;
+      state.modelB = b;
+      selA.value = a;
+      selB.value = b;
+      state.selectedMeta = null;
+      renderPresets();
+      renderLineageMatrix();
+      renderCompareHUD();
+      rebuildThreeScene();
+      if (scrollTo3D) {
+        document.getElementById("sec-3d").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function renderCompareHUD() {
+      const mA = MODEL_MAP[state.modelA];
+      const mB = MODEL_MAP[state.modelB];
+
+      // Floating tower overlays
+      const buildFloat = (tag, m) => `
+        <div class="tfl-name font-mono">[${tag}] ${m.slug}</div>
+        <div class="tfl-sub font-mono">
+          ${m.generation} · ${m.track} · ${m.layers.total}L (${m.layers.hybrid_ratio})<br/>
+          总参 <strong>${fmtB3(m.parameters.hf_safetensors_total)}</strong> · 激活 <strong>${m.parameters.active_text_no_embed_B.toFixed(2)}B</strong><br/>
+          KV <strong>${fmtKiB(m.kv_and_state_memory.total_per_token_bytes_bf16)} KiB/tok</strong> · 原生 <strong>${fmtCtx(m.dimensions.max_position_embeddings)}</strong>
+        </div>`;
+      document.getElementById("float-a").innerHTML = buildFloat("A", mA);
+      document.getElementById("float-b").innerHTML = buildFloat("B", mB);
+
+      // Head-to-head delta KPIs
+      const kvA = mA.kv_and_state_memory.total_per_token_bytes_bf16;
+      const kvB = mB.kv_and_state_memory.total_per_token_bytes_bf16;
+      const kvRatio = kvA / kvB;
+      const kvRatioStr = Math.abs(kvRatio - 1) < 0.005 ? "1.00× (持平)" : kvRatio > 1 ? `B 节省 ${kvRatio.toFixed(2)}× KV` : `A 节省 ${(1 / kvRatio).toFixed(2)}× KV`;
+
+      const totRatio = mB.parameters.hf_safetensors_total / mA.parameters.hf_safetensors_total;
+      const actRatio = mB.parameters.active_text_no_embed / mA.parameters.active_text_no_embed;
+      const mem1mA = mA.kv_and_state_memory.context_1m_1048576_GiB.bf16_kv_fp32_ssm;
+      const mem1mB = mB.kv_and_state_memory.context_1m_1048576_GiB.bf16_kv_fp32_ssm;
+
+      document.getElementById("delta-grid").innerHTML = `
+        <div class="delta-card">
+          <div class="delta-k">HF Safetensors 总参</div>
+          <div class="delta-vals">
+            <span class="delta-a">A: ${fmtB3(mA.parameters.hf_safetensors_total)}</span>
+            <span class="delta-b">B: ${fmtB3(mB.parameters.hf_safetensors_total)}</span>
+          </div>
+          <div class="delta-ratio">B / A = ${totRatio.toFixed(2)}×</div>
+        </div>
+        <div class="delta-card">
+          <div class="delta-k">单步激活参 (不含词表)</div>
+          <div class="delta-vals">
+            <span class="delta-a">A: ${mA.parameters.active_text_no_embed_B.toFixed(2)}B (${mA.parameters.active_ratio_of_core_pct}%)</span>
+            <span class="delta-b">B: ${mB.parameters.active_text_no_embed_B.toFixed(2)}B (${mB.parameters.active_ratio_of_core_pct}%)</span>
+          </div>
+          <div class="delta-ratio">B / A = ${actRatio.toFixed(2)}×</div>
+        </div>
+        <div class="delta-card">
+          <div class="delta-k">KV + QSA Indexer (BF16)</div>
+          <div class="delta-vals">
+            <span class="delta-a">A: ${fmtKiB(kvA)} KiB/tok</span>
+            <span class="delta-b">B: ${fmtKiB(kvB)} KiB/tok</span>
+          </div>
+          <div class="delta-ratio">${kvRatioStr}</div>
+        </div>
+        <div class="delta-card">
+          <div class="delta-k">1M 上下文显存 (BF16+SSM)</div>
+          <div class="delta-vals">
+            <span class="delta-a">A: ${mem1mA.toFixed(2)} GiB</span>
+            <span class="delta-b">B: ${mem1mB.toFixed(2)} GiB</span>
+          </div>
+          <div class="delta-ratio">O(1) SSM: ${mA.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm} vs ${mB.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm} MiB</div>
+        </div>`;
+
+      // Architectural diff bullets
+      const bullets = [];
+      bullets.push(`<strong>注意力机制：</strong>A 采用 <code>${mA.attention_mechanism}</code>；B 采用 <code>${mB.attention_mechanism}</code>。`);
+      bullets.push(`<strong>隐藏维度与头设计：</strong>A 为 <code>d=${mA.dimensions.hidden_size}, ${mA.dimensions.num_attention_heads}Q/${mA.dimensions.num_key_value_heads}KV, hd=${mA.dimensions.head_dim}</code>（RoPE ${Math.round(mA.dimensions.partial_rotary_factor * 100)}%）；B 为 <code>d=${mB.dimensions.hidden_size}, ${mB.dimensions.num_attention_heads}Q/${mB.dimensions.num_key_value_heads}KV, hd=${mB.dimensions.head_dim}</code>（RoPE ${Math.round(mB.dimensions.partial_rotary_factor * 100)}%）。`);
+      const moeDesc = m => m.moe ? `${m.moe.num_experts}E Top-${m.moe.num_experts_per_tok} (d_ff=${m.moe.moe_intermediate_size}${m.moe.has_shared_expert ? ` + 共享 ${m.moe.shared_expert_intermediate_size}` : ", 无共享"})` : `Dense SwiGLU (d_ff=${m.dimensions.intermediate_size})`;
+      bullets.push(`<strong>FFN / MoE：</strong>A 为 ${moeDesc(mA)}；B 为 ${moeDesc(mB)}。`);
+
+      const featTags = m => {
+        const t = [];
+        if (m.dimensions.qk_norm) t.push("QK-Norm");
+        if (m.dimensions.qkv_bias) t.push("QKV-Bias");
+        if (m.dimensions.attn_output_gate) t.push(`Output-Gate(${m.dimensions.output_gate_type})`);
+        if (m.vision_encoder) t.push(`27L ViT(${m.vision_encoder.params_M.toFixed(1)}M)`);
+        if (m.qsa_sparse_attention) t.push(`QSA(budget=${m.qsa_sparse_attention.indexer_budget})`);
+        if (m.hyper_connections) t.push(`HC×${m.hyper_connections.hc_count}(r=${m.hyper_connections.hc_lowrank})`);
+        if (m.ngram_ple) t.push(`L2 PLE(${(m.ngram_ple.ple_table_params / 1e9).toFixed(2)}B)`);
+        if (m.layers.mtp_layers) t.push(`MTP(${(m.parameters.breakdown.mtp_module / 1e9).toFixed(2)}B)`);
+        return t.join(" · ");
+      };
+      bullets.push(`<strong>特性对比：</strong>A = ${featTags(mA)}；B = ${featTags(mB)}。`);
+      document.getElementById("diff-bullets").innerHTML = bullets.map(b => `<li>${b}</li>`).join("");
+
+      // Reset default inspector preview to highlight PLE or standout feature of Model B
+      if (mB.ngram_ple) {
+        updateLayerInspector({
+          side: "B", model: mB, kind: "ple", layerIdx: 2
+        });
+      } else {
+        updateLayerInspector({
+          side: "B", model: mB, kind: "attn", layerIdx: mB.layers.total - 1
+        });
+      }
+    }
+
+    function updateLayerInspector(meta) {
+      if (!meta) return;
+      state.selectedMeta = meta;
+      const m = meta.model;
+      const d = m.dimensions;
+      const ey = document.getElementById("insp-eyebrow");
+      const bd = document.getElementById("insp-badge");
+      const ti = document.getElementById("insp-title");
+      const ds = document.getElementById("insp-desc");
+      const gr = document.getElementById("insp-kv-grid");
+
+      ey.textContent = `TOWER ${meta.side} · ${m.slug}`;
+      let kvRows = [];
+
+      if (meta.kind === "ple" && m.ngram_ple) {
+        const ple = m.ngram_ple;
+        bd.textContent = "Layer-2 N-gram PLE";
+        bd.className = "badge b-gold font-mono";
+        ti.textContent = `Layer 2 · 可卸载 N-gram PLE 记忆巨表 (${(ple.ple_table_params / 1e9).toFixed(3)}B)`;
+        ds.textContent = `挂载于第 2 层的条件记忆表：利用 ${ple.ngram_size}-gram × ${ple.heads_per_ngram} 质数哈希头直接查表（${ple.split_ngram_parts} 分片），单 Token 仅做 O(1) 访存且零矩阵乘 FLOPs，推理时可完全卸载到 Host DRAM / NVMe SSD。`;
+        kvRows = [
+          ["PLE 词表规模", fmtInt(ple.ngram_vocab_size_base) + " 行"],
+          ["嵌入维度", ple.ple_embed_dim + "d (BF16)"],
+          ["PLE 表精确参数", fmtInt(ple.ple_table_params)],
+          ["PLE 投影参数", fmtInt(ple.ple_proj_params)],
+          ["哈希配置", `${ple.ngram_size}-gram × ${ple.heads_per_ngram} 头`],
+          ["分片 / 元数据", `${ple.split_ngram_parts} 分片 + ${m.parameters.breakdown.ple_metadata_i64} I64`]
+        ];
+      } else if (meta.kind === "vit" && m.vision_encoder) {
+        const v = m.vision_encoder;
+        bd.textContent = "Early-Fusion ViT";
+        bd.className = "badge b-cyan font-mono";
+        ti.textContent = `${v.depth}L 原生早融合视觉编码器 (${v.params_M.toFixed(2)}M)`;
+        ds.textContent = `直接将图像 Patch (${v.patch_size}×${v.patch_size}) 经 ${v.depth} 层 ViT 编码并通过 ${v.spatial_merge_size}×${v.spatial_merge_size} 空间合并映射到文本隐空间 d=${v.out_hidden_size}，与文本 Token 同序列进入主干。`;
+        kvRows = [
+          ["ViT 深度 / 维度", `${v.depth}L · d=${v.hidden_size}`],
+          ["注意力头 / MLP", `${v.num_heads}H · d_ff=${v.intermediate_size}`],
+          ["Patch / Merge", `${v.patch_size}px · ${v.spatial_merge_size}×${v.spatial_merge_size}`],
+          ["输出对齐维度", `${v.out_hidden_size}d`],
+          ["精确参数量", fmtInt(v.params)],
+          ["占总参比例", `${((v.params / m.parameters.hf_safetensors_total) * 100).toFixed(2)}%`]
+        ];
+      } else if (meta.kind === "mtp") {
+        bd.textContent = "MTP Speculative Head";
+        bd.className = "badge b-amber font-mono";
+        ti.textContent = `Multi-Token Prediction 投机预测头 (${fmtB3(m.parameters.breakdown.mtp_module)})`;
+        ds.textContent = `含 ${m.layers.mtp_layers} 层独立 MTP Transformer/MoE 预测模块，支持推理期并行草拟多 Token 并在主干一次性校验，显著提升低 Batch Agent/Coding 生成吞吐。`;
+        kvRows = [
+          ["MTP 层数", `${m.layers.mtp_layers} 层`],
+          ["MTP 精确参数", fmtInt(m.parameters.breakdown.mtp_module)],
+          ["占总参比例", `${((m.parameters.breakdown.mtp_module / m.parameters.hf_safetensors_total) * 100).toFixed(2)}%`],
+          ["主干隐维 / 词表", `d=${d.hidden_size} · V=${fmtInt(d.vocab_size)}`]
+        ];
+      } else if (meta.kind === "hc" && m.hyper_connections) {
+        const hc = m.hyper_connections;
+        bd.textContent = `Hyper-Connections ×${hc.hc_count}`;
+        bd.className = "badge b-green font-mono";
+        ti.textContent = `4 流门控残差超连接 (hc_count=${hc.hc_count}, lowrank=${hc.hc_lowrank})`;
+        ds.textContent = `将传统单流残差扩展为 ${hc.hc_count} 条并行残差通道，每层通过低秩投影 (rank=${hc.hc_lowrank}) 动态混合多流信息，在不增加注意力 KV 的前提下显著提升深层表征容量。`;
+        kvRows = [
+          ["并行残差流数", `${hc.hc_count} 条`],
+          ["低秩混合秩", `rank = ${hc.hc_lowrank}`],
+          ["Norms + HC 总参", fmtInt(m.parameters.breakdown.norms_or_hyper_connections)],
+          ["全网层数", `${m.layers.total}L 贯穿`]
+        ];
+      } else if (meta.kind === "embed" || meta.kind === "lm_head") {
+        const isEmb = meta.kind === "embed";
+        bd.textContent = isEmb ? "Embed Tokens" : "LM Head";
+        bd.className = "badge font-mono";
+        ti.textContent = isEmb ? `词表嵌入层 Embed Tokens (${fmtB3(m.parameters.breakdown.embed_tokens)})` : `输出词表投影 LM Head (${fmtB3(m.parameters.breakdown.lm_head)})`;
+        ds.textContent = `词表大小 ${fmtInt(d.vocab_size)} × 隐藏维度 ${d.hidden_size}，tie_word_embeddings = ${d.tie_word_embeddings}（独立解绑权重）。`;
+        kvRows = [
+          ["张量形状", `[${fmtInt(d.vocab_size)}, ${d.hidden_size}]`],
+          ["精确参数量", fmtInt(isEmb ? m.parameters.breakdown.embed_tokens : m.parameters.breakdown.lm_head)],
+          ["原生最大上下文", `${fmtInt(d.max_position_embeddings)} (${fmtCtx(d.max_position_embeddings)})`],
+          ["RoPE Base θ", fmtInt(d.rope_theta)]
+        ];
+      } else {
+        // Layer-specific attn or ffn
+        const idx = meta.layerIdx ?? 0;
+        const lin = isLinearLayer(m, idx);
+        const isQsa = !lin && !!m.qsa_sparse_attention;
+        if (meta.kind === "ffn") {
+          bd.textContent = m.moe ? `Layer ${idx} · MoE FFN` : `Layer ${idx} · Dense FFN`;
+          bd.className = "badge b-orange font-mono";
+          const perLayerFfn = m.parameters.breakdown.ffn_or_moe_all_layers / m.layers.total;
+          ti.textContent = m.moe
+            ? `L${idx} · ${m.moe.num_experts} 专家 MoE (Top-${m.moe.num_experts_per_tok}${m.moe.has_shared_expert ? " + 1 Shared" : ""})`
+            : `L${idx} · Dense SwiGLU FFN (d_ff=${fmtInt(d.intermediate_size)})`;
+          ds.textContent = m.moe
+            ? `本层共 ${m.moe.num_experts} 个路由专家（单专家 d_ff=${m.moe.moe_intermediate_size}），每 Token 仅路由激活 ${m.moe.num_experts_per_tok} 个（稀疏比 ${m.moe.sparsity_ratio_total_over_active_experts}:1）${m.moe.has_shared_expert ? `并叠加 1 个常驻共享专家 (d_ff=${m.moe.shared_expert_intermediate_size})` : "，无共享专家"}。`
+            : `标准 Dense SwiGLU 三矩阵（gate/up/down），单层 FFN 均摊 ${fmtB3(perLayerFfn)} 参数，100% 稠密激活。`;
+          kvRows = [
+            ["单层 FFN/MoE 均参", fmtB3(perLayerFfn)],
+            ["全网 FFN/MoE 总参", fmtB3(m.parameters.breakdown.ffn_or_moe_all_layers)],
+            ["隐维 d_model", String(d.hidden_size)],
+            ["专家/中间维", m.moe ? `${m.moe.num_experts}E×${m.moe.moe_intermediate_size}` : String(d.intermediate_size)]
+          ];
+        } else {
+          // Attention block
+          if (lin) {
+            const la = m.linear_attention;
+            const ssmPerLayerMiB = (m.kv_and_state_memory.linear_state_breakdown_bytes.ssm_matrix_fp32 / m.layers.linear_attention) / 1048576;
+            bd.textContent = `L${idx} · Gated DeltaNet`;
+            bd.className = "badge b-teal font-mono";
+            ti.textContent = `Layer ${idx} · Gated DeltaNet 线性注意力（0 B/tok KV）`;
+            ds.textContent = `3:1 混合架构中的线性层（占全网 75% 层数）：采用 ${la.key_heads}K×${la.key_head_dim} / ${la.value_heads}V×${la.value_head_dim} 递推状态矩阵与 Conv1D (k=${la.conv_kernel_dim})，无 O(S) KV Cache 增长！`;
+            kvRows = [
+              ["本层 KV Cache", "0 B/tok (免 KV!)"],
+              ["本层 FP32 SSM 状态", `${ssmPerLayerMiB.toFixed(2)} MiB (O(1))`],
+              ["Key / Value 头", `${la.key_heads}K×${la.key_head_dim} · ${la.value_heads}V×${la.value_head_dim}`],
+              ["Conv1D / SSM 精度", `k=${la.conv_kernel_dim} · ${la.ssm_dtype}`]
+            ];
+          } else if (isQsa) {
+            const qsa = m.qsa_sparse_attention;
+            const layerKvB = m.kv_and_state_memory.kv_bytes_per_token_bf16 / m.layers.full_attention;
+            const layerIdxB = m.kv_and_state_memory.qsa_indexer_bytes_per_token_bf16 / m.layers.full_attention;
+            bd.textContent = `L${idx} · QSA Sparse`;
+            bd.className = "badge b-purple font-mono";
+            ti.textContent = `Layer ${idx} · QSA 稀疏全局注意力 (Budget = ${qsa.indexer_budget})`;
+            ds.textContent = `每 4 层出现 1 次的全局锚点层：通过 ${qsa.indexer_compress_ratio}:1 压缩索引器（${qsa.indexer_n_heads}Q/${qsa.indexer_kv_heads}KV×${qsa.indexer_head_dim}）动态筛选 Top-${qsa.indexer_budget} 历史 Token，将 1M 上下文解码读取锁定为常数级！`;
+            kvRows = [
+              ["本层主 KV (BF16)", `${(layerKvB / 1024).toFixed(2)} KiB/tok`],
+              ["本层索引器 KV", `${layerIdxB.toFixed(0)} B/tok (${qsa.indexer_compress_ratio}:1 压缩)`],
+              ["解码 KV 读上界", `≤ ${qsa.indexer_budget} tokens`],
+              ["Q / KV / hd", `${d.num_attention_heads}Q / ${d.num_key_value_heads}KV × ${d.head_dim}d (RoPE ${Math.round(d.partial_rotary_factor * 100)}%)`]
+            ];
+          } else {
+            const layerKvB = m.kv_and_state_memory.kv_bytes_per_token_bf16 / m.layers.full_attention;
+            bd.textContent = `L${idx} · Full GQA`;
+            bd.className = "badge b-blue font-mono";
+            ti.textContent = `Layer ${idx} · ${d.attn_output_gate ? `门控全注意力 (${d.output_gate_type})` : d.qk_norm ? "Full GQA + QK-Norm" : "Full GQA + QKV-Bias"}`;
+            ds.textContent = `全局注意力层：${d.num_attention_heads} Query 头共享 ${d.num_key_value_heads} KV 头（GQA ${d.gqa_ratio}:1，head_dim=${d.head_dim}），QK-Norm=${d.qk_norm}，QKV-Bias=${d.qkv_bias}，部分旋转 RoPE=${Math.round(d.partial_rotary_factor * 100)}%。`;
+            kvRows = [
+              ["本层 KV (BF16)", `${(layerKvB / 1024).toFixed(2)} KiB/tok`],
+              ["全网此类层数", `${m.layers.full_attention} / ${m.layers.total} 层`],
+              ["Q / KV / hd", `${d.num_attention_heads}Q / ${d.num_key_value_heads}KV × ${d.head_dim}d`],
+              ["门控 / 偏置", `${d.attn_output_gate ? d.output_gate_type + " Gate" : "无输出门"} · Bias=${d.qkv_bias}`]
+            ];
+          }
+        }
+      }
+
+      gr.innerHTML = kvRows.map(([k, v]) => `
+        <div class="insp-kv-row"><span class="insp-kv-lbl">${k}</span><span class="insp-kv-val">${v}</span></div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 4. KV CACHE COLLAPSE & MEMORY SCALING LAB
+    // =========================================================================
+    const kvCtxSlider = document.getElementById("kv-ctx-slider");
+    const kvCtxLabel = document.getElementById("kv-ctx-label");
+    const kvIncludeSsm = document.getElementById("kv-include-ssm");
+
+    function computeMemoryGiB(m, tokens, prec, includeSsm) {
+      const kv = m.kv_and_state_memory;
+      const attnB = prec === "bf16" ? kv.kv_bytes_per_token_bf16 : kv.kv_bytes_per_token_fp8;
+      const idxB = prec === "bf16" ? kv.qsa_indexer_bytes_per_token_bf16 : kv.qsa_indexer_bytes_per_token_fp8;
+      const attnGiB = (attnB * tokens) / (1024 ** 3);
+      const idxGiB = (idxB * tokens) / (1024 ** 3);
+      const ssmGiB = includeSsm ? kv.linear_recurrent_state_MiB_fp32_ssm / 1024 : 0;
+      return { attnGiB, idxGiB, ssmGiB, totalGiB: attnGiB + idxGiB + ssmGiB, perTokB: attnB + idxB };
+    }
+
+    function renderKVLab() {
+      const step = CTX_STEPS[state.kvCtxIdx];
+      kvCtxLabel.textContent = `${step.label} (${fmtInt(step.tokens)})`;
+      document.getElementById("curve-prec-tag").textContent = state.kvPrec.toUpperCase() + (state.kvIncludeSsm ? " + FP32 SSM" : " KV Only");
+
+      // Sync quick buttons
+      document.querySelectorAll("#kv-ctx-presets .seg-btn").forEach(b => b.classList.toggle("active", +b.dataset.ctxIdx === state.kvCtxIdx));
+
+      const filtered = MODELS.filter(m => state.kvTrack === "all" || m.track === state.kvTrack);
+      const rows = filtered.map(m => ({ m, mem: computeMemoryGiB(m, step.tokens, state.kvPrec, state.kvIncludeSsm) }));
+      const maxGiB = Math.max(...rows.map(r => r.mem.totalGiB), 1);
+
+      const listEl = document.getElementById("kv-bar-list");
+      listEl.innerHTML = rows.map(({ m, mem }) => {
+        const wAttn = (mem.attnGiB / maxGiB) * 100;
+        const wIdx = (mem.idxGiB / maxGiB) * 100;
+        const wSsm = (mem.ssmGiB / maxGiB) * 100;
+        const isQsa = !!m.qsa_sparse_attention;
+        const isLin = m.layers.linear_attention > 0;
+        const mainColor = isQsa ? "var(--c-qsa)" : isLin ? "var(--c-linear)" : "var(--c-full)";
+        const shortName = m.slug.replace("-Instruct", "");
+        return `<div class="kv-bar-row">
+          <div>
+            <div style="font-size:12.2px;font-weight:800;display:flex;align-items:center;gap:5px;">
+              <span>${shortName}</span>
+              <span class="badge ${m.track === "Dense" ? "b-blue" : "b-orange"}" style="font-size:9.8px;padding:0 5px;">${m.track}</span>
+            </div>
+            <div class="font-mono" style="font-size:10.6px;color:var(--muted);">
+              ${fmtKiB(mem.perTokB)} KiB/tok${isQsa ? " · QSA≤2048" : ""}
+            </div>
+          </div>
+          <div class="kv-track-bg" title="Attn KV: ${mem.attnGiB.toFixed(3)} GiB | QSA Idx: ${mem.idxGiB.toFixed(3)} GiB | O(1) SSM: ${mem.ssmGiB.toFixed(3)} GiB">
+            <div class="kv-seg" style="width:${wAttn.toFixed(2)}%;background:${mainColor};"></div>
+            <div class="kv-seg" style="width:${wIdx.toFixed(2)}%;background:#a855f7;"></div>
+            <div class="kv-seg" style="width:${Math.max(wSsm, mem.ssmGiB > 0 ? 0.8 : 0).toFixed(2)}%;background:#14b8a6;opacity:0.85;"></div>
+          </div>
+          <div class="font-mono" style="text-align:right;">
+            <div style="font-size:12.8px;font-weight:800;color:var(--text);">${mem.totalGiB >= 10 ? mem.totalGiB.toFixed(1) : mem.totalGiB.toFixed(2)} GiB</div>
+            <div style="font-size:10.3px;color:var(--muted);">${m.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm > 0 ? `+${m.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm}M SSM` : "纯 KV (0 SSM)"}</div>
+          </div>
+        </div>`;
+      }).join("");
+
+      renderKVCurveSVG();
+      renderSSMStateBars();
+    }
+
+    function renderKVCurveSVG() {
+      const svg = document.getElementById("kv-curve-svg");
+      const curveSlugs = [
+        { slug: "Qwen2.5-72B-Instruct", color: "#2563eb", lbl: "Q2.5-72B" },
+        { slug: "Qwen3-32B", color: "#0ea5e9", lbl: "Q3-32B" },
+        { slug: "Qwen3-235B-A22B", color: "#ea580c", lbl: "Q3-235B" },
+        { slug: "Qwen3.8-2.4T-A95B", color: "#f59e0b", lbl: "Q3.8-2.4T" },
+        { slug: "Qwen3.5-27B", color: "#0d9488", lbl: "Q3.5/3.8-27B" },
+        { slug: "Qwen3.5-397B-A17B", color: "#10b981", lbl: "Q3.5-397B" },
+        { slug: "Qwen4-35B-A3B", color: "#7c3aed", lbl: "Qwen4-35B" }
+      ];
+      const padL = 48, padR = 96, padT = 18, padB = 30, W = 560, H = 275;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxY = state.kvPrec === "bf16" ? 340 : 175;
+      const xOf = i => padL + (i / (CTX_STEPS.length - 1)) * plotW;
+      const yOf = v => padT + plotH - Math.min(v / maxY, 1) * plotH;
+
+      let out = "";
+      // Horizontal grid lines
+      for (let g = 0; g <= 4; g++) {
+        const val = (maxY / 4) * g;
+        const y = yOf(val);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+        out += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--muted)" class="font-mono">${Math.round(val)}G</text>`;
+      }
+      // X axis labels
+      CTX_STEPS.forEach((s, i) => {
+        const x = xOf(i);
+        out += `<text x="${x}" y="${H - 10}" text-anchor="middle" font-size="10.5" font-weight="${i === state.kvCtxIdx ? "800" : "500"}" fill="${i === state.kvCtxIdx ? "var(--brand)" : "var(--muted)"}" class="font-mono">${s.label}</text>`;
+      });
+
+      // Active crosshair
+      const cx = xOf(state.kvCtxIdx);
+      out += `<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="var(--brand)" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.75"/>`;
+
+      // Lines
+      curveSlugs.forEach((item, idx) => {
+        const m = MODEL_MAP[item.slug];
+        const pts = CTX_STEPS.map((s, i) => {
+          const mem = computeMemoryGiB(m, s.tokens, state.kvPrec, state.kvIncludeSsm).totalGiB;
+          return [xOf(i), yOf(mem), mem];
+        });
+        const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+        out += `<path d="${pathD}" fill="none" stroke="${item.color}" stroke-width="${item.slug === "Qwen4-35B-A3B" ? 2.8 : 2}" opacity="0.92"/>`;
+        const cur = pts[state.kvCtxIdx];
+        out += `<circle cx="${cur[0].toFixed(1)}" cy="${cur[1].toFixed(1)}" r="3.8" fill="${item.color}" stroke="var(--surface)" stroke-width="1.4"/>`;
+        const last = pts[pts.length - 1];
+        const yOff = idx === 5 ? -4 : idx === 6 ? 7 : 3;
+        out += `<text x="${(last[0] + 6).toFixed(1)}" y="${(last[1] + yOff).toFixed(1)}" font-size="10" font-weight="700" fill="${item.color}" class="font-mono">${item.lbl}</text>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function renderSSMStateBars() {
+      const hybridModels = MODELS.filter(m => m.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm > 0);
+      const maxMib = Math.max(...hybridModels.map(m => m.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm));
+      document.getElementById("ssm-state-bars").innerHTML = hybridModels.map(m => {
+        const mib = m.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm;
+        const pct = (mib / maxMib) * 100;
+        const bd = m.kv_and_state_memory.linear_state_breakdown_bytes;
+        const ssmM = (bd.ssm_matrix_fp32 / 1048576).toFixed(1);
+        const convM = ((bd.conv1d_bf16 + bd.ple_conv1d_bf16) / 1048576).toFixed(1);
+        return `<div style="display:grid;grid-template-columns:138px minmax(0,1fr) 86px;align-items:center;gap:8px;font-size:11.5px;">
+          <span class="font-mono" style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.slug.replace("-Instruct", "")}</span>
+          <div style="height:12px;border-radius:4px;background:var(--surface-3);overflow:hidden;" title="FP32 SSM: ${ssmM} MiB + Conv1D: ${convM} MiB">
+            <div style="width:${pct.toFixed(1)}%;height:100%;background:linear-gradient(90deg, #0d9488, #2dd4bf);border-radius:4px;"></div>
+          </div>
+          <span class="font-mono" style="text-align:right;font-weight:700;color:var(--c-linear);">${mib.toFixed(2)} MiB</span>
+        </div>`;
+      }).join("");
+    }
+
+    kvCtxSlider.addEventListener("input", () => { state.kvCtxIdx = +kvCtxSlider.value; renderKVLab(); });
+    kvIncludeSsm.addEventListener("change", () => { state.kvIncludeSsm = kvIncludeSsm.checked; renderKVLab(); });
+    document.querySelectorAll("#kv-ctx-presets .seg-btn").forEach(b => b.addEventListener("click", () => {
+      state.kvCtxIdx = +b.dataset.ctxIdx;
+      kvCtxSlider.value = state.kvCtxIdx;
+      renderKVLab();
+    }));
+    document.querySelectorAll("#kv-prec-group .seg-btn").forEach(b => b.addEventListener("click", () => {
+      state.kvPrec = b.dataset.prec;
+      document.querySelectorAll("#kv-prec-group .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderKVLab();
+    }));
+    document.querySelectorAll("#kv-track-group .seg-btn").forEach(b => b.addEventListener("click", () => {
+      state.kvTrack = b.dataset.track;
+      document.querySelectorAll("#kv-track-group .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderKVLab();
+    }));
+
+    // =========================================================================
+    // 5. PARAMETER ANATOMY STACKED BREAKDOWN
+    // =========================================================================
+    const ANAT_SEGMENTS = [
+      { key: "emb", label: "Embed + LM Head", color: "#64748b", fn: bd => bd.embed_tokens + bd.lm_head },
+      { key: "attn", label: "Attention (All L)", color: "#2563eb", fn: bd => bd.attention_all_layers },
+      { key: "ffn", label: "FFN / MoE", color: "#ea580c", fn: bd => bd.ffn_or_moe_all_layers },
+      { key: "norm", label: "Norms / HC4", color: "#10b981", fn: bd => bd.norms_or_hyper_connections },
+      { key: "vit", label: "27L ViT", color: "#06b6d4", fn: bd => bd.vision_encoder },
+      { key: "ple", label: "L2 N-gram PLE", color: "#eab308", fn: bd => bd.ple_ngram_table + bd.ple_projections + bd.ple_metadata_i64 },
+      { key: "mtp", label: "MTP Module", color: "#f59e0b", fn: bd => bd.mtp_module }
+    ];
+
+    function renderAnatomy() {
+      const list = MODELS.filter(m => state.anatTrack === "all" || m.track === state.anatTrack);
+      const maxTot = Math.max(...list.map(m => m.parameters.hf_safetensors_total));
+      const maxLog = Math.log10(maxTot / 1e9);
+
+      const container = document.getElementById("anatomy-list");
+      container.innerHTML = list.map(m => {
+        const tot = m.parameters.hf_safetensors_total;
+        const bd = m.parameters.breakdown;
+        let barScalePct = 100;
+        if (state.anatMode === "linear") barScalePct = (tot / maxTot) * 100;
+        else if (state.anatMode === "log") barScalePct = (Math.log10(tot / 1e9) / maxLog) * 100;
+
+        const segsHtml = ANAT_SEGMENTS.map(s => {
+          const v = s.fn(bd);
+          if (v <= 0) return "";
+          const share = (v / tot) * barScalePct;
+          return `<div class="anat-seg" style="width:${Math.max(share, 0.35).toFixed(2)}%;background:${s.color};" title="${s.label}: ${fmtInt(v)} (${((v / tot) * 100).toFixed(2)}%)"></div>`;
+        }).join("");
+
+        const pleB = bd.ple_ngram_table / 1e9;
+        return `<div class="anat-row ${m.slug === state.anatSelected ? "selected" : ""}" data-anat-slug="${m.slug}">
+          <div>
+            <div style="font-size:12.2px;font-weight:800;">${m.slug.replace("-Instruct", "")}</div>
+            <div class="font-mono" style="font-size:10.5px;color:var(--muted);">
+              ${m.generation} · ${m.track}${pleB > 0 ? ` · PLE ${pleB.toFixed(1)}B` : ""}
+            </div>
+          </div>
+          <div class="anat-bar-bg">${segsHtml}</div>
+          <div class="font-mono" style="text-align:right;font-size:12px;">
+            <strong>${fmtB3(tot)}</strong>
+            <div style="font-size:10.3px;color:var(--muted);">Core ${m.parameters.core_llm_incl_vision_B.toFixed(2)}B · Act ${m.parameters.active_text_no_embed_B.toFixed(2)}B</div>
+          </div>
+        </div>`;
+      }).join("");
+
+      container.querySelectorAll(".anat-row").forEach(row => {
+        row.addEventListener("click", () => {
+          state.anatSelected = row.dataset.anatSlug;
+          renderAnatomy();
+        });
+      });
+
+      // Detailed breakdown panel
+      const sel = MODEL_MAP[state.anatSelected] || list[0];
+      const bd = sel.parameters.breakdown;
+      const tot = sel.parameters.hf_safetensors_total;
+      const detail = document.getElementById("anatomy-detail-box");
+      detail.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <strong class="font-mono" style="font-size:13.5px;">单参数级精确构成 · ${sel.slug} (${fmtInt(tot)} params · DIFF = 0)</strong>
+          <span class="badge b-green font-mono">${sel.parameters.official_active_label}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:8px;" class="font-mono">
+          ${ANAT_SEGMENTS.map(s => {
+            const v = s.fn(bd);
+            return `<div style="padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);border-top:3px solid ${s.color};">
+              <div style="font-size:10.8px;color:var(--muted);">${s.label}</div>
+              <div style="font-size:13px;font-weight:800;margin-top:2px;">${v > 0 ? fmtB3(v) : "0"}</div>
+              <div style="font-size:10.5px;color:var(--muted);">${fmtInt(v)} (${((v / tot) * 100).toFixed(2)}%)</div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    document.querySelectorAll("#anat-mode-group .seg-btn").forEach(b => b.addEventListener("click", () => {
+      state.anatMode = b.dataset.anatmode;
+      document.querySelectorAll("#anat-mode-group .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderAnatomy();
+    }));
+    document.querySelectorAll("#anat-track-group .seg-btn").forEach(b => b.addEventListener("click", () => {
+      state.anatTrack = b.dataset.anattrack;
+      document.querySelectorAll("#anat-track-group .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderAnatomy();
+    }));
+
+    // =========================================================================
+    // 6. COMPLETE 16-MODEL DIFF=0 AUDITED TABLE
+    // =========================================================================
+    function getSortVal(m, key) {
+      switch (key) {
+        case "generation_order": return m.generation_order * 100 + (m.track === "MoE" ? 1 : 0);
+        case "track": return m.track;
+        case "release_date": return m.release_date;
+        case "total_params": return m.parameters.hf_safetensors_total;
+        case "active_no_embed": return m.parameters.active_text_no_embed;
+        case "layers_total": return m.layers.total;
+        case "kv_bf16": return m.kv_and_state_memory.total_per_token_bytes_bf16;
+        case "ssm_mib": return m.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm;
+        case "ctx_1m": return m.kv_and_state_memory.context_1m_1048576_GiB.bf16_kv_fp32_ssm;
+        case "max_ctx": return m.dimensions.max_position_embeddings;
+        default: return m.generation_order;
+      }
+    }
+
+    function renderAuditTable() {
+      const q = state.tableSearch.trim().toLowerCase();
+      let list = MODELS.filter(m => {
+        if (state.tableFilter === "Dense" && m.track !== "Dense") return false;
+        if (state.tableFilter === "MoE" && m.track !== "MoE") return false;
+        if (state.tableFilter === "mm" && !m.multimodal) return false;
+        if (state.tableFilter === "ple" && !m.ngram_ple) return false;
+        if (q) {
+          const hay = `${m.slug} ${m.generation} ${m.track} ${m.architecture_class} ${m.attention_mechanism} ${m.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        const va = getSortVal(a, state.tableSortKey);
+        const vb = getSortVal(b, state.tableSortKey);
+        const cmp = typeof va === "string" ? va.localeCompare(vb) : va - vb;
+        return state.tableSortAsc ? cmp : -cmp;
+      });
+
+      document.getElementById("table-count-lbl").textContent = `显示 ${list.length} / ${MODELS.length} 模型`;
+
+      const tbody = document.getElementById("audit-tbody");
+      tbody.innerHTML = list.map(m => {
+        const p = m.parameters;
+        const d = m.dimensions;
+        const kv = m.kv_and_state_memory;
+        const specs = [];
+        if (m.multimodal) specs.push(`<span class="badge b-cyan">ViT</span>`);
+        if (m.layers.mtp_layers > 0) specs.push(`<span class="badge b-amber">MTP</span>`);
+        if (m.qsa_sparse_attention) specs.push(`<span class="badge b-purple">QSA</span>`);
+        if (m.hyper_connections) specs.push(`<span class="badge b-green">HC4</span>`);
+        if (m.ngram_ple) specs.push(`<span class="badge b-gold">PLE ${(m.ngram_ple.ple_table_params / 1e9).toFixed(1)}B</span>`);
+        if (!specs.length) specs.push(`<span style="color:var(--muted);">纯文本主干</span>`);
+
+        const dimMoE = m.moe
+          ? `d=${d.hidden_size} · ${m.moe.num_experts}E Top-${m.moe.num_experts_per_tok}${m.moe.has_shared_expert ? "+S" : ""}`
+          : `d=${d.hidden_size} · d_ff=${d.intermediate_size}`;
+
+        return `<tr>
+          <td>
+            <div style="font-weight:800;color:var(--text);">${m.slug}</div>
+            <div class="font-mono" style="font-size:10.6px;color:var(--muted);">${m.generation} · ${m.architecture_class}</div>
+          </td>
+          <td><span class="badge ${m.track === "Dense" ? "b-blue" : "b-orange"}">${m.track}</span></td>
+          <td class="font-mono">${m.release_date}</td>
+          <td class="font-mono">
+            <strong>${fmtB3(p.hf_safetensors_total)}</strong>
+            <div style="font-size:10.3px;color:var(--c-hc);">${fmtInt(p.hf_safetensors_total)} · DIFF=0 ✓</div>
+          </td>
+          <td class="font-mono">
+            <strong>${p.active_text_no_embed_B.toFixed(2)}B</strong> / ${p.active_text_with_embed_B.toFixed(2)}B
+            <div style="font-size:10.3px;color:var(--muted);">占核心 ${p.active_ratio_of_core_pct}%</div>
+          </td>
+          <td class="font-mono">
+            <strong>${m.layers.total}L</strong> (${m.layers.hybrid_ratio})
+            <div style="font-size:10.3px;color:var(--muted);">${m.layers.linear_attention} Lin + ${m.layers.full_attention} ${m.qsa_sparse_attention ? "QSA" : "Full"}</div>
+          </td>
+          <td class="font-mono" style="font-size:11.4px;">${dimMoE}<div style="font-size:10.3px;color:var(--muted);">${d.num_attention_heads}Q/${d.num_key_value_heads}KV×${d.head_dim}d</div></td>
+          <td class="font-mono"><strong>${fmtKiB(kv.total_per_token_bytes_bf16)}</strong><div style="font-size:10.3px;color:var(--muted);">FP8: ${fmtKiB(kv.total_per_token_bytes_fp8)}</div></td>
+          <td class="font-mono">${kv.linear_recurrent_state_MiB_fp32_ssm > 0 ? `<strong style="color:var(--c-linear);">${kv.linear_recurrent_state_MiB_fp32_ssm}</strong>` : "0"}</td>
+          <td class="font-mono"><strong>${kv.context_1m_1048576_GiB.bf16_kv_fp32_ssm.toFixed(2)}</strong></td>
+          <td class="font-mono"><strong>${fmtCtx(d.max_position_embeddings)}</strong></td>
+          <td><div style="display:flex;flex-wrap:wrap;gap:4px;">${specs.join("")}</div></td>
+          <td>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-sm" data-set-a="${m.slug}" style="padding:3px 7px;">设 A</button>
+              <button type="button" class="btn btn-sm" data-set-b="${m.slug}" style="padding:3px 7px;">设 B</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll("[data-set-a]").forEach(btn => btn.addEventListener("click", () => setPair(btn.dataset.setA, state.modelB, true)));
+      tbody.querySelectorAll("[data-set-b]").forEach(btn => btn.addEventListener("click", () => setPair(state.modelA, btn.dataset.setB, true)));
+    }
+
+    document.getElementById("table-search").addEventListener("input", e => { state.tableSearch = e.target.value; renderAuditTable(); });
+    document.querySelectorAll("#table-filter-group .seg-btn").forEach(b => b.addEventListener("click", () => {
+      state.tableFilter = b.dataset.tfilter;
+      document.querySelectorAll("#table-filter-group .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderAuditTable();
+    }));
+    document.querySelectorAll(".audit-table th[data-sort]").forEach(th => th.addEventListener("click", () => {
+      const k = th.dataset.sort;
+      if (state.tableSortKey === k) state.tableSortAsc = !state.tableSortAsc;
+      else { state.tableSortKey = k; state.tableSortAsc = true; }
+      renderAuditTable();
+    }));
+
+    document.getElementById("closed-refs-grid").innerHTML = CLOSED_REFS.map(r => `
+      <div class="closed-card">
+        <div style="font-weight:800;color:var(--text);">${r.name}</div>
+        <div class="font-mono" style="font-size:11px;color:var(--c-mtp);margin:2px 0 4px;">${r.generation} · ${r.track}</div>
+        <div style="color:var(--muted);line-height:1.48;">${r.status}</div>
+      </div>
+    `).join("");
+
+    // =========================================================================
+    // 7. THREE.JS DUAL-TOWER 3D ENGINE (GRACEFUL ERROR HANDLING)
+    // =========================================================================
+    async function initThreeEngine() {
+      const stageEl = document.getElementById("three-stage");
+      const canvas = document.getElementById("three-canvas");
+      const hoverTip = document.getElementById("hover-tip");
+      const fallbackEl = document.getElementById("webgl-fallback");
+      const fallbackMsg = document.getElementById("webgl-fallback-msg");
+
+      let THREE, OrbitControls;
+      try {
+        THREE = await import("three");
+        ({ OrbitControls } = await import("three/addons/controls/OrbitControls.js"));
+      } catch (err) {
+        fallbackEl.classList.remove("hidden");
+        fallbackMsg.textContent = `无法加载 Three.js CDN (${err.message || err})。请联网访问，或继续使用右侧完整数据对比面板与下方交互图表。`;
+        return;
+      }
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+      } catch (err) {
+        fallbackEl.classList.remove("hidden");
+        fallbackMsg.textContent = `当前浏览器或 GPU 环境不支持 WebGL 渲染 (${err.message || err})。`;
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, stageEl.clientWidth / stageEl.clientHeight, 0.1, 220);
+      camera.position.set(0, 14.5, 31);
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.minDistance = 8;
+      controls.maxDistance = 85;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.target.set(0, 8.5, 0);
+
+      // Lighting rig
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+      dirLight.position.set(16, 28, 22);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+      scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.65);
+      rimLight.position.set(-18, 16, -14);
+      scene.add(rimLight);
+
+      // Museum Floor Grid
+      let floorGrid = null;
+      const floorPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(120, 120),
+        new THREE.MeshStandardMaterial({ color: 0xeef2f7, roughness: 0.92, metalness: 0.05 })
+      );
+      floorPlane.rotation.x = -Math.PI / 2;
+      floorPlane.position.y = -0.02;
+      floorPlane.receiveShadow = true;
+      scene.add(floorPlane);
+
+      function rebuildFloorGrid(theme) {
+        if (floorGrid) scene.remove(floorGrid);
+        const isDark = theme === "dark";
+        scene.background = new THREE.Color(isDark ? 0x0b1220 : 0xf1f5fb);
+        scene.fog = new THREE.Fog(isDark ? 0x0b1220 : 0xf1f5fb, 48, 118);
+        floorPlane.material.color.setHex(isDark ? 0x0e172a : 0xeff4fb);
+        floorGrid = new THREE.GridHelper(90, 45, isDark ? 0x334155 : 0xcbd5e1, isDark ? 0x1e293b : 0xe2e8f0);
+        floorGrid.position.y = 0.005;
+        scene.add(floorGrid);
+        hemiLight.intensity = isDark ? 0.72 : 1.0;
+        dirLight.intensity = isDark ? 1.55 : 1.3;
+      }
+      updateThreeTheme = rebuildFloorGrid;
+      rebuildFloorGrid(state.theme);
+
+      // Architectural Colors
+      const COLORS = {
+        full: 0x2563eb,
+        linear: 0x0d9488,
+        qsa: 0x7c3aed,
+        ffn: 0xea580c,
+        moeShared: 0xfb923c,
+        ple: 0xeab308,
+        vit: 0x06b6d4,
+        mtp: 0xf59e0b,
+        hc: 0x10b981,
+        embed: 0x475569,
+        lmHead: 0x334155
+      };
+
+      const towerRoot = new THREE.Group();
+      scene.add(towerRoot);
+
+      let pickables = [];
+      let animatedParts = []; // { obj, basePos, explodeVec }
+      let pulseTokens = [];   // { mesh, sideX, maxY, speed, phase, pleY }
+      let selectedMesh = null;
+      let hoveredMesh = null;
+
+      function makeMat(hex, opts = {}) {
+        return new THREE.MeshStandardMaterial({
+          color: hex,
+          roughness: opts.roughness ?? 0.36,
+          metalness: opts.metalness ?? 0.18,
+          emissive: opts.emissive ?? 0x000000,
+          emissiveIntensity: opts.emissiveIntensity ?? 0,
+          transparent: !!opts.transparent,
+          opacity: opts.opacity ?? 1
+        });
+      }
+
+      function registerPart(mesh, meta, explodeVec) {
+        mesh.userData.meta = meta;
+        mesh.userData.origEmissive = mesh.material.emissive ? mesh.material.emissive.getHex() : 0x000000;
+        mesh.userData.origEmissiveIntensity = mesh.material.emissiveIntensity || 0;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        pickables.push(mesh);
+        animatedParts.push({
+          obj: mesh,
+          basePos: mesh.position.clone(),
+          explodeVec: new THREE.Vector3(...explodeVec)
+        });
+      }
+
+      function buildTower(m, side, centerX) {
+        const group = new THREE.Group();
+        group.position.set(centerX, 0, 0);
+        towerRoot.add(group);
+
+        const d = m.dimensions;
+        // Scale width smoothly by hidden_size (2048 -> 2.8, 4096 -> 4.0, 5120 -> 4.4, 8192 -> 5.6)
+        const towerW = 2.0 + Math.sqrt(d.hidden_size / 1024) * 1.25;
+        const towerD = 2.4 + Math.sqrt(d.hidden_size / 1024) * 0.5;
+        const L = m.layers.total;
+        // Keep vertical scale readable across 28L..94L
+        const layerH = Math.min(0.32, Math.max(0.18, 17.5 / Math.max(L, 36)));
+        const layerGap = 0.045;
+        const stepY = layerH + layerGap;
+        const baseOffsetY = 0.72;
+
+        // Pedestal ring
+        const ped = new THREE.Mesh(
+          new THREE.BoxGeometry(towerW + 1.2, 0.22, towerD + 1.2),
+          makeMat(side === "A" ? 0x1e3a8a : 0x4c1d95, { roughness: 0.7, metalness: 0.2, transparent: true, opacity: 0.25 })
+        );
+        ped.position.set(0, 0.11, 0);
+        group.add(ped);
+
+        // Embed Tokens Base Slab
+        const embMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(towerW, 0.42, towerD),
+          makeMat(COLORS.embed, { roughness: 0.45 })
+        );
+        embMesh.position.set(0, 0.45, 0);
+        group.add(embMesh);
+        registerPart(embMesh, { side, model: m, kind: "embed", title: `${m.slug} · Embed Tokens` }, [0, -0.35, 0]);
+
+        // Early-Fusion 27L ViT Vision Tower (Cyan)
+        if (m.vision_encoder) {
+          const dirX = side === "A" ? -1 : 1;
+          const vitX = dirX * (towerW * 0.5 + 1.45);
+          const vitMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(1.15, 3.6, 1.55),
+            makeMat(COLORS.vit, { roughness: 0.3, emissive: 0x0891b2, emissiveIntensity: 0.15 })
+          );
+          vitMesh.position.set(vitX, 2.02, 0);
+          group.add(vitMesh);
+          registerPart(vitMesh, { side, model: m, kind: "vit", title: `${m.slug} · 27L ViT (${m.vision_encoder.params_M.toFixed(1)}M)` }, [dirX * 1.6, 0.3, 0]);
+
+          // Connector bridge to Embed
+          const bridge = new THREE.Mesh(
+            new THREE.BoxGeometry(0.9, 0.14, 0.34),
+            makeMat(COLORS.vit, { emissive: 0x06b6d4, emissiveIntensity: 0.35 })
+          );
+          bridge.position.set(dirX * (towerW * 0.5 + 0.5), 0.55, 0);
+          group.add(bridge);
+          animatedParts.push({ obj: bridge, basePos: bridge.position.clone(), explodeVec: new THREE.Vector3(dirX * 0.8, 0, 0) });
+        }
+
+        // All Transformer / Hybrid Layers
+        const halfD = towerD * 0.46;
+        let pleYPos = null;
+        for (let i = 0; i < L; i++) {
+          const y = baseOffsetY + i * stepY + layerH * 0.5;
+          const lin = isLinearLayer(m, i);
+          const isQsa = !lin && !!m.qsa_sparse_attention;
+          const attnColor = lin ? COLORS.linear : isQsa ? COLORS.qsa : COLORS.full;
+          const expY = i * 0.145;
+
+          // Attention sub-slab (front half)
+          const attnGeo = new THREE.BoxGeometry(towerW * 0.98, layerH, halfD);
+          const attnMesh = new THREE.Mesh(
+            attnGeo,
+            makeMat(attnColor, {
+              roughness: isQsa ? 0.25 : 0.38,
+              emissive: isQsa ? 0x6d28d9 : 0x000000,
+              emissiveIntensity: isQsa ? 0.22 : 0
+            })
+          );
+          attnMesh.position.set(0, y, halfD * 0.54);
+          group.add(attnMesh);
+          registerPart(
+            attnMesh,
+            { side, model: m, kind: "attn", layerIdx: i, title: `${m.slug} · L${i} ${lin ? "Gated DeltaNet" : isQsa ? "QSA Sparse" : "Full GQA"}` },
+            [0, expY, 0.72]
+          );
+
+          // QSA sparse indexer glowing accent bar on front edge
+          if (isQsa) {
+            const idxBar = new THREE.Mesh(
+              new THREE.BoxGeometry(towerW * 1.03, layerH * 0.42, 0.14),
+              makeMat(0xc084fc, { emissive: 0xa855f7, emissiveIntensity: 0.65 })
+            );
+            idxBar.position.set(0, y, halfD + 0.09);
+            group.add(idxBar);
+            animatedParts.push({ obj: idxBar, basePos: idxBar.position.clone(), explodeVec: new THREE.Vector3(0, expY, 1.05) });
+          }
+
+          // FFN / MoE sub-slab (back half)
+          const ffnMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(towerW * 0.98, layerH, halfD),
+            makeMat(COLORS.ffn, { roughness: m.moe ? 0.32 : 0.48, metalness: m.moe ? 0.3 : 0.12 })
+          );
+          ffnMesh.position.set(0, y, -halfD * 0.54);
+          group.add(ffnMesh);
+          registerPart(
+            ffnMesh,
+            { side, model: m, kind: "ffn", layerIdx: i, title: `${m.slug} · L${i} ${m.moe ? `${m.moe.num_experts}E MoE` : "Dense FFN"}` },
+            [0, expY, -0.72]
+          );
+
+          // Shared Expert bright highlight strip on MoE back edge
+          if (m.moe && m.moe.has_shared_expert) {
+            const shBar = new THREE.Mesh(
+              new THREE.BoxGeometry(towerW * 0.32, layerH * 0.6, 0.12),
+              makeMat(COLORS.moeShared, { emissive: 0xf97316, emissiveIntensity: 0.3 })
+            );
+            shBar.position.set(0, y, -halfD - 0.06);
+            group.add(shBar);
+            animatedParts.push({ obj: shBar, basePos: shBar.position.clone(), explodeVec: new THREE.Vector3(0, expY, -0.95) });
+          }
+
+          // GIANT GOLD LAYER-2 N-GRAM PLE MEMORY SLAB!
+          if (m.ngram_ple && m.ngram_ple.ple_layer_ids.includes(i)) {
+            pleYPos = y;
+            const pleB = m.ngram_ple.ple_table_params / 1e9;
+            const dirX = side === "A" ? -1 : 1;
+            const pleW = 2.6 + Math.min(pleB / 16, 2.4); // 20.48B -> ~3.9, 51.2B -> ~5.0
+            const pleH = 1.15 + Math.min(pleB / 45, 0.8);
+            const pleD = towerD * 1.18;
+            const pleX = dirX * (towerW * 0.5 + pleW * 0.5 + 0.9);
+
+            const pleMesh = new THREE.Mesh(
+              new THREE.BoxGeometry(pleW, pleH, pleD),
+              makeMat(COLORS.ple, { roughness: 0.24, metalness: 0.42, emissive: 0xca8a04, emissiveIntensity: 0.24 })
+            );
+            pleMesh.position.set(pleX, y + 0.3, 0);
+            group.add(pleMesh);
+            registerPart(
+              pleMesh,
+              { side, model: m, kind: "ple", layerIdx: i, title: `${m.slug} · L2 N-gram PLE (${pleB.toFixed(2)}B Offloadable)` },
+              [dirX * 2.4, expY + 0.4, 0]
+            );
+
+            // Visual 8-head hash bank ribs on PLE slab
+            for (let h = 0; h < 4; h++) {
+              const rib = new THREE.Mesh(
+                new THREE.BoxGeometry(pleW * 0.96, 0.08, pleD * 1.03),
+                makeMat(0xfef08a, { emissive: 0xfacc15, emissiveIntensity: 0.4 })
+              );
+              rib.position.set(pleX, y + 0.3 - pleH * 0.34 + h * (pleH * 0.22), 0);
+              group.add(rib);
+              animatedParts.push({ obj: rib, basePos: rib.position.clone(), explodeVec: new THREE.Vector3(dirX * 2.4, expY + 0.4, 0) });
+            }
+
+            // Offload bus connector to Layer 2
+            const bus = new THREE.Mesh(
+              new THREE.BoxGeometry(1.1, 0.18, 0.45),
+              makeMat(0xfacc15, { emissive: 0xeab308, emissiveIntensity: 0.5 })
+            );
+            bus.position.set(dirX * (towerW * 0.5 + 0.45), y, 0);
+            group.add(bus);
+            animatedParts.push({ obj: bus, basePos: bus.position.clone(), explodeVec: new THREE.Vector3(dirX * 1.2, expY + 0.15, 0) });
+          }
+        }
+
+        const topLayerY = baseOffsetY + L * stepY;
+        const maxExpY = L * 0.145;
+
+        // 4 Glowing Vertical Hyper-Connection Rails (hc_count = 4)
+        if (m.hyper_connections) {
+          const railH = L * stepY + 0.4;
+          const railCenterY = baseOffsetY + L * stepY * 0.5;
+          const corners = [
+            [-towerW * 0.54, towerD * 0.52],
+            [towerW * 0.54, towerD * 0.52],
+            [-towerW * 0.54, -towerD * 0.52],
+            [towerW * 0.54, -towerD * 0.52]
+          ];
+          corners.forEach(([cx, cz]) => {
+            const rail = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.085, 0.085, railH, 10),
+              makeMat(COLORS.hc, { emissive: 0x10b981, emissiveIntensity: 0.5, roughness: 0.2 })
+            );
+            rail.position.set(cx, railCenterY, cz);
+            group.add(rail);
+            registerPart(
+              rail,
+              { side, model: m, kind: "hc", title: `${m.slug} · Hyper-Connections (hc=${m.hyper_connections.hc_count})` },
+              [cx * 0.35, maxExpY * 0.5, cz * 0.35]
+            );
+          });
+        }
+
+        // LM Head Cap
+        const lmMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(towerW * 0.94, 0.42, towerD * 0.94),
+          makeMat(COLORS.lmHead, { roughness: 0.4 })
+        );
+        lmMesh.position.set(0, topLayerY + 0.38, 0);
+        group.add(lmMesh);
+        registerPart(lmMesh, { side, model: m, kind: "lm_head", title: `${m.slug} · LM Head` }, [0, maxExpY + 0.7, 0]);
+
+        // MTP Speculative Head (Amber floating cap)
+        if (m.layers.mtp_layers > 0) {
+          const mtpMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(towerW * 0.76, 0.62, towerD * 0.76),
+            makeMat(COLORS.mtp, { roughness: 0.26, metalness: 0.3, emissive: 0xd97706, emissiveIntensity: 0.28 })
+          );
+          mtpMesh.position.set(0, topLayerY + 1.25, 0);
+          group.add(mtpMesh);
+          registerPart(
+            mtpMesh,
+            { side, model: m, kind: "mtp", title: `${m.slug} · MTP Head (${(m.parameters.breakdown.mtp_module / 1e9).toFixed(2)}B)` },
+            [0, maxExpY + 1.75, 0]
+          );
+        }
+
+        // Animated token pulse orbs gliding up the tower
+        for (let k = 0; k < 2; k++) {
+          const orb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.24, 16, 16),
+            makeMat(side === "A" ? 0x60a5fa : 0xc084fc, { emissive: side === "A" ? 0x3b82f6 : 0xa855f7, emissiveIntensity: 1.2 })
+          );
+          orb.position.set(centerX, 0.6, towerD * 0.65);
+          towerRoot.add(orb);
+          pulseTokens.push({
+            mesh: orb,
+            centerX,
+            z: towerD * 0.65,
+            baseTopY: topLayerY + (m.layers.mtp_layers > 0 ? 1.3 : 0.4),
+            maxExpY,
+            phase: k * 0.5,
+            speed: 0.22,
+            pleY: pleYPos
+          });
+        }
+      }
+
+      rebuildThreeScene = () => {
+        while (towerRoot.children.length) {
+          const child = towerRoot.children.pop();
+          towerRoot.remove(child);
+        }
+        pickables = [];
+        animatedParts = [];
+        pulseTokens = [];
+        selectedMesh = null;
+        hoveredMesh = null;
+
+        const mA = MODEL_MAP[state.modelA];
+        const mB = MODEL_MAP[state.modelB];
+        // Compute smart horizontal spread so PLE slabs never collide
+        const spread = (mA.ngram_ple || mB.ngram_ple || mA.dimensions.hidden_size >= 8192 || mB.dimensions.hidden_size >= 8192) ? 7.4 : 6.2;
+        buildTower(mA, "A", -spread);
+        buildTower(mB, "B", spread);
+        applyExplodeImmediate();
+      };
+
+      let curExplode = state.explode;
+      function applyExplodeImmediate() {
+        animatedParts.forEach(p => {
+          p.obj.position.copy(p.basePos).addScaledVector(p.explodeVec, curExplode);
+        });
+      }
+
+      // Raycasting hover & click
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let pointerDownPos = { x: 0, y: 0 };
+
+      function getHit(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(pickables, false);
+        return hits.length ? hits[0].object : null;
+      }
+
+      function highlightMesh(mesh, mode) {
+        if (!mesh || !mesh.material || !mesh.material.emissive) return;
+        if (mode === "select") {
+          mesh.material.emissive.setHex(0xffffff);
+          mesh.material.emissiveIntensity = 0.45;
+        } else if (mode === "hover") {
+          mesh.material.emissive.setHex(0x93c5fd);
+          mesh.material.emissiveIntensity = 0.35;
+        } else {
+          mesh.material.emissive.setHex(mesh.userData.origEmissive);
+          mesh.material.emissiveIntensity = mesh.userData.origEmissiveIntensity;
+        }
+      }
+
+      canvas.addEventListener("pointerdown", e => { pointerDownPos = { x: e.clientX, y: e.clientY }; });
+      canvas.addEventListener("pointermove", e => {
+        const hit = getHit(e.clientX, e.clientY);
+        if (hoveredMesh && hoveredMesh !== hit && hoveredMesh !== selectedMesh) {
+          highlightMesh(hoveredMesh, "reset");
+        }
+        hoveredMesh = hit;
+        if (hit) {
+          if (hit !== selectedMesh) highlightMesh(hit, "hover");
+          canvas.style.cursor = "pointer";
+          const rect = stageEl.getBoundingClientRect();
+          hoverTip.classList.remove("hidden");
+          hoverTip.style.left = Math.min(rect.width - 315, Math.max(12, e.clientX - rect.left + 14)) + "px";
+          hoverTip.style.top = Math.min(rect.height - 90, Math.max(12, e.clientY - rect.top + 14)) + "px";
+          hoverTip.innerHTML = `<div style="font-weight:800;color:var(--text);">${hit.userData.meta.title}</div>
+            <div class="font-mono" style="font-size:11px;color:var(--muted);margin-top:2px;">点击锁定右侧深度张量检查器</div>`;
+        } else {
+          canvas.style.cursor = "grab";
+          hoverTip.classList.add("hidden");
+        }
+      });
+      canvas.addEventListener("pointerleave", () => hoverTip.classList.add("hidden"));
+      canvas.addEventListener("pointerup", e => {
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist > 5) return;
+        const hit = getHit(e.clientX, e.clientY);
+        if (selectedMesh) highlightMesh(selectedMesh, "reset");
+        selectedMesh = hit;
+        if (hit) {
+          highlightMesh(hit, "select");
+          updateLayerInspector(hit.userData.meta);
+        }
+      });
+
+      // Controls wiring
+      const sliderExp = document.getElementById("slider-explode");
+      const lblExp = document.getElementById("lbl-explode");
+      sliderExp.addEventListener("input", () => {
+        state.explode = +sliderExp.value / 100;
+        lblExp.textContent = sliderExp.value + "%";
+      });
+      document.getElementById("btn-explode-toggle").addEventListener("click", () => {
+        const next = state.explode > 0.2 ? 0 : 0.85;
+        state.explode = next;
+        sliderExp.value = Math.round(next * 100);
+        lblExp.textContent = Math.round(next * 100) + "%";
+      });
+      document.getElementById("btn-pulse").addEventListener("click", e => {
+        state.pulseOn = !state.pulseOn;
+        e.currentTarget.textContent = state.pulseOn ? "暂停数据流" : "开启数据流";
+      });
+      document.getElementById("btn-autorotate").addEventListener("click", e => {
+        state.autoRotate = !state.autoRotate;
+        controls.autoRotate = state.autoRotate;
+        controls.autoRotateSpeed = 1.1;
+        e.currentTarget.classList.toggle("btn-soft", state.autoRotate);
+      });
+      document.getElementById("btn-reset-cam").addEventListener("click", () => {
+        camera.position.set(0, 14.5, 31);
+        controls.target.set(0, 8.5, 0);
+        controls.update();
+      });
+
+      const compCard = document.getElementById("sec-3d");
+      const btnFs = document.getElementById("btn-fullscreen");
+      btnFs.addEventListener("click", () => {
+        const on = !compCard.classList.contains("is-fullscreen");
+        compCard.classList.toggle("is-fullscreen", on);
+        btnFs.textContent = on ? "✕ 退出全屏" : "⛶ 全屏 3D";
+        document.body.style.overflow = on ? "hidden" : "";
+        setTimeout(handleResize, 60);
+      });
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape" && compCard.classList.contains("is-fullscreen")) {
+          compCard.classList.remove("is-fullscreen");
+          btnFs.textContent = "⛶ 全屏 3D";
+          document.body.style.overflow = "";
+          setTimeout(handleResize, 60);
+        }
+      });
+
+      function handleResize() {
+        const w = stageEl.clientWidth;
+        const h = stageEl.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      window.addEventListener("resize", handleResize);
+      handleResize();
+      rebuildThreeScene();
+
+      // Animation loop
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+
+        // Smooth explode easing
+        if (Math.abs(curExplode - state.explode) > 0.0005) {
+          curExplode += (state.explode - curExplode) * Math.min(1, dt * 10);
+          applyExplodeImmediate();
+        }
+
+        // Token flow orbs
+        pulseTokens.forEach(p => {
+          p.mesh.visible = state.pulseOn;
+          if (!state.pulseOn) return;
+          const u = (t * p.speed + p.phase) % 1;
+          const topY = p.baseTopY + p.maxExpY * curExplode;
+          const y = 0.5 + u * (topY - 0.5);
+          p.mesh.position.set(p.centerX, y, p.z + 0.35 * curExplode);
+          // Pulse bright gold when crossing Layer-2 PLE
+          if (p.pleY !== null && Math.abs(y - (p.pleY + 0.29 * curExplode)) < 0.75) {
+            p.mesh.scale.setScalar(1.6);
+            p.mesh.material.emissive.setHex(0xfacc15);
+          } else {
+            p.mesh.scale.setScalar(1.0);
+            p.mesh.material.emissive.setHex(p.centerX < 0 ? 0x3b82f6 : 0xa855f7);
+          }
+        });
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // Active section highlight on scroll
+    const navPills = [...document.querySelectorAll(".sec-pill")];
+    const sections = navPills.map(a => document.querySelector(a.getAttribute("href")));
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY + 140;
+      let activeIdx = 0;
+      sections.forEach((s, i) => { if (s && s.offsetTop <= y) activeIdx = i; });
+      navPills.forEach((p, i) => p.classList.toggle("active", i === activeIdx));
+    }, { passive: true });
+
+    // =========================================================================
+    // 8. BOOTSTRAP EVERYTHING
+    // =========================================================================
+    applyTheme(state.theme);
+    populateDropdowns();
+    renderPresets();
+    renderLineageMatrix();
+    renderCompareHUD();
+    renderKVLab();
+    renderAnatomy();
+    renderAuditTable();
+    initThreeEngine();
+  </script>
+</body>
+</html>

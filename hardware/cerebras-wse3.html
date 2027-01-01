@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cerebras CS-3 / WSE-3 晶圆级 AI 超级计算机 — 46,225 mm² 3D 交互爆炸图</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    /* Cerebras Solar Gold & Electric Violet Obsidian Theme */
+    body[data-theme="cerebras"] {
+      --nv-green: #f59e0b;
+      --nv-green-bright: #fbbf24;
+      --nv-green-glow: rgba(245, 158, 11, 0.34);
+      --border-nv: rgba(245, 158, 11, 0.54);
+      --cerebras-violet: #a855f7;
+    }
+    body[data-theme="cerebras"] .callout-tag {
+      border-color: rgba(245, 158, 11, 0.62);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 12px rgba(245, 158, 11, 0.22);
+    }
+    body[data-theme="cerebras"] .callout-pin:hover .callout-tag,
+    body[data-theme="cerebras"] .callout-pin.active .callout-tag {
+      background: rgba(38, 24, 6, 0.96);
+      border-color: #fbbf24;
+    }
+    body[data-theme="cerebras"] .callout-stem {
+      background: linear-gradient(to bottom, rgba(245, 158, 11, 0.85), rgba(168, 85, 247, 0.2));
+    }
+    body[data-theme="cerebras"] .nv-badge {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(168, 85, 247, 0.14));
+    }
+    body[data-theme="cerebras"] .metric-pill.accent {
+      border-color: rgba(168, 85, 247, 0.55);
+      background: rgba(168, 85, 247, 0.14);
+    }
+    body[data-theme="cerebras"] .metric-pill.accent .m-val {
+      color: #d8b4fe;
+    }
+  </style>
+</head>
+<body data-theme="cerebras">
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="callouts-layer"></div>
+    <div id="bandwidth-layer"></div>
+    <div id="hover-tooltip" class="hidden"></div>
+
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="nv-badge">
+          <span class="nv-dot"></span>
+          <span>CEREBRAS CS-3 · WAFER-SCALE ENGINE 3 (WSE-3)</span>
+        </div>
+        <div class="brand-title">
+          <h1>Cerebras CS-3 / WSE-3</h1>
+          <span class="brand-sub">整片 300mm 5nm 晶圆级引擎 · 46,225 mm² · 44 GB 片上 SRAM @ 21 PB/s</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="wafer_hero"><span class="tab-icon">❖</span> WSE-3 晶圆爆炸图</button>
+        <button class="mode-tab" data-mode="scale_compare"><span class="tab-icon">⚖</span> 56.8× 硅片尺比</button>
+        <button class="mode-tab" data-mode="cs3_chassis"><span class="tab-icon">▤</span> 15U CS-3 液冷机箱</button>
+        <button class="mode-tab" data-mode="weight_streaming"><span class="tab-icon">⚡</span> 权重流集群</button>
+      </nav>
+
+      <div class="top-right-group">
+        <div class="top-metrics">
+          <div class="metric-pill"><span class="m-val">46,225 mm²</span><span class="m-lbl">4T 晶体管 · 90万核</span></div>
+          <div class="metric-pill"><span class="m-val">21 PB/s</span><span class="m-lbl">44 GB 片上 SRAM</span></div>
+          <div class="metric-pill"><span class="m-val">214 Pb/s</span><span class="m-lbl">26.75 PB/s 片上网格</span></div>
+          <div class="metric-pill accent"><span class="m-val">125 PF 稀疏</span><span class="m-lbl">15U · 23 kW 闭环液冷</span></div>
+        </div>
+        <button class="specs-trigger-btn guide-btn" data-open-specs="guide"><span>🎓</span> 新手导览</button>
+        <button class="specs-trigger-btn" data-open-specs="compute"><span>📊</span> 参数手册</button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">爆炸视图控制 · EXPLODE</span>
+          <span class="explode-value" id="explode-pct">55%</span>
+        </div>
+        <input type="range" id="explode-slider" min="0" max="100" value="55" step="1" class="nv-slider" />
+        <div class="preset-row">
+          <button class="chip-btn" data-explode="0">装配 0%</button>
+          <button class="chip-btn active" data-explode="55">半展开 55%</button>
+          <button class="chip-btn" data-explode="100">全爆炸 100%</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">可视化图层 · OVERLAYS</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item highlight-toggle">
+            <input type="checkbox" id="toggle-bandwidth" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">⚡ 互联带宽图谱 <em class="tag-new">BW</em></span>
+          </label>
+          <div class="bw-filter-bar">
+            <button class="bw-fbtn active" data-bw-filter="all">全部</button>
+            <button class="bw-fbtn" data-bw-filter="sram">21 PB/s SRAM</button>
+            <button class="bw-fbtn" data-bw-filter="fabric">214 Pb/s 网格</button>
+            <button class="bw-fbtn" data-bw-filter="streaming">MemoryX/SwarmX</button>
+            <button class="bw-fbtn" data-bw-filter="power">23 kW 液冷</button>
+          </div>
+          <div class="quick-doc-row">
+            <button class="topo-quick-btn" data-open-specs="bandwidth">🗺️ 权重流 &amp; SRAM 图</button>
+            <button class="topo-quick-btn accent-purple" data-open-specs="compare">⚖ 5大前沿横评</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="toggle-xray" /><span class="toggle-box"></span><span class="toggle-text">外壳透视 X-Ray</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-coolant" checked /><span class="toggle-box"></span><span class="toggle-text">片上液冷 / 流场动画</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-nvlink" checked /><span class="toggle-box"></span><span class="toggle-text">片上网格 / 权重流信号</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-callouts" checked /><span class="toggle-box"></span><span class="toggle-text">3D 结构标注</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-autorotate" /><span class="toggle-box"></span><span class="toggle-text">自动巡展旋转</span></label>
+        </div>
+      </div>
+
+      <div class="panel-section nav-section">
+        <div class="section-header"><span class="section-title" id="left-list-title">WSE-3 晶圆堆叠层级</span></div>
+        <div class="hierarchy-list" id="hierarchy-list"></div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <div class="insp-badge" id="insp-category">MONOLITHIC 300MM WAFER-SCALE ENGINE</div>
+          <h2 id="insp-title">Cerebras WSE-3 晶圆级引擎</h2>
+          <p class="insp-subtitle" id="insp-subtitle">46,225 mm² (215×215 mm) · TSMC 5nm · 4 万亿晶体管 · 900,000 SLAC 核心</p>
+        </div>
+      </div>
+      <div class="inspector-body">
+        <div class="spec-grid" id="insp-specs"></div>
+        <div class="insp-desc" id="insp-desc"></div>
+        <div class="insp-subparts-wrap" id="insp-subparts-wrap">
+          <div class="section-title" style="margin-bottom:8px;">点击高亮核心组件 · SUB-ASSEMBLIES</div>
+          <div class="subparts-list" id="insp-subparts"></div>
+        </div>
+      </div>
+      <div class="inspector-footer" id="insp-actions"></div>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="cam-controls">
+        <button class="cam-btn" data-cam="front">正视图 Front</button>
+        <button class="cam-btn" data-cam="rear">背面视角 Rear</button>
+        <button class="cam-btn active" data-cam="iso">轴测视角 3/4 Iso</button>
+        <button class="cam-btn" data-cam="side">侧面剖视 Side</button>
+        <button class="cam-btn" data-cam="top">俯视图 Top</button>
+        <span class="divider"></span>
+        <button class="cam-btn highlight" id="btn-reset-view">↺ 重置视角</button>
+      </div>
+      <div class="hint-text"><span>左键旋转</span> · <span>右键平移</span> · <span>滚轮缩放</span> · <span>单击选中 / 双击钻取 56.8× 硅片尺比、15U CS-3 机箱或权重流集群</span></div>
+    </footer>
+
+    <div id="specs-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <div>
+            <div class="insp-badge">VERIFIED ARCHITECTURE · CEREBRAS CS-3 / WAFER-SCALE ENGINE 3 (WSE-3)</div>
+            <h2>Cerebras CS-3 / WSE-3 晶圆级架构全景手册</h2>
+            <p class="modal-sub">基于 hardware-new5-verified.json 严谨核验：46,225 mm² 单体硅片、44 GB 片上 SRAM @ 21 PB/s、214 Pb/s (= 26.75 PB/s) 网格与 Weight-Streaming 集群</p>
+          </div>
+          <button id="close-specs-modal" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="specs-modal-tabs"></div>
+        <div class="modal-content" id="specs-modal-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/platforms/cerebras/cerebrasMain.js"></script>
+</body>
+</html>

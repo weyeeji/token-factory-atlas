@@ -1,0 +1,1475 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2027-01-01T10:49:41.395664+00:00",
+  "audit_summary": {
+    "family": "NVIDIA Nemotron 3 (Hybrid Mamba-2 + LatentMoE/MoE + NoPE GQA Attention + MTP)",
+    "flagship_repo": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+    "flagship_nvfp4_repo": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+    "nemotron_4_status": "No next-gen Nemotron-4 hybrid MoE open weights exist on HuggingFace as of Jan 2027. The legacy dense nvidia/Nemotron-4-340B-Base/Instruct/Reward checkpoints (June 2024) are older; NVIDIA's latest open-weight frontier architecture is Nemotron 3 (Nano 30B-A3B / Super 120B-A12B / Ultra 550B-A55B) and late-2026 Nemotron 3.5 multimodal/edge variants (Super-VL 120B-A12B, Bolt 74B-A9B, Lightning 30B-A3B).",
+    "all_models_zero_diff_verified": true
+  },
+  "models": [
+    {
+      "id": "nemotron-3-ultra-550b-a55b",
+      "tier": "flagship",
+      "display_name": "NVIDIA Nemotron 3 Ultra (550B-A55B)",
+      "repos": {
+        "bf16": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+        "nvfp4": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+        "created_at": "2026-06-03T14:50:04.000Z",
+        "last_modified": "2026-08-24T23:47:18.000Z",
+        "gated": false
+      },
+      "architecture": {
+        "model_type": "nemotron_h",
+        "architectures": [
+          "NemotronHForCausalLM"
+        ],
+        "is_latent_moe": true,
+        "mlp_hidden_act": "relu2",
+        "positional_encoding": "NoPE (no RoPE applied in NemotronHAttention; enables zero-scaling extension to 1M context)",
+        "default_config_max_position_embeddings": 262144,
+        "official_supported_context_length": 1048576,
+        "hidden_size": 8192,
+        "vocab_size": 131072,
+        "tie_word_embeddings": false,
+        "layers": {
+          "total_backbone_layers": 108,
+          "mamba2_layers": 48,
+          "moe_layers": 48,
+          "attention_layers": 12,
+          "mlp_layers": 0,
+          "mamba2_share_pct": 44.44,
+          "moe_share_pct": 44.44,
+          "attention_share_pct": 11.11,
+          "pattern_string": "MEMEMEM*EMEMEM*EMEMEMEM*EMEMEMEM*EMEMEM*EMEMEMEM*EMEMEMEM*EMEMEM*EMEMEMEM*EMEMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME",
+          "mtp_num_steps": 1,
+          "mtp_pattern_string": "*E",
+          "mtp_block_types": [
+            "attention",
+            "moe"
+          ]
+        },
+        "mamba2_config": {
+          "mamba_num_heads": 256,
+          "mamba_head_dim": 64,
+          "mamba_d_inner": 16384,
+          "ssm_state_size": 128,
+          "n_groups": 8,
+          "conv_kernel": 4,
+          "conv_dim": 18432,
+          "in_proj_dim": 35072,
+          "chunk_size": 128,
+          "mamba_ssm_cache_dtype_default": "float32"
+        },
+        "attention_config": {
+          "num_attention_heads": 64,
+          "num_key_value_heads": 2,
+          "gqa_ratio": 32,
+          "head_dim": 128,
+          "attention_bias": false
+        },
+        "moe_config": {
+          "n_routed_experts": 512,
+          "num_experts_per_tok": 22,
+          "n_shared_experts": 1,
+          "moe_latent_size": 2048,
+          "moe_intermediate_size": 5120,
+          "moe_shared_expert_intermediate_size": 10240,
+          "routed_scaling_factor": 5.0,
+          "ffn_matrices_per_expert": 2
+        }
+      },
+      "parameters": {
+        "total_trainable_excl_f32_buffers": 560524578816,
+        "total_trainable_b": 560.5246,
+        "total_incl_f32_router_buffers": 560524603904,
+        "total_f32_router_buffers": 25088,
+        "backbone_only_excl_mtp": 549308968960,
+        "backbone_only_b": 549.309,
+        "mtp_only_excl_f32_buffers": 11215609856,
+        "mtp_only_b": 11.2156,
+        "component_breakdown": {
+          "embeddings": 1073741824,
+          "lm_head": 1073741824,
+          "final_norm": 8192,
+          "mamba2_per_layer": 421645056,
+          "mamba2_total": 20238962688,
+          "attention_per_layer": 138420224,
+          "attention_total": 1661042688,
+          "moe_per_layer_excl_buf": 10942947328,
+          "moe_per_layer_active_excl_buf": 666902528,
+          "moe_per_routed_expert": 20971520,
+          "moe_shared_expert_per_layer": 167772160,
+          "moe_latent_proj_per_layer": 33554432,
+          "moe_total_excl_buf": 525261471744,
+          "mtp_total_excl_buf": 11215609856
+        },
+        "active_per_token": {
+          "backbone_non_embed": 53911334912,
+          "backbone_non_embed_b": 53.9113,
+          "backbone_incl_lm_head_excl_embed_lookup": 54985076736,
+          "backbone_incl_lm_head_b": 54.9851,
+          "backbone_incl_embed_and_lm_head": 56058818560,
+          "backbone_incl_embed_and_lm_head_b": 56.0588,
+          "with_mtp_incl_lm_head": 55924641792,
+          "with_mtp_incl_lm_head_b": 55.9246,
+          "with_mtp_incl_embed_and_lm_head": 56998383616,
+          "with_mtp_incl_embed_and_lm_head_b": 56.9984,
+          "active_ratio_backbone_pct": 10.01,
+          "active_ratio_incl_embed_pct": 10.21
+        },
+        "verification_crosscheck": {
+          "hf_api_safetensors_total": 560524578816,
+          "hf_api_safetensors_by_dtype": {
+            "BF16": 560524578816,
+            "F32": 25088
+          },
+          "hf_api_safetensors_sum_dtypes": 560524603904,
+          "hf_index_total_parameters": 560524578816,
+          "diff_calc_vs_hf_safetensors_total": 0,
+          "diff_calc_incl_buf_vs_hf_sum_dtypes": 0,
+          "diff_calc_vs_index_total": 0,
+          "official_model_card_total_b": 550.0,
+          "official_model_card_active_b": 55.0,
+          "diff_backbone_vs_card_total_b": -0.691,
+          "diff_total_incl_mtp_vs_card_total_b": 10.5246,
+          "diff_active_incl_embed_vs_card_active_b": 1.0588,
+          "diff_active_incl_lm_head_vs_card_active_b": -0.0149,
+          "status": "EXACT_ZERO_DIFF"
+        }
+      },
+      "cache_and_state": {
+        "attention_kv_cache_per_token": {
+          "attention_layers_backbone": 12,
+          "attention_layers_mtp": 1,
+          "kv_elems_per_tok_per_layer": 512,
+          "kv_elems_per_tok_backbone": 6144,
+          "bytes_per_token_backbone": {
+            "BF16": 12288.0,
+            "FP8": 6144.0,
+            "NVFP4_with_scale": 3456.0,
+            "NVFP4_raw_4bit": 3072.0
+          },
+          "bytes_per_token_with_mtp": {
+            "BF16": 13312.0,
+            "FP8": 6656.0,
+            "NVFP4_with_scale": 3744.0,
+            "NVFP4_raw_4bit": 3328.0
+          }
+        },
+        "mamba2_constant_recurrent_state_per_seq": {
+          "mamba2_layers": 48,
+          "conv_state_shape_per_layer": [
+            18432,
+            4
+          ],
+          "ssm_state_shape_per_layer": [
+            256,
+            64,
+            128
+          ],
+          "conv_state_bytes_bf16_all_layers": 7077888,
+          "ssm_state_bytes_fp32_all_layers": 402653184,
+          "ssm_state_bytes_fp16_all_layers": 201326592,
+          "total_mamba_state_fp32_ssm_bytes": 409731072,
+          "total_mamba_state_fp32_ssm_mib": 390.75,
+          "total_mamba_state_fp16_ssm_bytes": 208404480,
+          "total_mamba_state_fp16_ssm_mib": 198.75,
+          "sequence_length_complexity": "O(1) constant w.r.t. sequence length"
+        },
+        "context_footprints": {
+          "128K": {
+            "seq_len": 131072,
+            "precisions": {
+              "BF16": {
+                "kv_cache_bytes": 1610612736,
+                "kv_cache_gib": 1.5,
+                "kv_cache_gb": 1.6106,
+                "mamba_state_fp32_ssm_bytes": 409731072,
+                "mamba_state_fp32_ssm_mib": 390.75,
+                "mamba_state_fp16_ssm_bytes": 208404480,
+                "mamba_state_fp16_ssm_mib": 198.75,
+                "total_state_fp32_ssm_bytes": 2020343808,
+                "total_state_fp32_ssm_gib": 1.8816,
+                "total_state_fp16_ssm_bytes": 1819017216,
+                "total_state_fp16_ssm_gib": 1.6941,
+                "pure_transformer_gqa8_baseline_gib": 54.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 28.7
+              },
+              "FP8": {
+                "kv_cache_bytes": 805306368,
+                "kv_cache_gib": 0.75,
+                "kv_cache_gb": 0.8053,
+                "mamba_state_fp32_ssm_bytes": 409731072,
+                "mamba_state_fp32_ssm_mib": 390.75,
+                "mamba_state_fp16_ssm_bytes": 208404480,
+                "mamba_state_fp16_ssm_mib": 198.75,
+                "total_state_fp32_ssm_bytes": 1215037440,
+                "total_state_fp32_ssm_gib": 1.1316,
+                "total_state_fp16_ssm_bytes": 1013710848,
+                "total_state_fp16_ssm_gib": 0.9441,
+                "pure_transformer_gqa8_baseline_gib": 27.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 23.86
+              },
+              "NVFP4": {
+                "kv_cache_bytes": 452984832,
+                "kv_cache_gib": 0.4219,
+                "kv_cache_gb": 0.453,
+                "mamba_state_fp32_ssm_bytes": 409731072,
+                "mamba_state_fp32_ssm_mib": 390.75,
+                "mamba_state_fp16_ssm_bytes": 208404480,
+                "mamba_state_fp16_ssm_mib": 198.75,
+                "total_state_fp32_ssm_bytes": 862715904,
+                "total_state_fp32_ssm_gib": 0.8035,
+                "total_state_fp16_ssm_bytes": 661389312,
+                "total_state_fp16_ssm_gib": 0.616,
+                "pure_transformer_gqa8_baseline_gib": 15.1875,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 18.9
+              }
+            }
+          },
+          "1M": {
+            "seq_len": 1048576,
+            "precisions": {
+              "BF16": {
+                "kv_cache_bytes": 12884901888,
+                "kv_cache_gib": 12.0,
+                "kv_cache_gb": 12.8849,
+                "mamba_state_fp32_ssm_bytes": 409731072,
+                "mamba_state_fp32_ssm_mib": 390.75,
+                "mamba_state_fp16_ssm_bytes": 208404480,
+                "mamba_state_fp16_ssm_mib": 198.75,
+                "total_state_fp32_ssm_bytes": 13294632960,
+                "total_state_fp32_ssm_gib": 12.3816,
+                "total_state_fp16_ssm_bytes": 13093306368,
+                "total_state_fp16_ssm_gib": 12.1941,
+                "pure_transformer_gqa8_baseline_gib": 432.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 34.89
+              },
+              "FP8": {
+                "kv_cache_bytes": 6442450944,
+                "kv_cache_gib": 6.0,
+                "kv_cache_gb": 6.4425,
+                "mamba_state_fp32_ssm_bytes": 409731072,
+                "mamba_state_fp32_ssm_mib": 390.75,
+                "mamba_state_fp16_ssm_bytes": 208404480,
+                "mamba_state_fp16_ssm_mib": 198.75,
+                "total_state_fp32_ssm_bytes": 6852182016,
+                "total_state_fp32_ssm_gib": 6.3816,
+                "total_state_fp16_ssm_bytes": 6650855424,
+                "total_state_fp16_ssm_gib": 6.1941,
+                "pure_transformer_gqa8_baseline_gib": 216.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 33.85
+              },
+              "NVFP4": {
+                "kv_cache_bytes": 3623878656,
+                "kv_cache_gib": 3.375,
+                "kv_cache_gb": 3.6239,
+                "mamba_state_fp32_ssm_bytes": 409731072,
+                "mamba_state_fp32_ssm_mib": 390.75,
+                "mamba_state_fp16_ssm_bytes": 208404480,
+                "mamba_state_fp16_ssm_mib": 198.75,
+                "total_state_fp32_ssm_bytes": 4033609728,
+                "total_state_fp32_ssm_gib": 3.7566,
+                "total_state_fp16_ssm_bytes": 3832283136,
+                "total_state_fp16_ssm_gib": 3.5691,
+                "pure_transformer_gqa8_baseline_gib": 121.5,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 32.34
+              }
+            }
+          }
+        }
+      },
+      "weights": {
+        "BF16": {
+          "hf_real_total_file_bytes": 1121060965080,
+          "hf_real_gib": 1044.07,
+          "hf_real_gb": 1121.06,
+          "index_tensor_bytes": 1121049257984,
+          "theoretical_bytes": 1121049157632,
+          "effective_bytes_per_param": 2.0
+        },
+        "FP8": {
+          "theoretical_pure_bytes": 560524578816,
+          "theoretical_pure_gib": 522.03,
+          "realistic_mixed_bytes": 562672955392,
+          "realistic_mixed_gib": 524.03,
+          "realistic_mixed_gb": 562.67,
+          "effective_bytes_per_param": 1.0038
+        },
+        "NVFP4": {
+          "hf_real_repo": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+          "hf_real_total_file_bytes": 352328657031,
+          "hf_real_gib": 328.13,
+          "hf_real_gb": 352.33,
+          "theoretical_pure_nvfp4_with_scale_bytes": 315295075584,
+          "theoretical_pure_nvfp4_with_scale_gib": 293.64,
+          "effective_bytes_per_param": 0.6286,
+          "effective_bits_per_param": 5.03,
+          "hf_quant_algo": "MIXED_PRECISION",
+          "hf_kv_cache_quant_algo": "FP8",
+          "hf_quantized_layer_counts": {
+            "FP8": 192,
+            "NVFP4": 49152
+          },
+          "hf_exclude_modules_count": 243
+        }
+      },
+      "gpu_deployments": {
+        "BF16": {
+          "weight_gib": 1044.07,
+          "kv_cache_precision": "BF16",
+          "per_seq_128k_state_gib": 1.8816,
+          "per_seq_1m_state_gib": 12.3816,
+          "min_b200_gpus_weights_plus_128k": 6,
+          "min_h200_gpus_weights_plus_128k": 8,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": -963.57,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": -869.07,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 51.93,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 27,
+              "max_concurrent_1m_seqs": 4,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 355.93,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 189,
+              "max_concurrent_1m_seqs": 28,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        },
+        "FP8": {
+          "weight_gib": 524.03,
+          "kv_cache_precision": "FP8",
+          "per_seq_128k_state_gib": 1.1316,
+          "per_seq_1m_state_gib": 6.3816,
+          "min_b200_gpus_weights_plus_128k": 4,
+          "min_h200_gpus_weights_plus_128k": 4,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": -443.53,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": -349.03,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 571.97,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 505,
+              "max_concurrent_1m_seqs": 89,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 875.97,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 774,
+              "max_concurrent_1m_seqs": 137,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        },
+        "NVFP4": {
+          "weight_gib": 328.13,
+          "kv_cache_precision": "FP8",
+          "per_seq_128k_state_gib": 1.1316,
+          "per_seq_1m_state_gib": 6.3816,
+          "min_b200_gpus_weights_plus_128k": 2,
+          "min_h200_gpus_weights_plus_128k": 3,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": -247.63,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": -153.13,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": false,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 767.87,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 678,
+              "max_concurrent_1m_seqs": 120,
+              "note": "Hopper lacks native NVFP4 Tensor Cores (requires W4A16/W4A8 software dequant)"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 1071.87,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 947,
+              "max_concurrent_1m_seqs": 167,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "nemotron-3-super-120b-a12b",
+      "tier": "mid",
+      "display_name": "NVIDIA Nemotron 3 Super (120B-A12B)",
+      "repos": {
+        "bf16": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+        "nvfp4": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4",
+        "created_at": "2026-03-10T18:32:14.000Z",
+        "last_modified": "2026-08-25T15:48:50.000Z",
+        "gated": false
+      },
+      "architecture": {
+        "model_type": "nemotron_h",
+        "architectures": [
+          "NemotronHForCausalLM"
+        ],
+        "is_latent_moe": true,
+        "mlp_hidden_act": "relu2",
+        "positional_encoding": "NoPE (no RoPE applied in NemotronHAttention; enables zero-scaling extension to 1M context)",
+        "default_config_max_position_embeddings": 262144,
+        "official_supported_context_length": 1048576,
+        "hidden_size": 4096,
+        "vocab_size": 131072,
+        "tie_word_embeddings": false,
+        "layers": {
+          "total_backbone_layers": 88,
+          "mamba2_layers": 40,
+          "moe_layers": 40,
+          "attention_layers": 8,
+          "mlp_layers": 0,
+          "mamba2_share_pct": 45.45,
+          "moe_share_pct": 45.45,
+          "attention_share_pct": 9.09,
+          "pattern_string": "MEMEMEM*EMEMEMEM*EMEMEMEM*EMEMEMEMEM*EMEMEMEMEM*EMEMEMEMEM*EMEMEMEMEM*EMEMEMEM*EMEMEMEME",
+          "mtp_num_steps": 1,
+          "mtp_pattern_string": "*E",
+          "mtp_block_types": [
+            "attention",
+            "moe"
+          ]
+        },
+        "mamba2_config": {
+          "mamba_num_heads": 128,
+          "mamba_head_dim": 64,
+          "mamba_d_inner": 8192,
+          "ssm_state_size": 128,
+          "n_groups": 8,
+          "conv_kernel": 4,
+          "conv_dim": 10240,
+          "in_proj_dim": 18560,
+          "chunk_size": 128,
+          "mamba_ssm_cache_dtype_default": "float32"
+        },
+        "attention_config": {
+          "num_attention_heads": 32,
+          "num_key_value_heads": 2,
+          "gqa_ratio": 16,
+          "head_dim": 128,
+          "attention_bias": false
+        },
+        "moe_config": {
+          "n_routed_experts": 512,
+          "num_experts_per_tok": 22,
+          "n_shared_experts": 1,
+          "moe_latent_size": 1024,
+          "moe_intermediate_size": 2688,
+          "moe_shared_expert_intermediate_size": 5376,
+          "routed_scaling_factor": 5.0,
+          "ffn_matrices_per_expert": 2
+        }
+      },
+      "parameters": {
+        "total_trainable_excl_f32_buffers": 123611012096,
+        "total_trainable_b": 123.611,
+        "total_incl_f32_router_buffers": 123611033088,
+        "total_f32_router_buffers": 20992,
+        "backbone_only_excl_mtp": 120668687360,
+        "backbone_only_b": 120.6687,
+        "mtp_only_excl_f32_buffers": 2942324736,
+        "mtp_only_b": 2.9423,
+        "component_breakdown": {
+          "embeddings": 536870912,
+          "lm_head": 536870912,
+          "final_norm": 4096,
+          "mamba2_per_layer": 109640064,
+          "mamba2_total": 4385602560,
+          "attention_per_layer": 35655680,
+          "attention_total": 285245440,
+          "moe_per_layer_excl_buf": 2873102336,
+          "moe_per_layer_active_excl_buf": 175640576,
+          "moe_per_routed_expert": 5505024,
+          "moe_shared_expert_per_layer": 44040192,
+          "moe_latent_proj_per_layer": 8388608,
+          "moe_total_excl_buf": 114924093440,
+          "mtp_total_excl_buf": 2942324736
+        },
+        "active_per_token": {
+          "backbone_non_embed": 11696475136,
+          "backbone_non_embed_b": 11.6965,
+          "backbone_incl_lm_head_excl_embed_lookup": 12233346048,
+          "backbone_incl_lm_head_b": 12.2333,
+          "backbone_incl_embed_and_lm_head": 12770216960,
+          "backbone_incl_embed_and_lm_head_b": 12.7702,
+          "with_mtp_incl_lm_head": 12478209024,
+          "with_mtp_incl_lm_head_b": 12.4782,
+          "with_mtp_incl_embed_and_lm_head": 13015079936,
+          "with_mtp_incl_embed_and_lm_head_b": 13.0151,
+          "active_ratio_backbone_pct": 10.14,
+          "active_ratio_incl_embed_pct": 10.58
+        },
+        "verification_crosscheck": {
+          "hf_api_safetensors_total": 123611012096,
+          "hf_api_safetensors_by_dtype": {
+            "F32": 20992,
+            "BF16": 123611012096
+          },
+          "hf_api_safetensors_sum_dtypes": 123611033088,
+          "hf_index_total_parameters": 123611012096,
+          "diff_calc_vs_hf_safetensors_total": 0,
+          "diff_calc_incl_buf_vs_hf_sum_dtypes": 0,
+          "diff_calc_vs_index_total": 0,
+          "official_model_card_total_b": 120.0,
+          "official_model_card_active_b": 12.0,
+          "diff_backbone_vs_card_total_b": 0.6687,
+          "diff_total_incl_mtp_vs_card_total_b": 3.611,
+          "diff_active_incl_embed_vs_card_active_b": 0.7702,
+          "diff_active_incl_lm_head_vs_card_active_b": 0.2333,
+          "status": "EXACT_ZERO_DIFF"
+        }
+      },
+      "cache_and_state": {
+        "attention_kv_cache_per_token": {
+          "attention_layers_backbone": 8,
+          "attention_layers_mtp": 1,
+          "kv_elems_per_tok_per_layer": 512,
+          "kv_elems_per_tok_backbone": 4096,
+          "bytes_per_token_backbone": {
+            "BF16": 8192.0,
+            "FP8": 4096.0,
+            "NVFP4_with_scale": 2304.0,
+            "NVFP4_raw_4bit": 2048.0
+          },
+          "bytes_per_token_with_mtp": {
+            "BF16": 9216.0,
+            "FP8": 4608.0,
+            "NVFP4_with_scale": 2592.0,
+            "NVFP4_raw_4bit": 2304.0
+          }
+        },
+        "mamba2_constant_recurrent_state_per_seq": {
+          "mamba2_layers": 40,
+          "conv_state_shape_per_layer": [
+            10240,
+            4
+          ],
+          "ssm_state_shape_per_layer": [
+            128,
+            64,
+            128
+          ],
+          "conv_state_bytes_bf16_all_layers": 3276800,
+          "ssm_state_bytes_fp32_all_layers": 167772160,
+          "ssm_state_bytes_fp16_all_layers": 83886080,
+          "total_mamba_state_fp32_ssm_bytes": 171048960,
+          "total_mamba_state_fp32_ssm_mib": 163.12,
+          "total_mamba_state_fp16_ssm_bytes": 87162880,
+          "total_mamba_state_fp16_ssm_mib": 83.12,
+          "sequence_length_complexity": "O(1) constant w.r.t. sequence length"
+        },
+        "context_footprints": {
+          "128K": {
+            "seq_len": 131072,
+            "precisions": {
+              "BF16": {
+                "kv_cache_bytes": 1073741824,
+                "kv_cache_gib": 1.0,
+                "kv_cache_gb": 1.0737,
+                "mamba_state_fp32_ssm_bytes": 171048960,
+                "mamba_state_fp32_ssm_mib": 163.12,
+                "mamba_state_fp16_ssm_bytes": 87162880,
+                "mamba_state_fp16_ssm_mib": 83.12,
+                "total_state_fp32_ssm_bytes": 1244790784,
+                "total_state_fp32_ssm_gib": 1.1593,
+                "total_state_fp16_ssm_bytes": 1160904704,
+                "total_state_fp16_ssm_gib": 1.0812,
+                "pure_transformer_gqa8_baseline_gib": 44.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 37.95
+              },
+              "FP8": {
+                "kv_cache_bytes": 536870912,
+                "kv_cache_gib": 0.5,
+                "kv_cache_gb": 0.5369,
+                "mamba_state_fp32_ssm_bytes": 171048960,
+                "mamba_state_fp32_ssm_mib": 163.12,
+                "mamba_state_fp16_ssm_bytes": 87162880,
+                "mamba_state_fp16_ssm_mib": 83.12,
+                "total_state_fp32_ssm_bytes": 707919872,
+                "total_state_fp32_ssm_gib": 0.6593,
+                "total_state_fp16_ssm_bytes": 624033792,
+                "total_state_fp16_ssm_gib": 0.5812,
+                "pure_transformer_gqa8_baseline_gib": 22.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 33.37
+              },
+              "NVFP4": {
+                "kv_cache_bytes": 301989888,
+                "kv_cache_gib": 0.2812,
+                "kv_cache_gb": 0.302,
+                "mamba_state_fp32_ssm_bytes": 171048960,
+                "mamba_state_fp32_ssm_mib": 163.12,
+                "mamba_state_fp16_ssm_bytes": 87162880,
+                "mamba_state_fp16_ssm_mib": 83.12,
+                "total_state_fp32_ssm_bytes": 473038848,
+                "total_state_fp32_ssm_gib": 0.4406,
+                "total_state_fp16_ssm_bytes": 389152768,
+                "total_state_fp16_ssm_gib": 0.3624,
+                "pure_transformer_gqa8_baseline_gib": 12.375,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 28.09
+              }
+            }
+          },
+          "1M": {
+            "seq_len": 1048576,
+            "precisions": {
+              "BF16": {
+                "kv_cache_bytes": 8589934592,
+                "kv_cache_gib": 8.0,
+                "kv_cache_gb": 8.5899,
+                "mamba_state_fp32_ssm_bytes": 171048960,
+                "mamba_state_fp32_ssm_mib": 163.12,
+                "mamba_state_fp16_ssm_bytes": 87162880,
+                "mamba_state_fp16_ssm_mib": 83.12,
+                "total_state_fp32_ssm_bytes": 8760983552,
+                "total_state_fp32_ssm_gib": 8.1593,
+                "total_state_fp16_ssm_bytes": 8677097472,
+                "total_state_fp16_ssm_gib": 8.0812,
+                "pure_transformer_gqa8_baseline_gib": 352.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 43.14
+              },
+              "FP8": {
+                "kv_cache_bytes": 4294967296,
+                "kv_cache_gib": 4.0,
+                "kv_cache_gb": 4.295,
+                "mamba_state_fp32_ssm_bytes": 171048960,
+                "mamba_state_fp32_ssm_mib": 163.12,
+                "mamba_state_fp16_ssm_bytes": 87162880,
+                "mamba_state_fp16_ssm_mib": 83.12,
+                "total_state_fp32_ssm_bytes": 4466016256,
+                "total_state_fp32_ssm_gib": 4.1593,
+                "total_state_fp16_ssm_bytes": 4382130176,
+                "total_state_fp16_ssm_gib": 4.0812,
+                "pure_transformer_gqa8_baseline_gib": 176.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 42.31
+              },
+              "NVFP4": {
+                "kv_cache_bytes": 2415919104,
+                "kv_cache_gib": 2.25,
+                "kv_cache_gb": 2.4159,
+                "mamba_state_fp32_ssm_bytes": 171048960,
+                "mamba_state_fp32_ssm_mib": 163.12,
+                "mamba_state_fp16_ssm_bytes": 87162880,
+                "mamba_state_fp16_ssm_mib": 83.12,
+                "total_state_fp32_ssm_bytes": 2586968064,
+                "total_state_fp32_ssm_gib": 2.4093,
+                "total_state_fp16_ssm_bytes": 2503081984,
+                "total_state_fp16_ssm_gib": 2.3312,
+                "pure_transformer_gqa8_baseline_gib": 99.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 41.09
+              }
+            }
+          }
+        }
+      },
+      "weights": {
+        "BF16": {
+          "hf_real_total_file_bytes": 247231890487,
+          "hf_real_gib": 230.25,
+          "hf_real_gb": 247.23,
+          "index_tensor_bytes": 247222108160,
+          "theoretical_bytes": 247222024192,
+          "effective_bytes_per_param": 2.0001
+        },
+        "FP8": {
+          "theoretical_pure_bytes": 123611012096,
+          "theoretical_pure_gib": 115.12,
+          "realistic_mixed_bytes": 124685118464,
+          "realistic_mixed_gib": 116.12,
+          "realistic_mixed_gb": 124.69,
+          "effective_bytes_per_param": 1.0087
+        },
+        "NVFP4": {
+          "hf_real_repo": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4",
+          "hf_real_total_file_bytes": 80334582899,
+          "hf_real_gib": 74.82,
+          "hf_real_gb": 80.33,
+          "theoretical_pure_nvfp4_with_scale_bytes": 69531194304,
+          "theoretical_pure_nvfp4_with_scale_gib": 64.76,
+          "effective_bytes_per_param": 0.6499,
+          "effective_bits_per_param": 5.2,
+          "hf_quant_algo": "MIXED_PRECISION",
+          "hf_kv_cache_quant_algo": "FP8",
+          "hf_quantized_layer_counts": {
+            "FP8": 139,
+            "NVFP4": 40961
+          },
+          "hf_exclude_modules_count": 0
+        }
+      },
+      "gpu_deployments": {
+        "BF16": {
+          "weight_gib": 230.25,
+          "kv_cache_precision": "BF16",
+          "per_seq_128k_state_gib": 1.1593,
+          "per_seq_1m_state_gib": 8.1593,
+          "min_b200_gpus_weights_plus_128k": 2,
+          "min_h200_gpus_weights_plus_128k": 2,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": -149.75,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": -55.25,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 865.75,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 746,
+              "max_concurrent_1m_seqs": 106,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 1169.75,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 1009,
+              "max_concurrent_1m_seqs": 143,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        },
+        "FP8": {
+          "weight_gib": 116.12,
+          "kv_cache_precision": "FP8",
+          "per_seq_128k_state_gib": 0.6593,
+          "per_seq_1m_state_gib": 4.1593,
+          "min_b200_gpus_weights_plus_128k": 1,
+          "min_h200_gpus_weights_plus_128k": 1,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": -35.62,
+              "fits_weights_plus_128k": false,
+              "fits_weights_plus_1m": false,
+              "max_concurrent_128k_seqs": 0,
+              "max_concurrent_1m_seqs": 0,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": 58.88,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 89,
+              "max_concurrent_1m_seqs": 14,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 979.88,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 1486,
+              "max_concurrent_1m_seqs": 235,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 1283.88,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 1947,
+              "max_concurrent_1m_seqs": 308,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        },
+        "NVFP4": {
+          "weight_gib": 74.82,
+          "kv_cache_precision": "FP8",
+          "per_seq_128k_state_gib": 0.6593,
+          "per_seq_1m_state_gib": 4.1593,
+          "min_b200_gpus_weights_plus_128k": 1,
+          "min_h200_gpus_weights_plus_128k": 1,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": 5.68,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 8,
+              "max_concurrent_1m_seqs": 1,
+              "note": "Tight VRAM headroom"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": 100.18,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 151,
+              "max_concurrent_1m_seqs": 24,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": false,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 1021.18,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 1548,
+              "max_concurrent_1m_seqs": 245,
+              "note": "Hopper lacks native NVFP4 Tensor Cores (requires W4A16/W4A8 software dequant)"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 1325.18,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 2009,
+              "max_concurrent_1m_seqs": 318,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "nemotron-3-nano-30b-a3b",
+      "tier": "small",
+      "display_name": "NVIDIA Nemotron 3 Nano (30B-A3B)",
+      "repos": {
+        "bf16": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+        "nvfp4": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4",
+        "created_at": "2025-12-04T03:37:11.000Z",
+        "last_modified": "2026-08-24T23:50:04.000Z",
+        "gated": false
+      },
+      "architecture": {
+        "model_type": "nemotron_h",
+        "architectures": [
+          "NemotronHForCausalLM"
+        ],
+        "is_latent_moe": false,
+        "mlp_hidden_act": "relu2",
+        "positional_encoding": "NoPE (no RoPE applied in NemotronHAttention; enables zero-scaling extension to 1M context)",
+        "default_config_max_position_embeddings": 262144,
+        "official_supported_context_length": 1048576,
+        "hidden_size": 2688,
+        "vocab_size": 131072,
+        "tie_word_embeddings": false,
+        "layers": {
+          "total_backbone_layers": 52,
+          "mamba2_layers": 23,
+          "moe_layers": 23,
+          "attention_layers": 6,
+          "mlp_layers": 0,
+          "mamba2_share_pct": 44.23,
+          "moe_share_pct": 44.23,
+          "attention_share_pct": 11.54,
+          "pattern_string": "MEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME",
+          "mtp_num_steps": 0,
+          "mtp_pattern_string": "",
+          "mtp_block_types": []
+        },
+        "mamba2_config": {
+          "mamba_num_heads": 64,
+          "mamba_head_dim": 64,
+          "mamba_d_inner": 4096,
+          "ssm_state_size": 128,
+          "n_groups": 8,
+          "conv_kernel": 4,
+          "conv_dim": 6144,
+          "in_proj_dim": 10304,
+          "chunk_size": 128,
+          "mamba_ssm_cache_dtype_default": "float32"
+        },
+        "attention_config": {
+          "num_attention_heads": 32,
+          "num_key_value_heads": 2,
+          "gqa_ratio": 16,
+          "head_dim": 128,
+          "attention_bias": false
+        },
+        "moe_config": {
+          "n_routed_experts": 128,
+          "num_experts_per_tok": 6,
+          "n_shared_experts": 1,
+          "moe_latent_size": null,
+          "moe_intermediate_size": 1856,
+          "moe_shared_expert_intermediate_size": 3712,
+          "routed_scaling_factor": 2.5,
+          "ffn_matrices_per_expert": 2
+        }
+      },
+      "parameters": {
+        "total_trainable_excl_f32_buffers": 31577937344,
+        "total_trainable_b": 31.5779,
+        "total_incl_f32_router_buffers": 31577940288,
+        "total_f32_router_buffers": 2944,
+        "backbone_only_excl_mtp": 31577937344,
+        "backbone_only_b": 31.5779,
+        "mtp_only_excl_f32_buffers": 0,
+        "mtp_only_b": 0.0,
+        "component_breakdown": {
+          "embeddings": 352321536,
+          "lm_head": 352321536,
+          "final_norm": 2688,
+          "mamba2_per_layer": 38744896,
+          "mamba2_total": 891132608,
+          "attention_per_layer": 23399040,
+          "attention_total": 140394240,
+          "moe_per_layer_excl_buf": 1297468032,
+          "moe_per_layer_active_excl_buf": 80169600,
+          "moe_per_routed_expert": 9977856,
+          "moe_shared_expert_per_layer": 19955712,
+          "moe_latent_proj_per_layer": 0,
+          "moe_total_excl_buf": 29841764736,
+          "mtp_total_excl_buf": 0
+        },
+        "active_per_token": {
+          "backbone_non_embed": 2875430336,
+          "backbone_non_embed_b": 2.8754,
+          "backbone_incl_lm_head_excl_embed_lookup": 3227751872,
+          "backbone_incl_lm_head_b": 3.2278,
+          "backbone_incl_embed_and_lm_head": 3580073408,
+          "backbone_incl_embed_and_lm_head_b": 3.5801,
+          "with_mtp_incl_lm_head": 3227751872,
+          "with_mtp_incl_lm_head_b": 3.2278,
+          "with_mtp_incl_embed_and_lm_head": 3580073408,
+          "with_mtp_incl_embed_and_lm_head_b": 3.5801,
+          "active_ratio_backbone_pct": 10.22,
+          "active_ratio_incl_embed_pct": 11.34
+        },
+        "verification_crosscheck": {
+          "hf_api_safetensors_total": 31577937344,
+          "hf_api_safetensors_by_dtype": {
+            "F32": 5888,
+            "BF16": 31577934400
+          },
+          "hf_api_safetensors_sum_dtypes": 31577940288,
+          "hf_index_total_parameters": 31577937344,
+          "diff_calc_vs_hf_safetensors_total": 0,
+          "diff_calc_incl_buf_vs_hf_sum_dtypes": 0,
+          "diff_calc_vs_index_total": 0,
+          "official_model_card_total_b": 30.0,
+          "official_model_card_active_b": 3.0,
+          "diff_backbone_vs_card_total_b": 1.5779,
+          "diff_total_incl_mtp_vs_card_total_b": 1.5779,
+          "diff_active_incl_embed_vs_card_active_b": 0.5801,
+          "diff_active_incl_lm_head_vs_card_active_b": 0.2278,
+          "status": "EXACT_ZERO_DIFF"
+        }
+      },
+      "cache_and_state": {
+        "attention_kv_cache_per_token": {
+          "attention_layers_backbone": 6,
+          "attention_layers_mtp": 0,
+          "kv_elems_per_tok_per_layer": 512,
+          "kv_elems_per_tok_backbone": 3072,
+          "bytes_per_token_backbone": {
+            "BF16": 6144.0,
+            "FP8": 3072.0,
+            "NVFP4_with_scale": 1728.0,
+            "NVFP4_raw_4bit": 1536.0
+          },
+          "bytes_per_token_with_mtp": {
+            "BF16": 6144.0,
+            "FP8": 3072.0,
+            "NVFP4_with_scale": 1728.0,
+            "NVFP4_raw_4bit": 1536.0
+          }
+        },
+        "mamba2_constant_recurrent_state_per_seq": {
+          "mamba2_layers": 23,
+          "conv_state_shape_per_layer": [
+            6144,
+            4
+          ],
+          "ssm_state_shape_per_layer": [
+            64,
+            64,
+            128
+          ],
+          "conv_state_bytes_bf16_all_layers": 1130496,
+          "ssm_state_bytes_fp32_all_layers": 48234496,
+          "ssm_state_bytes_fp16_all_layers": 24117248,
+          "total_mamba_state_fp32_ssm_bytes": 49364992,
+          "total_mamba_state_fp32_ssm_mib": 47.08,
+          "total_mamba_state_fp16_ssm_bytes": 25247744,
+          "total_mamba_state_fp16_ssm_mib": 24.08,
+          "sequence_length_complexity": "O(1) constant w.r.t. sequence length"
+        },
+        "context_footprints": {
+          "128K": {
+            "seq_len": 131072,
+            "precisions": {
+              "BF16": {
+                "kv_cache_bytes": 805306368,
+                "kv_cache_gib": 0.75,
+                "kv_cache_gb": 0.8053,
+                "mamba_state_fp32_ssm_bytes": 49364992,
+                "mamba_state_fp32_ssm_mib": 47.08,
+                "mamba_state_fp16_ssm_bytes": 25247744,
+                "mamba_state_fp16_ssm_mib": 24.08,
+                "total_state_fp32_ssm_bytes": 854671360,
+                "total_state_fp32_ssm_gib": 0.796,
+                "total_state_fp16_ssm_bytes": 830554112,
+                "total_state_fp16_ssm_gib": 0.7735,
+                "pure_transformer_gqa8_baseline_gib": 26.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 32.66
+              },
+              "FP8": {
+                "kv_cache_bytes": 402653184,
+                "kv_cache_gib": 0.375,
+                "kv_cache_gb": 0.4027,
+                "mamba_state_fp32_ssm_bytes": 49364992,
+                "mamba_state_fp32_ssm_mib": 47.08,
+                "mamba_state_fp16_ssm_bytes": 25247744,
+                "mamba_state_fp16_ssm_mib": 24.08,
+                "total_state_fp32_ssm_bytes": 452018176,
+                "total_state_fp32_ssm_gib": 0.421,
+                "total_state_fp16_ssm_bytes": 427900928,
+                "total_state_fp16_ssm_gib": 0.3985,
+                "pure_transformer_gqa8_baseline_gib": 13.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 30.88
+              },
+              "NVFP4": {
+                "kv_cache_bytes": 226492416,
+                "kv_cache_gib": 0.2109,
+                "kv_cache_gb": 0.2265,
+                "mamba_state_fp32_ssm_bytes": 49364992,
+                "mamba_state_fp32_ssm_mib": 47.08,
+                "mamba_state_fp16_ssm_bytes": 25247744,
+                "mamba_state_fp16_ssm_mib": 24.08,
+                "total_state_fp32_ssm_bytes": 275857408,
+                "total_state_fp32_ssm_gib": 0.2569,
+                "total_state_fp16_ssm_bytes": 251740160,
+                "total_state_fp16_ssm_gib": 0.2345,
+                "pure_transformer_gqa8_baseline_gib": 7.3125,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 28.46
+              }
+            }
+          },
+          "1M": {
+            "seq_len": 1048576,
+            "precisions": {
+              "BF16": {
+                "kv_cache_bytes": 6442450944,
+                "kv_cache_gib": 6.0,
+                "kv_cache_gb": 6.4425,
+                "mamba_state_fp32_ssm_bytes": 49364992,
+                "mamba_state_fp32_ssm_mib": 47.08,
+                "mamba_state_fp16_ssm_bytes": 25247744,
+                "mamba_state_fp16_ssm_mib": 24.08,
+                "total_state_fp32_ssm_bytes": 6491815936,
+                "total_state_fp32_ssm_gib": 6.046,
+                "total_state_fp16_ssm_bytes": 6467698688,
+                "total_state_fp16_ssm_gib": 6.0235,
+                "pure_transformer_gqa8_baseline_gib": 208.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 34.4
+              },
+              "FP8": {
+                "kv_cache_bytes": 3221225472,
+                "kv_cache_gib": 3.0,
+                "kv_cache_gb": 3.2212,
+                "mamba_state_fp32_ssm_bytes": 49364992,
+                "mamba_state_fp32_ssm_mib": 47.08,
+                "mamba_state_fp16_ssm_bytes": 25247744,
+                "mamba_state_fp16_ssm_mib": 24.08,
+                "total_state_fp32_ssm_bytes": 3270590464,
+                "total_state_fp32_ssm_gib": 3.046,
+                "total_state_fp16_ssm_bytes": 3246473216,
+                "total_state_fp16_ssm_gib": 3.0235,
+                "pure_transformer_gqa8_baseline_gib": 104.0,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 34.14
+              },
+              "NVFP4": {
+                "kv_cache_bytes": 1811939328,
+                "kv_cache_gib": 1.6875,
+                "kv_cache_gb": 1.8119,
+                "mamba_state_fp32_ssm_bytes": 49364992,
+                "mamba_state_fp32_ssm_mib": 47.08,
+                "mamba_state_fp16_ssm_bytes": 25247744,
+                "mamba_state_fp16_ssm_mib": 24.08,
+                "total_state_fp32_ssm_bytes": 1861304320,
+                "total_state_fp32_ssm_gib": 1.7335,
+                "total_state_fp16_ssm_bytes": 1837187072,
+                "total_state_fp16_ssm_gib": 1.711,
+                "pure_transformer_gqa8_baseline_gib": 58.5,
+                "cache_reduction_vs_pure_transformer_gqa8_x": 33.75
+              }
+            }
+          }
+        }
+      },
+      "weights": {
+        "BF16": {
+          "hf_real_total_file_bytes": 63157307568,
+          "hf_real_gib": 58.82,
+          "hf_real_gb": 63.16,
+          "index_tensor_bytes": 63155886464,
+          "theoretical_bytes": 63155874688,
+          "effective_bytes_per_param": 2.0
+        },
+        "FP8": {
+          "theoretical_pure_bytes": 31577937344,
+          "theoretical_pure_gib": 29.41,
+          "realistic_mixed_bytes": 32282722880,
+          "realistic_mixed_gib": 30.07,
+          "realistic_mixed_gb": 32.28,
+          "effective_bytes_per_param": 1.0223
+        },
+        "NVFP4": {
+          "hf_real_repo": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4",
+          "hf_real_total_file_bytes": 19345294406,
+          "hf_real_gib": 18.02,
+          "hf_real_gb": 19.35,
+          "theoretical_pure_nvfp4_with_scale_bytes": 17762589756,
+          "theoretical_pure_nvfp4_with_scale_gib": 16.54,
+          "effective_bytes_per_param": 0.6126,
+          "effective_bits_per_param": 4.9,
+          "hf_quant_algo": "NVFP4",
+          "hf_kv_cache_quant_algo": "FP8",
+          "hf_quantized_layer_counts": {},
+          "hf_exclude_modules_count": 60
+        }
+      },
+      "gpu_deployments": {
+        "BF16": {
+          "weight_gib": 58.82,
+          "kv_cache_precision": "BF16",
+          "per_seq_128k_state_gib": 0.796,
+          "per_seq_1m_state_gib": 6.046,
+          "min_b200_gpus_weights_plus_128k": 1,
+          "min_h200_gpus_weights_plus_128k": 1,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": 21.68,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 27,
+              "max_concurrent_1m_seqs": 3,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": 116.18,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 145,
+              "max_concurrent_1m_seqs": 19,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 1037.18,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 1302,
+              "max_concurrent_1m_seqs": 171,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 1341.18,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 1684,
+              "max_concurrent_1m_seqs": 221,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        },
+        "FP8": {
+          "weight_gib": 30.07,
+          "kv_cache_precision": "FP8",
+          "per_seq_128k_state_gib": 0.421,
+          "per_seq_1m_state_gib": 3.046,
+          "min_b200_gpus_weights_plus_128k": 1,
+          "min_h200_gpus_weights_plus_128k": 1,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": 50.43,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 119,
+              "max_concurrent_1m_seqs": 16,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": 144.93,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 344,
+              "max_concurrent_1m_seqs": 47,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 1065.93,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 2531,
+              "max_concurrent_1m_seqs": 349,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 1369.93,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 3254,
+              "max_concurrent_1m_seqs": 449,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        },
+        "NVFP4": {
+          "weight_gib": 18.02,
+          "kv_cache_precision": "FP8",
+          "per_seq_128k_state_gib": 0.421,
+          "per_seq_1m_state_gib": 3.046,
+          "min_b200_gpus_weights_plus_128k": 1,
+          "min_h200_gpus_weights_plus_128k": 1,
+          "targets": {
+            "1x_rtx_pro_6000d": {
+              "label": "1× RTX PRO 6000D (84 GB GDDR7)",
+              "total_vram_gib": 84.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 3.5,
+              "free_vram_for_kv_mamba_gib": 62.48,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 148,
+              "max_concurrent_1m_seqs": 20,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "1x_b200": {
+              "label": "1× B200 (180 GB HBM3e)",
+              "total_vram_gib": 180.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 5.0,
+              "free_vram_for_kv_mamba_gib": 156.98,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 372,
+              "max_concurrent_1m_seqs": 51,
+              "note": "Native Blackwell/Hopper execution"
+            },
+            "8x_h200": {
+              "label": "8× H200 (1,128 GB HBM3e)",
+              "total_vram_gib": 1128.0,
+              "native_tensor_core_support": false,
+              "runtime_reserve_gib": 32.0,
+              "free_vram_for_kv_mamba_gib": 1077.98,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 2560,
+              "max_concurrent_1m_seqs": 353,
+              "note": "Hopper lacks native NVFP4 Tensor Cores (requires W4A16/W4A8 software dequant)"
+            },
+            "8x_b200": {
+              "label": "8× B200 (1,440 GB HBM3e)",
+              "total_vram_gib": 1440.0,
+              "native_tensor_core_support": true,
+              "runtime_reserve_gib": 40.0,
+              "free_vram_for_kv_mamba_gib": 1381.98,
+              "fits_weights_plus_128k": true,
+              "fits_weights_plus_1m": true,
+              "max_concurrent_128k_seqs": 3282,
+              "max_concurrent_1m_seqs": 453,
+              "note": "Native Blackwell/Hopper execution"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "nemotron_3_5_latest_evolution": {
+    "repo": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+    "created_at": "2026-10-12T15:32:06.000Z",
+    "safetensors_total": 124453395976,
+    "safetensors_total_b": 124.4534,
+    "llm_backbone_summary": {
+      "total_layers": 88,
+      "mamba2_layers": 40,
+      "moe_layers": 40,
+      "attention_layers": 8,
+      "hidden_size": 4096,
+      "moe_latent_size": 1024,
+      "max_position_embeddings": 1048576,
+      "note": "Identical 88-layer Nemotron 3 Super 120B-A12B LatentMoE+Mamba-2 backbone + RADIO ViT-Huge vision encoder (~0.84B params), default max_position_embeddings raised to 1,048,576."
+    }
+  }
+}

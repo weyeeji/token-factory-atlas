@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NVIDIA DGX B200 — 10U 8卡风冷旗舰服务器 3D 交互爆炸图</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="callouts-layer"></div>
+    <div id="bandwidth-layer"></div>
+    <div id="hover-tooltip" class="hidden"></div>
+
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="nv-badge">
+          <span class="nv-dot"></span>
+          <span>NVIDIA BLACKWELL · 8-GPU SERVER</span>
+        </div>
+        <div class="brand-title">
+          <h1>DGX B200</h1>
+          <span class="brand-sub">10U 风冷 8 卡旗舰机皇 &amp; HGX B200 底板爆炸图</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="chassis"><span class="tab-icon">▤</span> 10U 整机视图</button>
+        <button class="mode-tab" data-mode="hgx"><span class="tab-icon">❖</span> HGX 8卡底板</button>
+        <button class="mode-tab" data-mode="host"><span class="tab-icon">⇄</span> 双路 Xeon &amp; 网卡</button>
+        <button class="mode-tab" data-mode="cooling"><span class="tab-icon">⚡</span> 风道 &amp; 6×3.3kW 电源</button>
+      </nav>
+
+      <div class="top-right-group">
+        <div class="top-metrics">
+          <div class="metric-pill"><span class="m-val">8× B200</span><span class="m-lbl">1.44TB HBM3e</span></div>
+          <div class="metric-pill"><span class="m-val">144 PF</span><span class="m-lbl">FP4 稀疏</span></div>
+          <div class="metric-pill"><span class="m-val">14.4 TB/s</span><span class="m-lbl">NVLink 5 双</span></div>
+          <div class="metric-pill accent"><span class="m-val">14.3 kW</span><span class="m-lbl">10U 风冷</span></div>
+        </div>
+        <button class="specs-trigger-btn guide-btn" data-open-specs="guide"><span>🎓</span> 新手导览</button>
+        <button class="specs-trigger-btn" data-open-specs="compute"><span>📊</span> 参数手册</button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">爆炸视图控制 · EXPLODE</span>
+          <span class="explode-value" id="explode-pct">0%</span>
+        </div>
+        <input type="range" id="explode-slider" min="0" max="100" value="0" step="1" class="nv-slider" />
+        <div class="preset-row">
+          <button class="chip-btn active" data-explode="0">装配 0%</button>
+          <button class="chip-btn" data-explode="50">半展开 50%</button>
+          <button class="chip-btn" data-explode="100">全爆炸 100%</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">可视化图层 · OVERLAYS</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item highlight-toggle">
+            <input type="checkbox" id="toggle-bandwidth" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">⚡ 互联带宽图谱 <em class="tag-new">BW</em></span>
+          </label>
+          <div class="bw-filter-bar">
+            <button class="bw-fbtn active" data-bw-filter="all">全部</button>
+            <button class="bw-fbtn" data-bw-filter="nvlink">NVLink</button>
+            <button class="bw-fbtn" data-bw-filter="network">CX-7/BF-3</button>
+            <button class="bw-fbtn" data-bw-filter="memory">显存/PCIe</button>
+            <button class="bw-fbtn" data-bw-filter="power">风冷/供电</button>
+          </div>
+          <div class="quick-doc-row">
+            <button class="topo-quick-btn" data-open-specs="bandwidth">🗺️ 2D 拓扑图</button>
+            <button class="topo-quick-btn accent-purple" data-open-specs="compare">⚖ 四大旗舰对比</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="toggle-xray" /><span class="toggle-box"></span><span class="toggle-text">机箱透视 X-Ray</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-coolant" checked /><span class="toggle-box"></span><span class="toggle-text">风冷热流场模拟</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-nvlink" checked /><span class="toggle-box"></span><span class="toggle-text">NVLink 信号流</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-callouts" checked /><span class="toggle-box"></span><span class="toggle-text">3D 结构标注</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-autorotate" /><span class="toggle-box"></span><span class="toggle-text">自动巡展旋转</span></label>
+        </div>
+      </div>
+
+      <div class="panel-section nav-section">
+        <div class="section-header"><span class="section-title" id="left-list-title">10U 机箱层级</span></div>
+        <div class="hierarchy-list" id="hierarchy-list"></div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <div class="insp-badge" id="insp-category">10U AIR-COOLED SERVER</div>
+          <h2 id="insp-title">NVIDIA DGX B200</h2>
+          <p class="insp-subtitle" id="insp-subtitle">8× Blackwell B200 + 2× Intel Xeon 8570</p>
+        </div>
+      </div>
+      <div class="inspector-body">
+        <div class="spec-grid" id="insp-specs"></div>
+        <div class="insp-desc" id="insp-desc"></div>
+        <div class="insp-subparts-wrap" id="insp-subparts-wrap">
+          <div class="section-title" style="margin-bottom:8px;">点击高亮核心组件 · SUB-ASSEMBLIES</div>
+          <div class="subparts-list" id="insp-subparts"></div>
+        </div>
+      </div>
+      <div class="inspector-footer" id="insp-actions"></div>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="cam-controls">
+        <button class="cam-btn" data-cam="front">正视图 Front</button>
+        <button class="cam-btn" data-cam="rear">背板 I/O Rear</button>
+        <button class="cam-btn active" data-cam="iso">轴测视角 3/4 Iso</button>
+        <button class="cam-btn" data-cam="side">侧面风道 Side</button>
+        <button class="cam-btn" data-cam="top">俯视图 Top</button>
+        <span class="divider"></span>
+        <button class="cam-btn highlight" id="btn-reset-view">↺ 重置视角</button>
+      </div>
+      <div class="hint-text"><span>左键旋转</span> · <span>右键平移</span> · <span>滚轮缩放</span> · <span>单击选中 / 双击拆解底层主板</span></div>
+    </footer>
+
+    <div id="specs-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <div>
+            <div class="insp-badge">OFFICIAL DATASHEET · NVIDIA DGX B200</div>
+            <h2>NVIDIA DGX B200 全景技术参数手册</h2>
+            <p class="modal-sub">10U 风冷 8 卡旗舰完整拆解：HGX B200 底板、2× NVSwitch 5、双路 Xeon 8570、8× ConnectX-7、14.3 kW 风冷供电</p>
+          </div>
+          <button id="close-specs-modal" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="specs-modal-tabs"></div>
+        <div class="modal-content" id="specs-modal-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/platforms/b200/b200Main.js"></script>
+</body>
+</html>

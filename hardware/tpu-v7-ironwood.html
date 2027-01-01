@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Cloud TPU v7 Ironwood (TPU7x) — 64芯 3D Torus 魔方 &amp; 9,216芯 OCS Pod 3D 交互爆炸图</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    body[data-theme="ironwood"] {
+      --nv-green: #4285f4;
+      --nv-green-bright: #60a5fa;
+      --nv-green-glow: rgba(66, 133, 244, 0.34);
+      --border-nv: rgba(66, 133, 244, 0.52);
+    }
+  </style>
+</head>
+<body data-theme="ironwood">
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="callouts-layer"></div>
+    <div id="bandwidth-layer"></div>
+    <div id="hover-tooltip" class="hidden"></div>
+
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="nv-badge">
+          <span class="nv-dot"></span>
+          <span>GOOGLE CLOUD · TPU v7 IRONWOOD (TPU7x)</span>
+        </div>
+        <div class="brand-title">
+          <h1>TPU v7 Ironwood</h1>
+          <span class="brand-sub">64芯 4×4×4 3D 环面魔方液冷柜 · 9,216芯 MEMS 全光 OCS SuperPod</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="torus_cube"><span class="tab-icon">❖</span> 64芯 3D 魔方柜</button>
+        <button class="mode-tab" data-mode="ocs_pod"><span class="tab-icon">✦</span> 9,216芯 OCS Pod</button>
+        <button class="mode-tab" data-mode="tpu_board"><span class="tab-icon">▤</span> 4芯液冷托盘</button>
+        <button class="mode-tab" data-mode="chiplet_die"><span class="tab-icon">◈</span> 双芯粒硅片爆炸</button>
+      </nav>
+
+      <div class="top-right-group">
+        <div class="top-metrics">
+          <div class="metric-pill"><span class="m-val">4,614 TF</span><span class="m-lbl">FP8 稠密/芯</span></div>
+          <div class="metric-pill"><span class="m-val">192 GiB</span><span class="m-lbl">7,380 GB/s HBM3e</span></div>
+          <div class="metric-pill"><span class="m-val">42.523 EF</span><span class="m-lbl">9,216芯 Pod FP8</span></div>
+          <div class="metric-pill accent"><span class="m-val">近 10 MW</span><span class="m-lbl">144柜 OCS 全液冷</span></div>
+        </div>
+        <button class="specs-trigger-btn guide-btn" data-open-specs="guide"><span>🎓</span> 新手导览</button>
+        <button class="specs-trigger-btn" data-open-specs="compute"><span>📊</span> 参数手册</button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">爆炸视图控制 · EXPLODE</span>
+          <span class="explode-value" id="explode-pct">0%</span>
+        </div>
+        <input type="range" id="explode-slider" min="0" max="100" value="0" step="1" class="nv-slider" />
+        <div class="preset-row">
+          <button class="chip-btn active" data-explode="0">装配 0%</button>
+          <button class="chip-btn" data-explode="50">半展开 50%</button>
+          <button class="chip-btn" data-explode="100">全爆炸 100%</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">可视化图层 · OVERLAYS</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item highlight-toggle">
+            <input type="checkbox" id="toggle-bandwidth" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">⚡ 互联带宽图谱 <em class="tag-new">BW</em></span>
+          </label>
+          <div class="bw-filter-bar">
+            <button class="bw-fbtn active" data-bw-filter="all">全部</button>
+            <button class="bw-fbtn" data-bw-filter="ici">ICI 环面</button>
+            <button class="bw-fbtn" data-bw-filter="ocs">OCS 全光</button>
+            <button class="bw-fbtn" data-bw-filter="hbm">HBM3e</button>
+            <button class="bw-fbtn" data-bw-filter="dcn">DCN / 液冷</button>
+          </div>
+          <div class="quick-doc-row">
+            <button class="topo-quick-btn" data-open-specs="bandwidth">🗺️ 3D Torus+OCS图</button>
+            <button class="topo-quick-btn accent-purple" data-open-specs="compare">⚖ 旗舰横向对比</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="toggle-xray" /><span class="toggle-box"></span><span class="toggle-text">机柜透视 X-Ray</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-coolant" checked /><span class="toggle-box"></span><span class="toggle-text">全液冷 CDU 回路流场</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-nvlink" checked /><span class="toggle-box"></span><span class="toggle-text">ICI 环面 &amp; OCS 光脉冲</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-callouts" checked /><span class="toggle-box"></span><span class="toggle-text">3D 结构标注</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-autorotate" /><span class="toggle-box"></span><span class="toggle-text">自动巡展旋转</span></label>
+        </div>
+      </div>
+
+      <div class="panel-section nav-section">
+        <div class="section-header"><span class="section-title" id="left-list-title">64芯魔方柜架构层级</span></div>
+        <div class="hierarchy-list" id="hierarchy-list"></div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <div class="insp-badge" id="insp-category">4×4×4 3D TORUS CUBE RACK · 64× TPU7x</div>
+          <h2 id="insp-title">Google TPU v7 Ironwood 64芯魔方柜</h2>
+          <p class="insp-subtitle" id="insp-subtitle">4×4×4 3D 环面液冷机柜 (16 主机 × 4 芯) · 295.3 PF FP8 稠密 · 12 TiB HBM3e</p>
+        </div>
+      </div>
+      <div class="inspector-body">
+        <div class="spec-grid" id="insp-specs"></div>
+        <div class="insp-desc" id="insp-desc"></div>
+        <div class="insp-subparts-wrap" id="insp-subparts-wrap">
+          <div class="section-title" style="margin-bottom:8px;">点击高亮核心组件 · SUB-ASSEMBLIES</div>
+          <div class="subparts-list" id="insp-subparts"></div>
+        </div>
+      </div>
+      <div class="inspector-footer" id="insp-actions"></div>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="cam-controls">
+        <button class="cam-btn" data-cam="front">正视图 Front</button>
+        <button class="cam-btn" data-cam="rear">背板环绕 Rear</button>
+        <button class="cam-btn active" data-cam="iso">轴测视角 3/4 Iso</button>
+        <button class="cam-btn" data-cam="side">侧面液冷 Side</button>
+        <button class="cam-btn" data-cam="top">俯视图 Top</button>
+        <span class="divider"></span>
+        <button class="cam-btn highlight" id="btn-reset-view">↺ 重置视角</button>
+      </div>
+      <div class="hint-text"><span>左键旋转</span> · <span>右键平移</span> · <span>滚轮缩放</span> · <span>单击选中 / 双击钻取 9,216芯 OCS Pod、4芯液冷托盘或双芯粒封装</span></div>
+    </footer>
+
+    <div id="specs-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <div>
+            <div class="insp-badge">VERIFIED ARCHITECTURE · GOOGLE CLOUD TPU v7 IRONWOOD (TPU7x)</div>
+            <h2>Google TPU v7 Ironwood 架构全景手册</h2>
+            <p class="modal-sub">100% 稠密 FP8/BF16、2× TensorCore + 4× SparseCore、192 GiB HBM3e @ 7,380 GB/s、4×4×4 3D Torus 与 9,216芯 MEMS OCS 全光超算</p>
+          </div>
+          <button id="close-specs-modal" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="specs-modal-tabs"></div>
+        <div class="modal-content" id="specs-modal-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/platforms/ironwood/ironwoodMain.js"></script>
+</body>
+</html>

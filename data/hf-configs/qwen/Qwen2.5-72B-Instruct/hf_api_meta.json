@@ -1,0 +1,338 @@
+{
+  "_id": "66e81cefd1b1391042d0e47e",
+  "id": "Qwen/Qwen2.5-72B-Instruct",
+  "private": false,
+  "pipeline_tag": "text-generation",
+  "library_name": "transformers",
+  "tags": [
+    "transformers",
+    "safetensors",
+    "qwen2",
+    "text-generation",
+    "chat",
+    "conversational",
+    "en",
+    "arxiv:2309.00071",
+    "arxiv:2407.10671",
+    "base_model:Qwen/Qwen2.5-72B",
+    "base_model:finetune:Qwen/Qwen2.5-72B",
+    "license:other",
+    "eval-results",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "deploy:sagemaker",
+    "region:us"
+  ],
+  "downloads": 137606,
+  "likes": 1057,
+  "modelId": "Qwen/Qwen2.5-72B-Instruct",
+  "author": "Qwen",
+  "sha": "495f39366efef23836d0cfae4fbe635880d2be31",
+  "lastModified": "2025-01-12T02:07:38.000Z",
+  "gated": false,
+  "disabled": false,
+  "widgetData": [
+    {
+      "text": "Hi, what can you help me with?"
+    },
+    {
+      "text": "What is 84 * 3 / 2?"
+    },
+    {
+      "text": "Tell me an interesting fact about the universe!"
+    },
+    {
+      "text": "Explain quantum computing in simple terms."
+    }
+  ],
+  "model-index": null,
+  "config": {
+    "architectures": [
+      "Qwen2ForCausalLM"
+    ],
+    "model_type": "qwen2",
+    "tokenizer_config": {
+      "bos_token": null,
+      "eos_token": "<|im_end|>",
+      "unk_token": null,
+      "pad_token": "<|endoftext|>",
+      "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- messages[0]['content'] }}\n    {%- else %}\n        {{- 'You are Qwen, created by Alibaba Cloud. You are a helpful assistant.' }}\n    {%- endif %}\n    {{- \"\\n\\n# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0]['content'] + '<|im_end|>\\n' }}\n    {%- else %}\n        {{- '<|im_start|>system\\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) or (message.role == \"assistant\" and not message.tool_calls) %}\n        {{- '<|im_start|>' + message.role + '\\n' + message.content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {{- '<|im_start|>' + message.role }}\n        {%- if message.content %}\n            {{- '\\n' + message.content }}\n        {%- endif %}\n        {%- for tool_call in message.tool_calls %}\n            {%- if tool_call.function is defined %}\n                {%- set tool_call = tool_call.function %}\n            {%- endif %}\n            {{- '\\n<tool_call>\\n{\"name\": \"' }}\n            {{- tool_call.name }}\n            {{- '\", \"arguments\": ' }}\n            {{- tool_call.arguments | tojson }}\n            {{- '}\\n</tool_call>' }}\n        {%- endfor %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if (loop.index0 == 0) or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- message.content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}\n"
+    }
+  },
+  "cardData": {
+    "license": "other",
+    "license_name": "qwen",
+    "license_link": "https://huggingface.co/Qwen/Qwen2.5-72B-Instruct/blob/main/LICENSE",
+    "language": [
+      "en"
+    ],
+    "pipeline_tag": "text-generation",
+    "base_model": "Qwen/Qwen2.5-72B",
+    "tags": [
+      "chat"
+    ],
+    "library_name": "transformers"
+  },
+  "transformersInfo": {
+    "auto_model": "AutoModelForCausalLM",
+    "pipeline_tag": "text-generation",
+    "processor": "AutoTokenizer"
+  },
+  "siblings": [
+    {
+      "rfilename": ".gitattributes"
+    },
+    {
+      "rfilename": "LICENSE"
+    },
+    {
+      "rfilename": "README.md"
+    },
+    {
+      "rfilename": "config.json"
+    },
+    {
+      "rfilename": "generation_config.json"
+    },
+    {
+      "rfilename": "merges.txt"
+    },
+    {
+      "rfilename": "model-00001-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00002-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00003-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00004-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00005-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00006-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00007-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00008-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00009-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00010-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00011-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00012-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00013-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00014-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00015-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00016-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00017-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00018-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00019-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00020-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00021-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00022-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00023-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00024-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00025-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00026-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00027-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00028-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00029-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00030-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00031-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00032-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00033-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00034-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00035-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00036-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model-00037-of-00037.safetensors"
+    },
+    {
+      "rfilename": "model.safetensors.index.json"
+    },
+    {
+      "rfilename": "tokenizer.json"
+    },
+    {
+      "rfilename": "tokenizer_config.json"
+    },
+    {
+      "rfilename": "vocab.json"
+    }
+  ],
+  "spaces": [
+    "gokaygokay/FLUX-Prompt-Generator",
+    "fastgpu/vram-and-gpu-cost-calculator",
+    "allenai/reward-bench",
+    "FINAL-Bench/ViKernel-Scanner",
+    "codetrendagancy/code-trend-autonomous-agents",
+    "qmmughal/urdu-open-llm-leaderboard",
+    "Sameer2414/gaia-ai-agent-source",
+    "Mecanical/Virtual-Kimi-meganova",
+    "Sai9025/Final_Assignment_Template",
+    "hfpolicy/state-of-oss-spaces-agents-oct-2026",
+    "SKERAI/Final_Assignment_Agent",
+    "marcuspoulton/First_agent_template2",
+    "gunterk1/First_agent_template",
+    "AutistMonkey/GAIA-Agent",
+    "volkancetin/cargo-integrity-ai-auditor",
+    "qosimovaumida345/gemini-bots-gaia-agent",
+    "selfscrfc/agents-course-unit4-agent",
+    "Tracy02/Brian-Techzone",
+    "Rbilly/billy-energy-assistant",
+    "Genstro/Entanglix",
+    "Neurips-2026-MLIntern-Repro/colmad-table12-reproduction",
+    "victor3rc/First_agent_template",
+    "JAI5EV/Final_Assignment_Template",
+    "YuriyMaliyov/Final_Assignment_Template",
+    "RiKol/GAIA-AI-Agen",
+    "AliceVclr/First_agent_template",
+    "lamsalg47/gaia-agent",
+    "Gowtham/medgemma2-e4b-precision-ehr-halo",
+    "Bakame11/Final_Assignment_Template",
+    "ramkumarbalaguru/First_agent_template",
+    "Lilmike2000/First_agent_template",
+    "victor3rc/party_butler",
+    "crick137/Final_Assignment_Template",
+    "thechanggi/agents-course-final-agent",
+    "afnanch/Final_Assignment_Template",
+    "Sayazamanbek/ustahub-demo",
+    "Xenomn/Mytwin",
+    "ericlakshman/knee-oa-kl-grading",
+    "line127/cinebot",
+    "Pq234/super-ai",
+    "v4S5zBurs0ouGNwYj1GEd/super-ai",
+    "ilvhghg/horizon-academy",
+    "lgibert/PREXIT-aGvHD",
+    "nagamutyalu/Final_Assignment_Template",
+    "Ahmetsev37/kasif-ai",
+    "gumi8090/b2b-agent",
+    "Ivanhello/sentiment-ai-demo",
+    "ranadebsaha/rds-career-atlas",
+    "tuananharc/agents-course-final-agent",
+    "arthfig/Prontuarioajustar",
+    "hijack00/qwen-interface",
+    "MT27/gaia-research-agent",
+    "AsapKali/zdos-ai-hub",
+    "Glebabasik/aibot",
+    "lordgrim15/tri-mind-gaia-agent",
+    "satishraut-ai/gaia-unit4-agent-cpu",
+    "AMINOXDEV/agents-course-gaia-agent",
+    "ttomariitb/Final_Assignment_Template",
+    "ajps20/Final_Assignment_Template",
+    "humm11/forjador-agentes",
+    "ajps20/First_agent_template",
+    "sumittale/aetherroute",
+    "Whodunitme/Final_Assignment_Template",
+    "Mohit17396/My_first_chatbot",
+    "LumiaProAI/lumia-gaia-agent",
+    "LumiaProAI/alfred-gala-agent",
+    "didii225/didii",
+    "baisa08/gaia-agent",
+    "xDVRx/dvr-hf-cockpit",
+    "NerdManLLC/rocm-local-ai-sizing-lab",
+    "WhatIfRU/Kortex",
+    "AndYura/Final_Assignment_Template",
+    "KwikKwik/AmeAI",
+    "kpradhan/First_agent_template",
+    "Elavazhagi/my-ai-agent-final-project",
+    "angeloalexandre/alexandre-ai",
+    "dhruv4343/Final_Assignment_Template",
+    "Wuzbak/axiomzero-webspace",
+    "vivid-raven/Final_Assignment",
+    "dzyuxiao/testagent",
+    "Adarshjaan2026/Adarshkumar",
+    "Mecanical/Virtual-Kimi-mejorada",
+    "jacksonegill/First_agent_template",
+    "thirutharun65/unit4-gaia-model",
+    "oldadmin/agents-final-assignment",
+    "emillia101/First_agent_template",
+    "Matrixson/app",
+    "lisawang06/Final_Assignment_Template",
+    "sgangwar/First_agent_template",
+    "Vaughnv/ViceVerve",
+    "nribal/compliance-secure-rag",
+    "PraveshTawar/Codiant",
+    "Paing331/First_agent_template",
+    "VECTORKORTEX/MAX-AI",
+    "guogai1/gaia-final-agent",
+    "rlea8749/First_agent_template",
+    "Ghtyo113/my-ai",
+    "Yash6858/gaia-unit4-agent",
+    "sumit-orp/own-ai-engine",
+    "Makorre1/civic-guide-demo"
+  ],
+  "createdAt": "2024-09-16T11:56:31.000Z",
+  "safetensors": {
+    "parameters": {
+      "BF16": 72706203648
+    },
+    "total": 72706203648,
+    "totalFileSize": 145412598337
+  },
+  "inference": "warm",
+  "usedStorage": 145415804737,
+  "hashAlgorithm": "sha1",
+  "storageVersion": 1
+}

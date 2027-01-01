@@ -1,0 +1,18 @@
+{
+  "name": "token-factory-atlas",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Token Factory 3D Atlas: 10 Flagship AI Hardware Platforms + Frontier LLM 3D Architectures (GLM-5.4, Kimi-K3.1, DeepSeek-V4.1, NVIDIA Nemotron 3, Qwen 2.5–4 Evolution) + Co-Design Simulator",
+  "scripts": {
+    "dev": "vite --port 5173 --host",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --host"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}

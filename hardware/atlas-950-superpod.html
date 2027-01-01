@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>华为 Atlas 950 SuperPoD — 160柜 8,192卡全光液冷超节点 3D 交互爆炸图</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body data-theme="cm384" style="--nv-green:#e11d48;--nv-green-bright:#fb7185;--nv-green-glow:rgba(225,29,72,0.34);--border-nv:rgba(225,29,72,0.52);">
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="callouts-layer"></div>
+    <div id="bandwidth-layer"></div>
+    <div id="hover-tooltip" class="hidden"></div>
+
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="nv-badge">
+          <span class="nv-dot"></span>
+          <span>HUAWEI ASCEND · ATLAS 950 SUPERPOD · UB-MESH 2.0</span>
+        </div>
+        <div class="brand-title">
+          <h1>Atlas 950 SuperPoD</h1>
+          <span class="brand-sub">160 柜全光液冷超节点 (8,192× 昇腾 950DT · 1,152 TiB HiZQ 2.0 · 2.1 µs 灵衢 2.0)</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="superpod_hall"><span class="tab-icon">▤</span> 160柜全景 (~1,000m²)</button>
+        <button class="mode-tab" data-mode="compute_cab"><span class="tab-icon">▣</span> 64卡液冷计算柜</button>
+        <button class="mode-tab" data-mode="ub_mesh_node"><span class="tab-icon">❖</span> 8卡抽屉 &amp; UB 2.0</button>
+        <button class="mode-tab" data-mode="gen_evolution"><span class="tab-icon">⚖</span> CM384→950 跨越对比</button>
+      </nav>
+
+      <div class="top-right-group">
+        <div class="top-metrics">
+          <div class="metric-pill"><span class="m-val">8,192× 950DT</span><span class="m-lbl">160柜 · ~1,000 m²</span></div>
+          <div class="metric-pill"><span class="m-val">16 / 8 EF</span><span class="m-lbl">FP4 / FP8 稠密</span></div>
+          <div class="metric-pill"><span class="m-val">1,152 TiB</span><span class="m-lbl">32.768 PB/s HiZQ 2.0</span></div>
+          <div class="metric-pill accent"><span class="m-val">16 PB/s · 2.1µs</span><span class="m-lbl">灵衢 UB 2.0 全光域</span></div>
+        </div>
+        <button class="specs-trigger-btn guide-btn" data-open-specs="guide"><span>🎓</span> 新手导览</button>
+        <button class="specs-trigger-btn" data-open-specs="compute"><span>📊</span> 参数手册</button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">爆炸视图控制 · EXPLODE</span>
+          <span class="explode-value" id="explode-pct">0%</span>
+        </div>
+        <input type="range" id="explode-slider" min="0" max="100" value="0" step="1" class="nv-slider" />
+        <div class="preset-row">
+          <button class="chip-btn active" data-explode="0">装配 0%</button>
+          <button class="chip-btn" data-explode="50">半展开 50%</button>
+          <button class="chip-btn" data-explode="100">全爆炸 100%</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="section-title">可视化图层 · OVERLAYS</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-item highlight-toggle">
+            <input type="checkbox" id="toggle-bandwidth" />
+            <span class="toggle-box"></span>
+            <span class="toggle-text">⚡ 互联带宽图谱 <em class="tag-new">BW</em></span>
+          </label>
+          <div class="bw-filter-bar">
+            <button class="bw-fbtn active" data-bw-filter="all">全部</button>
+            <button class="bw-fbtn" data-bw-filter="ub2">灵衢 UB 2.0</button>
+            <button class="bw-fbtn" data-bw-filter="memory">HiZQ 2.0 显存</button>
+            <button class="bw-fbtn" data-bw-filter="scaleout">400G UBoE</button>
+            <button class="bw-fbtn" data-bw-filter="power">液冷/供电</button>
+          </div>
+          <div class="quick-doc-row">
+            <button class="topo-quick-btn" data-open-specs="bandwidth">🗺️ UB-Mesh 拓扑</button>
+            <button class="topo-quick-btn accent-purple" data-open-specs="compare">⚖ CM384 vs 950</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="toggle-xray" /><span class="toggle-box"></span><span class="toggle-text">机柜透视 X-Ray</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-coolant" checked /><span class="toggle-box"></span><span class="toggle-text">128计算柜液冷循环</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-nvlink" checked /><span class="toggle-box"></span><span class="toggle-text">UB-Mesh 全光脉冲</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-callouts" checked /><span class="toggle-box"></span><span class="toggle-text">3D 结构标注</span></label>
+          <label class="toggle-item"><input type="checkbox" id="toggle-autorotate" /><span class="toggle-box"></span><span class="toggle-text">自动巡展旋转</span></label>
+        </div>
+      </div>
+
+      <div class="panel-section nav-section">
+        <div class="section-header"><span class="section-title" id="left-list-title">160柜超节点架构</span></div>
+        <div class="hierarchy-list" id="hierarchy-list"></div>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <div class="insp-badge" id="insp-category">160-CABINET ALL-OPTICAL SUPERPOD</div>
+          <h2 id="insp-title">华为 Atlas 950 SuperPoD</h2>
+          <p class="insp-subtitle" id="insp-subtitle">128 液冷计算柜 + 32 通信柜 (~1,000 m²) · 8,192× 昇腾 950DT</p>
+        </div>
+      </div>
+      <div class="inspector-body">
+        <div class="spec-grid" id="insp-specs"></div>
+        <div class="insp-desc" id="insp-desc"></div>
+        <div class="insp-subparts-wrap" id="insp-subparts-wrap">
+          <div class="section-title" style="margin-bottom:8px;">点击高亮核心组件 · SUB-ASSEMBLIES</div>
+          <div class="subparts-list" id="insp-subparts"></div>
+        </div>
+      </div>
+      <div class="inspector-footer" id="insp-actions"></div>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="cam-controls">
+        <button class="cam-btn" data-cam="front">正面大厅 Front</button>
+        <button class="cam-btn" data-cam="rear">液冷/背面 Rear</button>
+        <button class="cam-btn active" data-cam="iso">轴测全景 3/4 Iso</button>
+        <button class="cam-btn" data-cam="side">侧视图 Side</button>
+        <button class="cam-btn" data-cam="top">俯视矩阵 Top</button>
+        <span class="divider"></span>
+        <button class="cam-btn highlight" id="btn-reset-view">↺ 重置视角</button>
+      </div>
+      <div class="hint-text"><span>左键旋转</span> · <span>右键平移</span> · <span>滚轮缩放</span> · <span>单击选中 / 双击钻取 64卡液冷柜、8卡抽屉或代际跨越对比</span></div>
+    </footer>
+
+    <div id="specs-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header">
+          <div>
+            <div class="insp-badge">VERIFIED ARCHITECTURE · HUAWEI ATLAS 950 SUPERPOD (ASCEND 950DT + UNIFIEDBUS 2.0)</div>
+            <h2>华为 Atlas 950 SuperPoD 全景技术参数手册</h2>
+            <p class="modal-sub">160 柜 (~1,000 m²) · 8,192× 昇腾 950DT · 16 EF FP4 / 8 EF FP8 稠密 · 1,152 TiB HiZQ 2.0 (32.768 PB/s) · 16 PB/s 2.1 µs 全光域</p>
+          </div>
+          <button id="close-specs-modal" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="specs-modal-tabs"></div>
+        <div class="modal-content" id="specs-modal-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/platforms/atlas950/atlas950Main.js"></script>
+</body>
+</html>
