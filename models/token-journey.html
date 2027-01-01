@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="description" content="1 个 Token 的 3D 奇幻漂流：3Blue1Brown 风格交互式 3D 架构电影院，30 秒看懂全球 6 大旗舰大模型架构（Qwen 2.5-72B、GLM-5.4、NVIDIA Nemotron 3 Ultra、Qwen 4-35B-A3B、Kimi-K3.1-Pro、DeepSeek-V4.1-Flash），全部参数 DIFF = 0 精确核验。" />
+  <title>🎬 1 个 Token 的 3D 奇幻漂流 · 30 秒看懂 6 大旗舰大模型架构 · Token Factory Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/models-lab/tokenJourney.css" />
+</head>
+<body data-theme="dark">
+  <div id="tj-app" class="tj-app">
+    <!-- Unified Top Navigation Bar -->
+    <header class="tj-topbar">
+      <div class="tj-top-left">
+        <a class="tj-brand" href="./token-journey.html">
+          <span class="tj-brand-icon">🎬</span>
+          <div class="tj-brand-text">
+            <span class="tj-brand-title">1 个 Token 的 3D 奇幻漂流</span>
+            <span class="tj-brand-sub">30 秒看懂全球 6 大旗舰大模型架构 · DIFF = 0 实证核验</span>
+          </div>
+        </a>
+
+        <nav class="tj-nav" aria-label="Token Factory 统一导航">
+          <a class="tj-nav-link" href="../index.html">⚡ Token 工厂首页</a>
+          <a class="tj-nav-link" href="./index.html">🧠 模型 3D 总图谱</a>
+          <a class="tj-nav-link" href="../hardware/index.html">🏛️ 10 硬件 3D</a>
+          <a class="tj-nav-link" href="../infra/index.html">📚 AI Infra 3D</a>
+          <a class="tj-nav-link" href="../simulator/index.html">⚖ 模拟器</a>
+        </nav>
+      </div>
+
+      <div class="tj-top-right">
+        <div class="tj-mode-switch" id="tj-mode-switch" role="group" aria-label="讲解深度模式切换">
+          <button type="button" class="tj-mode-btn active" data-exp-mode="plain">🌱 小白大白话模式</button>
+          <button type="button" class="tj-mode-btn" data-exp-mode="architect">🔬 架构师硬核模式</button>
+        </div>
+
+        <button type="button" id="tj-theme-btn" class="tj-icon-btn" title="切换深色/浅色主题">
+          <span id="tj-theme-icon">☀️</span>
+          <span id="tj-theme-label">浅色</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 6 Flagship Architecture Selector Ribbon -->
+    <section class="tj-model-ribbon" aria-label="6 大旗舰大模型架构选择">
+      <div class="tj-model-tabs" id="tj-model-tabs" role="tablist"></div>
+    </section>
+
+    <!-- Main Split Cinema Workspace -->
+    <main class="tj-stage">
+      <!-- Left / Center: Photorealistic Crystalline Three.js WebGL2 Stage -->
+      <section class="tj-viewport-col" aria-label="3D Token 架构旅程舞台">
+        <div class="tj-canvas-wrap" id="tj-canvas-wrap">
+          <canvas id="tj-canvas"></canvas>
+
+          <!-- Floating 3D Callout Labels Layer -->
+          <div class="tj-labels-layer" id="tj-labels-layer" aria-hidden="true"></div>
+
+          <!-- Top-Left Sample Token Selector + Live Telemetry -->
+          <div class="tj-hud-top">
+            <div class="tj-token-picker">
+              <span class="tj-token-picker-lbl">✨ 正在漂流的 Token：</span>
+              <div class="tj-token-pills" id="tj-token-pills">
+                <button type="button" class="tj-tok-pill active" data-token="量子纠缠" data-id="94108">"量子纠缠"</button>
+                <button type="button" class="tj-tok-pill" data-token="CUDA" data-id="42819">"CUDA"</button>
+                <button type="button" class="tj-tok-pill" data-token="为什么" data-id="18624">"为什么"</button>
+                <button type="button" class="tj-tok-pill" data-token="Transformer" data-id="61024">"Transformer"</button>
+              </div>
+            </div>
+
+            <div class="tj-hud-status">
+              <span class="tj-live-badge">
+                <span class="tj-pulse-dot"></span>
+                <span id="tj-live-step-badge">步骤 1/6 · 进门分词</span>
+              </span>
+              <span class="tj-hint-pill">🖱️ 拖拽旋转 · 滚轮缩放 · 点击 3D 舱室切换步骤</span>
+            </div>
+          </div>
+
+          <!-- Floating On-Screen 3Blue1Brown Subtitle Caption -->
+          <div class="tj-cinema-caption" id="tj-cinema-caption">
+            <div class="tj-caption-tag" id="tj-caption-tag">STEP 01 · EMBEDDING</div>
+            <div class="tj-caption-text" id="tj-caption-text">加载 3D 架构舞台中...</div>
+          </div>
+
+          <!-- Bottom Storyboard & Playback Deck -->
+          <div class="tj-deck">
+            <div class="tj-deck-controls">
+              <div class="tj-deck-left-btns">
+                <button type="button" id="tj-play-btn" class="tj-btn-primary">
+                  <span id="tj-play-icon">▶</span>
+                  <span id="tj-play-text">自动演示 Token 旅程</span>
+                </button>
+                <button type="button" id="tj-prev-btn" class="tj-btn-ghost" title="上一步 (←)">◀ 上一步</button>
+                <button type="button" id="tj-next-btn" class="tj-btn-ghost" title="下一步 (→)">下一步 ▶</button>
+              </div>
+
+              <div class="tj-deck-right-btns">
+                <button type="button" id="tj-orbit-toggle" class="tj-btn-ghost" title="自动缓动环绕镜头">🎥 影院视角</button>
+                <button type="button" id="tj-labels-btn" class="tj-btn-ghost active" title="显示或隐藏 3D 标注">🏷️ 3D 标注</button>
+                <button type="button" id="tj-reset-cam" class="tj-btn-ghost" title="重置当前步骤最佳视角">🎯 重置镜头</button>
+              </div>
+            </div>
+
+            <!-- Interactive 6-Step Timeline Bar -->
+            <div class="tj-timeline" id="tj-timeline" role="tablist" aria-label="Token 6 步漂流时间轴">
+              <div class="tj-timeline-track">
+                <div class="tj-timeline-fill" id="tj-timeline-fill"></div>
+              </div>
+              <div class="tj-step-nodes" id="tj-step-nodes"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Dual-Mode Explanation & Live Comparison Panel -->
+      <aside class="tj-inspector" id="tj-inspector" aria-label="双模式原理解析与横向对比">
+        <!-- Model Summary Header -->
+        <div class="tj-card tj-model-summary" id="tj-model-summary"></div>
+
+        <!-- Step Explanation Card (Plain vs Architect Mode) -->
+        <div class="tj-card tj-step-card" id="tj-step-card"></div>
+
+        <!-- Cross-Model Live Comparison Bars (Contextual to Current Step!) -->
+        <div class="tj-card tj-compare-card" id="tj-compare-card"></div>
+
+        <!-- Deep-Dive Lab CTA -->
+        <div class="tj-card tj-cta-card" id="tj-cta-card"></div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="/src/models-lab/tokenJourneyLab.js"></script>
+</body>
+</html>

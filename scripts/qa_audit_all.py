@@ -78,6 +78,7 @@ def main():
         "hardware/cloudmatrix-384.html",
         "hardware/ascend-950dt.html",
         "models/index.html",
+        "models/token-journey.html",
         "models/glm-5.4/index.html",
         "models/kimi-k3.1-pro/index.html",
         "models/deepseek-v4.1-flash/index.html",

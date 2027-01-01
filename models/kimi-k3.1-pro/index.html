@@ -414,9 +414,187 @@
     .hidden { display: none !important; }
     .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+    /* ==================== TOKEN FACTORY UNIFIED QUICK-NAV + 30S GUIDE ==================== */
+    .tf-guide-strip {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .tf-guide-inner {
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 7px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    .tf-guide-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .tf-guide-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .tf-guide-link:hover {
+      border-color: var(--teal-border);
+      color: var(--teal);
+      background: var(--teal-soft);
+      text-decoration: none;
+    }
+    .tf-guide-link.tf-guide-spotlight {
+      border-color: var(--teal-border);
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+    }
+    .tf-guide-sep {
+      color: var(--muted);
+      font-size: 11px;
+      opacity: 0.7;
+    }
+    .tf-eli5-bar {
+      flex: 1 1 320px;
+      max-width: 100%;
+    }
+    .tf-eli5-bar[open] {
+      flex-basis: 100%;
+    }
+    .tf-eli5-summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      float: right;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--teal-border);
+      background: var(--teal-soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: filter 0.15s ease;
+    }
+    .tf-eli5-summary::-webkit-details-marker { display: none; }
+    .tf-eli5-summary:hover { filter: brightness(0.97); }
+    .tf-eli5-bar[open] .tf-eli5-summary {
+      float: none;
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 14px;
+    }
+    .tf-eli5-chevron {
+      font-size: 11.5px;
+      color: var(--teal);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tf-eli5-bar[open] .tf-eli5-chevron::before { content: "收起 ▴"; }
+    .tf-eli5-bar:not([open]) .tf-eli5-chevron::before { content: "展开 ▾"; }
+    .tf-eli5-body {
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--teal-border);
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tf-eli5-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .tf-eli5-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .tf-eli5-card-title {
+      margin: 0 0 6px;
+      font-size: 13.8px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .tf-eli5-card-desc {
+      margin: 0 0 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-2);
+    }
+    .tf-eli5-card-spec {
+      margin: 0;
+      padding-top: 7px;
+      border-top: 1px dashed var(--line);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+      color: var(--teal);
+    }
+    @media (max-width: 960px) {
+      .tf-guide-inner { padding: 8px 14px; }
+      .tf-eli5-summary { float: none; width: 100%; }
+      .tf-eli5-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body data-theme="light">
+
+  <!-- ======================= 0. TOKEN FACTORY UNIFIED QUICK-NAV + 30S GUIDE ======================= -->
+  <div class="tf-guide-strip" aria-label="Token Factory 统一导航与 30 秒白话导读">
+    <div class="tf-guide-inner">
+      <nav class="tf-guide-nav" aria-label="Token Factory 全站快捷导航">
+        <a class="tf-guide-link" href="../../index.html">⚡ Token 工厂首页</a>
+        <span class="tf-guide-sep" aria-hidden="true">·</span>
+        <a class="tf-guide-link" href="../index.html">🧠 模型总图谱</a>
+        <a class="tf-guide-link tf-guide-spotlight" href="../token-journey.html">🎬 3D Token 奇幻漂流</a>
+        <a class="tf-guide-link" href="../../hardware/index.html">🏛️ 10 硬件 3D</a>
+        <a class="tf-guide-link" href="../../infra/index.html">📚 AI Infra 3D</a>
+      </nav>
+      <details class="tf-eli5-bar">
+        <summary class="tf-eli5-summary">
+          <span>💡 第一次看？点此 30 秒大白话读懂 Kimi-K3.1-Pro 的 3 大核心创新</span>
+          <span class="tf-eli5-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="tf-eli5-body">
+          <div class="tf-eli5-grid">
+            <div class="tf-eli5-card">
+              <div class="tf-eli5-card-title">① 3:1 滚筒摘要 + 放大镜：2.78T 百万字仅 10.17 GB</div>
+              <p class="tf-eli5-card-desc">93 层里有 69 层用 KDA 线性状态机滚动更新一页固定摘要（永远只占 428.6 MiB），每 3 层配 1 层 Gated DSA 全局 NoPE 稀疏检索（Top-2048），1M 总缓存较传统 93L MHA 狂省 438.9×！</p>
+              <p class="tf-eli5-card-spec">核验：69L KDA + 24L Gated DSA · 1M NVFP4 总缓存 10.17 GB · 27L MoonViT-V2</p>
+            </div>
+            <div class="tf-eli5-card">
+              <div class="tf-eli5-card-title">② Block AttnRes 跨层高架桥：93 层不丢浅层记忆</div>
+              <p class="tf-eli5-card-desc">传统大模型逐层累加容易「传话失真」，Kimi 把 93 层按每 12 层封存为 8 块记忆，用 187 组可学习深度 Softmax Attention 架起「跨层高架桥」，深层随时回头直取浅层关键特征。</p>
+              <p class="tf-eli5-card-spec">核验：Block AttnRes (block_size=12 · 8 Blocks · 187 组深度注意力)</p>
+            </div>
+            <div class="tf-eli5-card">
+              <div class="tf-eli5-card-title">③ 窄腰 LatentMoE：896 专家跨卡通信直接砍半</div>
+              <p class="tf-eli5-card-desc">为给 2.78 万亿参数 896 个 MXFP4 专家减负，进诊室前先把 7168d 病历压缩为 3584d 半幅摘要跨卡分发，EP 通信带宽直接减半；配合有界 SiTU-GLU 稳住万亿级训练。</p>
+              <p class="tf-eli5-card-spec">核验：2.780T (104.37B 激活) · 896+2 专家 · MXFP4 权重 1,454.1 GiB (16×B200 / 8×B300)</p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
 
   <!-- ======================= 1. STICKY HEADER ======================= -->
   <header class="app-header">

@@ -163,6 +163,12 @@
       text-decoration: none; transition: all 0.15s ease;
     }
     .portal-link:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); text-decoration: none; }
+    .portal-link-accent {
+      border-color: var(--c-qsa-border); background: var(--c-qsa-soft); color: var(--c-qsa);
+    }
+    .portal-link-accent:hover {
+      border-color: var(--c-qsa); background: var(--c-qsa); color: #ffffff;
+    }
 
     .section-pills {
       display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px;
@@ -497,6 +503,77 @@
       font-size: 12.2px;
     }
 
+    /* ==================== 2B. 30-SECOND PLAIN-CHINESE STORY STRIP ==================== */
+    .story-strip-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--brand-soft) 55%, var(--surface)), color-mix(in srgb, var(--c-linear-soft) 45%, var(--surface)));
+      border-color: var(--brand-border);
+    }
+    .story-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px;
+    }
+    .story-card {
+      text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
+      padding: 14px 15px; display: flex; flex-direction: column; gap: 7px;
+      transition: all 0.16s ease; box-shadow: var(--shadow-sm); border-left: 4px solid var(--brand);
+    }
+    .story-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--brand); }
+    .story-card.sc-1 { border-left-color: var(--c-full); }
+    .story-card.sc-2 { border-left-color: var(--c-linear); }
+    .story-card.sc-3 { border-left-color: var(--c-vit); }
+    .story-card.sc-4 { border-left-color: var(--c-qsa); }
+    .story-step-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .story-title { font-size: 14.3px; font-weight: 800; color: var(--text); line-height: 1.35; }
+    .story-body { font-size: 12.6px; color: var(--text-2); line-height: 1.58; margin: 0; }
+    .story-cta {
+      margin-top: auto; padding-top: 6px; font-size: 11.4px; font-weight: 700; color: var(--brand);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* Dual-Mode Inspector & Plain Verdict */
+    .insp-mode-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .mode-switch {
+      display: inline-flex; padding: 3px; border-radius: 9px;
+      background: var(--surface-3); border: 1px solid var(--line); gap: 3px;
+    }
+    .mode-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; transition: all 0.14s ease;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active { background: var(--surface); color: var(--brand); box-shadow: var(--shadow-sm); }
+
+    .verdict-box {
+      border-radius: 12px; padding: 11px 13px;
+      background: linear-gradient(135deg, var(--c-ple-soft), var(--brand-soft));
+      border: 1px solid var(--c-ple-border);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .verdict-head {
+      font-size: 11.6px; font-weight: 800; color: var(--c-ple);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .verdict-text {
+      font-size: 12.8px; color: var(--text); line-height: 1.56; margin: 0;
+    }
+    .plain-callout {
+      margin-top: 7px; padding: 8px 10px; border-radius: 8px;
+      background: color-mix(in srgb, var(--c-hc-soft) 72%, var(--surface));
+      border: 1px solid var(--c-hc-border);
+      font-size: 12.3px; color: var(--text); line-height: 1.54;
+    }
+
+    /* 3D Racing Token HUD */
+    .race-hud {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 12;
+      pointer-events: none; padding: 6px 12px; border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(10px); border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm); font-size: 11.3px; font-weight: 700; color: var(--text-2);
+      white-space: nowrap; max-width: calc(100% - 560px); overflow: hidden; text-overflow: ellipsis;
+    }
+
     .hidden { display: none !important; }
     .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
@@ -504,9 +581,10 @@
     @media (max-width: 1260px) {
       .hero-top { grid-template-columns: 1fr; }
       .hero-kpis { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-top: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .era-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .era-grid, .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stage-grid { grid-template-columns: 1fr; }
       #three-stage { border-right: 0; border-bottom: 1px solid var(--line); height: 520px; }
+      .race-hud { display: none; }
       .inspector-pane { max-height: none; }
       .kv-main-grid { grid-template-columns: 1fr; }
       .ple-spotlight, .kv-callout-row { grid-template-columns: 1fr; }
@@ -514,7 +592,7 @@
     }
     @media (max-width: 760px) {
       .page-wrap { padding: 12px 12px 42px; }
-      .hero-kpis, .era-grid, .closed-grid { grid-template-columns: 1fr; }
+      .hero-kpis, .era-grid, .story-grid, .closed-grid { grid-template-columns: 1fr; }
       .kv-bar-row { grid-template-columns: 125px minmax(0, 1fr) 92px; }
       .anat-row { grid-template-columns: 130px minmax(0, 1fr) 110px; }
     }
@@ -530,6 +608,8 @@
         <nav class="portal-links" aria-label="Token Factory 统一导航">
           <a class="portal-link" href="../../index.html">Token Factory Home</a>
           <a class="portal-link" href="../index.html">Model Atlas</a>
+          <a class="portal-link portal-link-accent" href="../token-journey.html">🎬 3D Token 奇幻漂流</a>
+          <a class="portal-link portal-link-accent" href="../../infra/index.html">📚 AI Infra 3D</a>
           <a class="portal-link" href="../../hardware/index.html">Hardware Museum</a>
           <a class="portal-link" href="../../simulator/index.html">Co-Design Simulator</a>
         </nav>
@@ -655,6 +735,67 @@
       </div>
     </section>
 
+    <!-- ==================== 2B. 30-SECOND PLAIN-CHINESE STORY STRIP ==================== -->
+    <section id="sec-story" class="card story-strip-card">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div class="eyebrow font-mono">BEGINNER FAST-TRACK · ZERO JARGON REQUIRED</div>
+          <h2 class="sec-title font-display" style="font-size:19.5px;">🌱 30 秒大白话读懂通义千问四代进化史</h2>
+        </div>
+        <span class="badge b-green font-mono">点击任意进化卡片，直接跳入 3D 双塔实景对比 ↓</span>
+      </div>
+
+      <div class="story-grid">
+        <button type="button" class="story-card sc-1" data-preset="Qwen2-57B-A14B-Instruct|Qwen3-235B-A22B">
+          <div class="story-step-row font-mono">
+            <span class="badge b-blue">第 1 步 · 2.5 → 3</span>
+            <span style="font-size:11px;color:var(--muted);">稳压器 + 细粒度 MoE</span>
+          </div>
+          <div class="story-title font-display">给注意力装“稳压器”，专家拆得更细</div>
+          <p class="story-body">
+            Qwen 2.5 是经典的纯 GQA 时代；Qwen 3 加入 <code>QK-Norm</code> 防止训练爆梯度，把 MoE 从 64 专家升级到 <strong>128 细粒度专家</strong>（<code>235B</code> 仅激活 <code>22B</code>），但每层仍需存完整 KV 笔记。
+          </p>
+          <span class="story-cta font-mono">3D 对比 Qwen2-57B vs Qwen3-235B →</span>
+        </button>
+
+        <button type="button" class="story-card sc-2" data-preset="Qwen3-235B-A22B|Qwen3.8-2.4T-A95B">
+          <div class="story-step-row font-mono">
+            <span class="badge b-teal">第 2 步 · 3 → 3.5/3.8</span>
+            <span style="font-size:11px;color:var(--muted);">KV 暴跌 5×~9×</span>
+          </div>
+          <div class="story-title font-display">3:1 线性速记彻底打爆 KV 显存墙</div>
+          <p class="story-body">
+            从 3.5 起，每 4 层里有 <strong>3 层换成 Gated DeltaNet 线性速记员</strong>（固定 O(1) 状态）+ 仅 1 层全精读！结果 Dense 27B 的 KV 比 Qwen 2.5-72B 小 <strong>5×</strong>（<code>64</code> vs <code>320 KiB/tok</code>），<code>Qwen3.8-2.4T</code> 体积翻 10 倍，KV（<code>92 KiB/tok</code>）反而只有 Qwen3-235B（<code>188 KiB/tok</code>）的一半！
+          </p>
+          <span class="story-cta font-mono">3D 对比 Qwen3-235B vs Qwen3.8-2.4T →</span>
+        </button>
+
+        <button type="button" class="story-card sc-3" data-preset="Qwen3-32B|Qwen3.5-27B">
+          <div class="story-step-row font-mono">
+            <span class="badge b-cyan">第 3 步 · 原生多模态</span>
+            <span style="font-size:11px;color:var(--muted);">ViT + 248K + MTP</span>
+          </div>
+          <div class="story-title font-display">Early-Fusion：视觉眼睛焊进底座</div>
+          <p class="story-body">
+            从 3.5 起把 <strong>27 层 ViT 视觉眼睛（~450M）</strong>直接焊进底座，不再是外挂补丁，图文从第 0 层就统一理解；同时词表扩至 <strong>248K</strong> + 内置 <strong>MTP 投机头</strong>，一次草拟多字让推理飞起来。
+          </p>
+          <span class="story-cta font-mono">3D 对比 Qwen3-32B vs Qwen3.5-27B →</span>
+        </button>
+
+        <button type="button" class="story-card sc-4" data-preset="Qwen3.5-35B-A3B|Qwen4-35B-A3B">
+          <div class="story-step-row font-mono">
+            <span class="badge b-purple">第 4 步 · Qwen 4 终极</span>
+            <span style="font-size:11px;color:var(--muted);">PLE + QSA + HC4</span>
+          </div>
+          <div class="story-title font-display">第 2 层外挂 20.48B 离线词典 + 翻页限流</div>
+          <p class="story-body">
+            为什么 <code>Qwen4-35B-A3B</code> 真实权重有 <code>56.823B</code>？因为它在第 2 层外挂了一本 <strong><code>20.48B</code> 的 N-gram 短语百科表（PLE）</strong>（查常识不费 FLOPs，还可卸载到 CPU 内存！），加上 <strong>QSA</strong> 解码每次最多只读 <code>2,048</code> 个关键 Token 和 4 流残差 <strong>HC4</strong>，轻松原生驾驭 <strong>1M 上下文</strong>！
+          </p>
+          <span class="story-cta font-mono">★ 3D 对比 Qwen3.5-35B vs Qwen4-35B →</span>
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== 3. INTERACTIVE DUAL-TOWER 3D COMPARATOR ==================== -->
     <section id="sec-3d" class="card comparator-card">
       <div style="padding:16px 20px 12px;border-bottom:1px solid var(--line-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
@@ -689,7 +830,7 @@
             <span id="lbl-explode" class="font-mono" style="min-width:34px;text-align:right;color:var(--text);">28%</span>
           </label>
           <button type="button" id="btn-explode-toggle" class="btn btn-sm">展开/合拢</button>
-          <button type="button" id="btn-pulse" class="btn btn-sm">暂停数据流</button>
+          <button type="button" id="btn-pulse" class="btn btn-sm btn-soft">⏸ 暂停 Token 竞速</button>
           <button type="button" id="btn-autorotate" class="btn btn-sm">自动旋转</button>
           <button type="button" id="btn-reset-cam" class="btn btn-sm">重置视角</button>
           <button type="button" id="btn-fullscreen" class="btn btn-sm btn-soft">⛶ 全屏 3D</button>
@@ -702,6 +843,7 @@
           <canvas id="three-canvas"></canvas>
 
           <div id="float-a" class="tower-float-label tower-float-a"></div>
+          <div id="race-hud" class="race-hud font-mono">🏎️ Token 同步竞速初始化中...</div>
           <div id="float-b" class="tower-float-label tower-float-b"></div>
 
           <div id="hover-tip" class="hover-tooltip hidden"></div>
@@ -728,10 +870,19 @@
 
         <!-- Right Comparison & Clickable Layer Inspector -->
         <aside class="inspector-pane thin-scroll">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span class="eyebrow font-mono">A VS B HEAD-TO-HEAD DELTA</span>
-            <span id="compare-badge" class="badge b-green font-mono">DIFF = 0</span>
+          <div class="insp-mode-bar">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="eyebrow font-mono">A VS B INSPECTOR</span>
+              <span id="compare-badge" class="badge b-green font-mono">DIFF = 0</span>
+            </div>
+            <div class="mode-switch" role="group" aria-label="解说模式切换">
+              <button type="button" id="btn-mode-beginner" class="mode-btn active">🌱 小白大白话</button>
+              <button type="button" id="btn-mode-pro" class="mode-btn">🔬 架构师硬核</button>
+            </div>
           </div>
+
+          <!-- Auto-generated 1-sentence plain-Chinese verdict -->
+          <div id="verdict-box" class="verdict-box"></div>
 
           <div id="delta-grid" class="delta-grid font-mono"></div>
 
@@ -742,6 +893,7 @@
               <span class="badge b-blue font-mono" id="insp-badge">点击 3D 塔内任意模块</span>
             </div>
             <div id="insp-title" style="font-size:15px;font-weight:800;margin-top:4px;">点击左侧 3D 场景中的任意层 / PLE / ViT / MTP</div>
+            <div id="insp-plain" class="plain-callout hidden"></div>
             <p id="insp-desc" style="font-size:12.6px;color:var(--text-2);margin:5px 0 0;line-height:1.55;">
               鼠标悬停可预览模块类型，点击任意层即可锁定查看该层的注意力机制、头维度、局部 RoPE 比例、FFN/MoE 专家配置以及单层 KV / SSM 状态开销。
             </p>
@@ -750,7 +902,7 @@
 
           <!-- Architectural Differences Summary -->
           <div class="card-sub">
-            <div class="eyebrow font-mono" style="margin-bottom:6px;">关键代际差异拆解</div>
+            <div class="eyebrow font-mono" id="diff-bullets-title" style="margin-bottom:6px;">关键代际差异拆解</div>
             <ul id="diff-bullets" style="margin:0;padding-left:17px;font-size:12.5px;color:var(--text-2);line-height:1.62;display:flex;flex-direction:column;gap:5px;"></ul>
           </div>
         </aside>
@@ -1003,6 +1155,7 @@
     // Application state
     const state = {
       theme: localStorage.getItem("qwen-evo-theme") || "light",
+      inspMode: localStorage.getItem("qwen-evo-insp-mode") || "beginner",
       modelA: "Qwen3.5-35B-A3B",
       modelB: "Qwen4-35B-A3B",
       explode: 0.28,
@@ -1163,13 +1316,26 @@
       });
     }
 
-    // Era card clicks load pair and scroll to 3D Comparator
-    document.querySelectorAll(".era-card[data-preset]").forEach(btn => {
+    // Era & Story card clicks load pair and scroll to 3D Comparator
+    document.querySelectorAll(".era-card[data-preset], .story-card[data-preset]").forEach(btn => {
       btn.addEventListener("click", () => {
         const [a, b] = btn.dataset.preset.split("|");
         setPair(a, b, true);
       });
     });
+
+    // Dual-Mode Inspector toggle (Beginner Plain-Chinese vs Architect Pro)
+    const btnModeBeginner = document.getElementById("btn-mode-beginner");
+    const btnModePro = document.getElementById("btn-mode-pro");
+    function setInspMode(mode) {
+      state.inspMode = mode;
+      localStorage.setItem("qwen-evo-insp-mode", mode);
+      btnModeBeginner.classList.toggle("active", mode === "beginner");
+      btnModePro.classList.toggle("active", mode === "pro");
+      renderCompareHUD(true);
+    }
+    btnModeBeginner.addEventListener("click", () => setInspMode("beginner"));
+    btnModePro.addEventListener("click", () => setInspMode("pro"));
 
     selA.addEventListener("change", () => setPair(selA.value, state.modelB, false));
     selB.addEventListener("change", () => setPair(state.modelA, selB.value, false));
@@ -1192,9 +1358,87 @@
       }
     }
 
-    function renderCompareHUD() {
+    function buildPlainVerdict(mA, mB) {
+      const nameA = mA.slug.replace("-Instruct", "");
+      const nameB = mB.slug.replace("-Instruct", "");
+      if (mA.slug === mB.slug) {
+        return `当前左右两塔选择了同一个模型 <strong>${nameA}</strong>，试着在上方换一个对比模型，立刻看清跨代 KV 显存与架构差异！`;
+      }
+
+      const parts = [];
+      const kvA = mA.kv_and_state_memory.total_per_token_bytes_bf16;
+      const kvB = mB.kv_and_state_memory.total_per_token_bytes_bf16;
+      const totA = mA.parameters.hf_safetensors_total;
+      const totB = mB.parameters.hf_safetensors_total;
+      const actA = mA.parameters.active_text_no_embed_B;
+      const actB = mB.parameters.active_text_no_embed_B;
+
+      // 1. KV cache comparison
+      if (Math.abs(kvA - kvB) / Math.max(kvA, kvB) < 0.04) {
+        parts.push(`<strong>${nameB}</strong> 与 <strong>${nameA}</strong> 的单 Token KV 体积几乎持平（<code>${fmtKiB(kvB)}</code> vs <code>${fmtKiB(kvA)} KiB/tok</code>）`);
+      } else if (kvB < kvA) {
+        const ratio = (kvA / kvB).toFixed(2);
+        if (totB > totA * 1.5) {
+          parts.push(`<strong>${nameB}</strong> 总参数比 <strong>${nameA}</strong> 大了 <strong>${(totB / totA).toFixed(1)}×</strong>，但单 Token KV 体积反而缩小了 <strong>${ratio}×</strong>（<code>${fmtKiB(kvA)}</code> → <code>${fmtKiB(kvB)} KiB/tok</code>）`);
+        } else {
+          parts.push(`<strong>${nameB}</strong> 的单 Token KV 体积比 <strong>${nameA}</strong> 缩小了 <strong>${ratio}×</strong>（<code>${fmtKiB(kvA)}</code> → <code>${fmtKiB(kvB)} KiB/tok</code>）`);
+        }
+      } else {
+        const ratio = (kvB / kvA).toFixed(2);
+        parts.push(`<strong>${nameA}</strong> 的单 Token KV 比 <strong>${nameB}</strong> 更省 <strong>${ratio}×</strong>（<code>${fmtKiB(kvA)}</code> vs <code>${fmtKiB(kvB)} KiB/tok</code>）`);
+      }
+
+      // 2. Generational feature leaps (B over A, or A over B)
+      const gainsB = [];
+      if (mB.layers.linear_attention > 0 && mA.layers.linear_attention === 0) {
+        gainsB.push("3:1 Gated DeltaNet 线性速记");
+      }
+      if (mB.dimensions.qk_norm && !mA.dimensions.qk_norm) {
+        gainsB.push("QK-Norm 注意力稳压器");
+      }
+      if (mB.vision_encoder && !mA.vision_encoder) {
+        gainsB.push(`底座直焊 27 层 ViT 视觉眼（${mB.vision_encoder.params_M.toFixed(0)}M）`);
+      }
+      if (mB.ngram_ple && !mA.ngram_ple) {
+        gainsB.push(`第 2 层外挂 <strong>${(mB.ngram_ple.ple_table_params / 1e9).toFixed(2)}B PLE 离线短语词典</strong>（零算力可卸至 CPU）`);
+      } else if (mB.ngram_ple && mA.ngram_ple && mB.ngram_ple.ple_table_params !== mA.ngram_ple.ple_table_params) {
+        gainsB.push(`PLE 离线词典从 ${(mA.ngram_ple.ple_table_params / 1e9).toFixed(1)}B 调优至 ${(mB.ngram_ple.ple_table_params / 1e9).toFixed(2)}B`);
+      }
+      if (mB.qsa_sparse_attention && !mA.qsa_sparse_attention) {
+        gainsB.push(`QSA 翻页限流（解码最多只读 ${fmtInt(mB.qsa_sparse_attention.indexer_budget)} Token）`);
+      }
+      if (mB.hyper_connections && !mA.hyper_connections) {
+        gainsB.push(`4 流残差高速路 HC4`);
+      }
+      if (mB.dimensions.max_position_embeddings > mA.dimensions.max_position_embeddings) {
+        gainsB.push(`原生上下文跃升至 <strong>${fmtCtx(mB.dimensions.max_position_embeddings)}</strong>`);
+      }
+
+      if (gainsB.length) {
+        parts.push(`并新增了 ${gainsB.join("、")}`);
+      } else if (totA === totB && mA.layers.total === mB.layers.total) {
+        const gateChange = mA.dimensions.output_gate_type !== mB.dimensions.output_gate_type
+          ? `输出门控升级为 <code>${mB.dimensions.output_gate_type}</code>，`
+          : "";
+        parts.push(`两者物理骨干参数完全一致（${fmtB3(totB)}），主要区别在于 ${gateChange}思维保留（Thinking Preservation）与后训练 Agent/Coding 强化学习升级`);
+      } else if (mA.track !== mB.track) {
+        const moeM = mB.track === "MoE" ? mB : mA;
+        const denseM = mB.track === "Dense" ? mB : mA;
+        parts.push(`核心路线不同：<strong>${moeM.slug.replace("-Instruct", "")}</strong> 靠 ${moeM.moe.num_experts} 专家稀疏路由每步仅唤醒 <strong>${moeM.parameters.active_text_no_embed_B.toFixed(2)}B</strong>，而 <strong>${denseM.slug.replace("-Instruct", "")}</strong> 每步全员 <strong>${denseM.parameters.active_text_no_embed_B.toFixed(2)}B</strong> 上阵`);
+      } else if (Math.abs(actB - actA) / Math.max(actA, actB) > 0.2) {
+        parts.push(`单步干活的激活参数从 <strong>${actA.toFixed(2)}B</strong> 变为 <strong>${actB.toFixed(2)}B</strong>`);
+      }
+
+      return parts.join("，") + "。";
+    }
+
+    function renderCompareHUD(preserveSelected = false) {
       const mA = MODEL_MAP[state.modelA];
       const mB = MODEL_MAP[state.modelB];
+      const isBeginner = state.inspMode === "beginner";
+
+      btnModeBeginner.classList.toggle("active", isBeginner);
+      btnModePro.classList.toggle("active", !isBeginner);
 
       // Floating tower overlays
       const buildFloat = (tag, m) => `
@@ -1206,6 +1450,14 @@
         </div>`;
       document.getElementById("float-a").innerHTML = buildFloat("A", mA);
       document.getElementById("float-b").innerHTML = buildFloat("B", mB);
+
+      // Plain-Chinese 1-sentence verdict box
+      document.getElementById("verdict-box").innerHTML = `
+        <div class="verdict-head">
+          <span>💡 一句话看懂 A vs B 的核心代差</span>
+          <span class="font-mono" style="font-size:10.5px;color:var(--muted);">${isBeginner ? "🌱 大白话模式" : "🔬 架构师模式"}</span>
+        </div>
+        <p class="verdict-text">${buildPlainVerdict(mA, mB)}</p>`;
 
       // Head-to-head delta KPIs
       const kvA = mA.kv_and_state_memory.total_per_token_bytes_bf16;
@@ -1220,7 +1472,7 @@
 
       document.getElementById("delta-grid").innerHTML = `
         <div class="delta-card">
-          <div class="delta-k">HF Safetensors 总参</div>
+          <div class="delta-k">${isBeginner ? "📦 权重硬盘总体积 (总参)" : "HF Safetensors 总参"}</div>
           <div class="delta-vals">
             <span class="delta-a">A: ${fmtB3(mA.parameters.hf_safetensors_total)}</span>
             <span class="delta-b">B: ${fmtB3(mB.parameters.hf_safetensors_total)}</span>
@@ -1228,7 +1480,7 @@
           <div class="delta-ratio">B / A = ${totRatio.toFixed(2)}×</div>
         </div>
         <div class="delta-card">
-          <div class="delta-k">单步激活参 (不含词表)</div>
+          <div class="delta-k">${isBeginner ? "⚡ 每说 1 字实际动用大脑" : "单步激活参 (不含词表)"}</div>
           <div class="delta-vals">
             <span class="delta-a">A: ${mA.parameters.active_text_no_embed_B.toFixed(2)}B (${mA.parameters.active_ratio_of_core_pct}%)</span>
             <span class="delta-b">B: ${mB.parameters.active_text_no_embed_B.toFixed(2)}B (${mB.parameters.active_ratio_of_core_pct}%)</span>
@@ -1236,7 +1488,7 @@
           <div class="delta-ratio">B / A = ${actRatio.toFixed(2)}×</div>
         </div>
         <div class="delta-card">
-          <div class="delta-k">KV + QSA Indexer (BF16)</div>
+          <div class="delta-k">${isBeginner ? "📝 每字显存笔记 (KV)" : "KV + QSA Indexer (BF16)"}</div>
           <div class="delta-vals">
             <span class="delta-a">A: ${fmtKiB(kvA)} KiB/tok</span>
             <span class="delta-b">B: ${fmtKiB(kvB)} KiB/tok</span>
@@ -1244,7 +1496,7 @@
           <div class="delta-ratio">${kvRatioStr}</div>
         </div>
         <div class="delta-card">
-          <div class="delta-k">1M 上下文显存 (BF16+SSM)</div>
+          <div class="delta-k">${isBeginner ? "📚 读 100 万字占显存" : "1M 上下文显存 (BF16+SSM)"}</div>
           <div class="delta-vals">
             <span class="delta-a">A: ${mem1mA.toFixed(2)} GiB</span>
             <span class="delta-b">B: ${mem1mB.toFixed(2)} GiB</span>
@@ -1252,30 +1504,55 @@
           <div class="delta-ratio">O(1) SSM: ${mA.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm} vs ${mB.kv_and_state_memory.linear_recurrent_state_MiB_fp32_ssm} MiB</div>
         </div>`;
 
-      // Architectural diff bullets
+      // Architectural diff bullets (dual-mode)
+      document.getElementById("diff-bullets-title").textContent = isBeginner ? "🌱 大白话拆解 A vs B 差异" : "🔬 关键代际架构参数拆解";
       const bullets = [];
-      bullets.push(`<strong>注意力机制：</strong>A 采用 <code>${mA.attention_mechanism}</code>；B 采用 <code>${mB.attention_mechanism}</code>。`);
-      bullets.push(`<strong>隐藏维度与头设计：</strong>A 为 <code>d=${mA.dimensions.hidden_size}, ${mA.dimensions.num_attention_heads}Q/${mA.dimensions.num_key_value_heads}KV, hd=${mA.dimensions.head_dim}</code>（RoPE ${Math.round(mA.dimensions.partial_rotary_factor * 100)}%）；B 为 <code>d=${mB.dimensions.hidden_size}, ${mB.dimensions.num_attention_heads}Q/${mB.dimensions.num_key_value_heads}KV, hd=${mB.dimensions.head_dim}</code>（RoPE ${Math.round(mB.dimensions.partial_rotary_factor * 100)}%）。`);
-      const moeDesc = m => m.moe ? `${m.moe.num_experts}E Top-${m.moe.num_experts_per_tok} (d_ff=${m.moe.moe_intermediate_size}${m.moe.has_shared_expert ? ` + 共享 ${m.moe.shared_expert_intermediate_size}` : ", 无共享"})` : `Dense SwiGLU (d_ff=${m.dimensions.intermediate_size})`;
-      bullets.push(`<strong>FFN / MoE：</strong>A 为 ${moeDesc(mA)}；B 为 ${moeDesc(mB)}。`);
+      if (isBeginner) {
+        const attnPlain = m => {
+          if (m.qsa_sparse_attention) return `<strong>3:1 速记 + 翻页限流精读</strong>（${m.layers.linear_attention} 层零 KV 速记 + ${m.layers.full_attention} 层 QSA，每次最多只翻 <code>${fmtInt(m.qsa_sparse_attention.indexer_budget)}</code> 个重点字）`;
+          if (m.layers.linear_attention > 0) return `<strong>3:1 线性速记混合</strong>（${m.layers.linear_attention} 层固定大小速记 + 仅 ${m.layers.full_attention} 层全精读，显存笔记大幅瘦身）`;
+          return `<strong>${m.layers.total} 层全精读记笔记</strong>（每层都要存完整 KV，字数越长笔记越厚）`;
+        };
+        const brainPlain = m => m.moe
+          ? `<strong>专科会诊 MoE</strong>（${m.moe.num_experts} 位专家里每字只叫 <strong>${m.moe.num_experts_per_tok} 位</strong>${m.moe.has_shared_expert ? " + 1 位常驻全科专家" : ""}出诊）`
+          : `<strong>全员齐上 Dense</strong>（每次思考动用全部 ${m.parameters.active_text_no_embed_B.toFixed(1)}B 参数）`;
+        const extraPlain = m => {
+          const ex = [];
+          if (m.vision_encoder) ex.push("原生视觉眼 ViT");
+          if (m.ngram_ple) ex.push(`L2 ${(m.ngram_ple.ple_table_params / 1e9).toFixed(2)}B 外挂短语词典`);
+          if (m.hyper_connections) ex.push("4 条并行残差高速路");
+          if (m.layers.mtp_layers) ex.push("MTP 多字草稿加速头");
+          return ex.length ? ex.join(" + ") : "纯文本经典主干";
+        };
+        bullets.push(`<strong>记笔记方式：</strong>A 是${attnPlain(mA)}；B 是${attnPlain(mB)}。`);
+        bullets.push(`<strong>大脑分工：</strong>A 是${brainPlain(mA)}；B 是${brainPlain(mB)}。`);
+        bullets.push(`<strong>专属外挂装备：</strong>A 配备 ${extraPlain(mA)}；B 配备 ${extraPlain(mB)}。`);
+      } else {
+        bullets.push(`<strong>注意力机制：</strong>A 采用 <code>${mA.attention_mechanism}</code>；B 采用 <code>${mB.attention_mechanism}</code>。`);
+        bullets.push(`<strong>隐藏维度与头设计：</strong>A 为 <code>d=${mA.dimensions.hidden_size}, ${mA.dimensions.num_attention_heads}Q/${mA.dimensions.num_key_value_heads}KV, hd=${mA.dimensions.head_dim}</code>（RoPE ${Math.round(mA.dimensions.partial_rotary_factor * 100)}%）；B 为 <code>d=${mB.dimensions.hidden_size}, ${mB.dimensions.num_attention_heads}Q/${mB.dimensions.num_key_value_heads}KV, hd=${mB.dimensions.head_dim}</code>（RoPE ${Math.round(mB.dimensions.partial_rotary_factor * 100)}%）。`);
+        const moeDesc = m => m.moe ? `${m.moe.num_experts}E Top-${m.moe.num_experts_per_tok} (d_ff=${m.moe.moe_intermediate_size}${m.moe.has_shared_expert ? ` + 共享 ${m.moe.shared_expert_intermediate_size}` : ", 无共享"})` : `Dense SwiGLU (d_ff=${m.dimensions.intermediate_size})`;
+        bullets.push(`<strong>FFN / MoE：</strong>A 为 ${moeDesc(mA)}；B 为 ${moeDesc(mB)}。`);
 
-      const featTags = m => {
-        const t = [];
-        if (m.dimensions.qk_norm) t.push("QK-Norm");
-        if (m.dimensions.qkv_bias) t.push("QKV-Bias");
-        if (m.dimensions.attn_output_gate) t.push(`Output-Gate(${m.dimensions.output_gate_type})`);
-        if (m.vision_encoder) t.push(`27L ViT(${m.vision_encoder.params_M.toFixed(1)}M)`);
-        if (m.qsa_sparse_attention) t.push(`QSA(budget=${m.qsa_sparse_attention.indexer_budget})`);
-        if (m.hyper_connections) t.push(`HC×${m.hyper_connections.hc_count}(r=${m.hyper_connections.hc_lowrank})`);
-        if (m.ngram_ple) t.push(`L2 PLE(${(m.ngram_ple.ple_table_params / 1e9).toFixed(2)}B)`);
-        if (m.layers.mtp_layers) t.push(`MTP(${(m.parameters.breakdown.mtp_module / 1e9).toFixed(2)}B)`);
-        return t.join(" · ");
-      };
-      bullets.push(`<strong>特性对比：</strong>A = ${featTags(mA)}；B = ${featTags(mB)}。`);
+        const featTags = m => {
+          const t = [];
+          if (m.dimensions.qk_norm) t.push("QK-Norm");
+          if (m.dimensions.qkv_bias) t.push("QKV-Bias");
+          if (m.dimensions.attn_output_gate) t.push(`Output-Gate(${m.dimensions.output_gate_type})`);
+          if (m.vision_encoder) t.push(`27L ViT(${m.vision_encoder.params_M.toFixed(1)}M)`);
+          if (m.qsa_sparse_attention) t.push(`QSA(budget=${m.qsa_sparse_attention.indexer_budget})`);
+          if (m.hyper_connections) t.push(`HC×${m.hyper_connections.hc_count}(r=${m.hyper_connections.hc_lowrank})`);
+          if (m.ngram_ple) t.push(`L2 PLE(${(m.ngram_ple.ple_table_params / 1e9).toFixed(2)}B)`);
+          if (m.layers.mtp_layers) t.push(`MTP(${(m.parameters.breakdown.mtp_module / 1e9).toFixed(2)}B)`);
+          return t.join(" · ");
+        };
+        bullets.push(`<strong>特性对比：</strong>A = ${featTags(mA)}；B = ${featTags(mB)}。`);
+      }
       document.getElementById("diff-bullets").innerHTML = bullets.map(b => `<li>${b}</li>`).join("");
 
-      // Reset default inspector preview to highlight PLE or standout feature of Model B
-      if (mB.ngram_ple) {
+      // Preserve clicked layer if toggling mode, else spotlight PLE or top layer of Model B
+      if (preserveSelected && state.selectedMeta) {
+        updateLayerInspector(state.selectedMeta);
+      } else if (mB.ngram_ple) {
         updateLayerInspector({
           side: "B", model: mB, kind: "ple", layerIdx: 2
         });
@@ -1291,20 +1568,25 @@
       state.selectedMeta = meta;
       const m = meta.model;
       const d = m.dimensions;
+      const isBeginner = state.inspMode === "beginner";
       const ey = document.getElementById("insp-eyebrow");
       const bd = document.getElementById("insp-badge");
       const ti = document.getElementById("insp-title");
+      const pl = document.getElementById("insp-plain");
       const ds = document.getElementById("insp-desc");
       const gr = document.getElementById("insp-kv-grid");
 
       ey.textContent = `TOWER ${meta.side} · ${m.slug}`;
       let kvRows = [];
+      let plainHint = "";
 
       if (meta.kind === "ple" && m.ngram_ple) {
         const ple = m.ngram_ple;
+        const pleB = (ple.ple_table_params / 1e9).toFixed(2);
         bd.textContent = "Layer-2 N-gram PLE";
         bd.className = "badge b-gold font-mono";
         ti.textContent = `Layer 2 · 可卸载 N-gram PLE 记忆巨表 (${(ple.ple_table_params / 1e9).toFixed(3)}B)`;
+        plainHint = `🌱 <strong>大白话：</strong>就像给模型第 2 层外挂了一本 <strong>${pleB}B 的超级短语百科全书</strong>！碰到固定词组或常识，直接按哈希索引一秒翻表拿到答案，<strong>零 GPU 矩阵计算</strong>，甚至可以把这本词典放进便宜的 CPU 内存里省显卡显存！`;
         ds.textContent = `挂载于第 2 层的条件记忆表：利用 ${ple.ngram_size}-gram × ${ple.heads_per_ngram} 质数哈希头直接查表（${ple.split_ngram_parts} 分片），单 Token 仅做 O(1) 访存且零矩阵乘 FLOPs，推理时可完全卸载到 Host DRAM / NVMe SSD。`;
         kvRows = [
           ["PLE 词表规模", fmtInt(ple.ngram_vocab_size_base) + " 行"],
@@ -1319,6 +1601,7 @@
         bd.textContent = "Early-Fusion ViT";
         bd.className = "badge b-cyan font-mono";
         ti.textContent = `${v.depth}L 原生早融合视觉编码器 (${v.params_M.toFixed(2)}M)`;
+        plainHint = `🌱 <strong>大白话：</strong>直接焊在模型底座上的 <strong>27 层高清视觉眼睛</strong>！把图片切成 16×16 的小拼图，立刻翻译成和文字一模一样的向量信号，让模型从第 0 层就能“图文同思”。`;
         ds.textContent = `直接将图像 Patch (${v.patch_size}×${v.patch_size}) 经 ${v.depth} 层 ViT 编码并通过 ${v.spatial_merge_size}×${v.spatial_merge_size} 空间合并映射到文本隐空间 d=${v.out_hidden_size}，与文本 Token 同序列进入主干。`;
         kvRows = [
           ["ViT 深度 / 维度", `${v.depth}L · d=${v.hidden_size}`],
@@ -1332,6 +1615,7 @@
         bd.textContent = "MTP Speculative Head";
         bd.className = "badge b-amber font-mono";
         ti.textContent = `Multi-Token Prediction 投机预测头 (${fmtB3(m.parameters.breakdown.mtp_module)})`;
+        plainHint = `🌱 <strong>大白话：</strong>模型的<strong>“提前打草稿加速器”</strong>！普通模型一次只憋 1 个字，MTP 预测头会顺手把后面几个字提前猜出来，再由主干一次批改验收，让打字速度明显变快。`;
         ds.textContent = `含 ${m.layers.mtp_layers} 层独立 MTP Transformer/MoE 预测模块，支持推理期并行草拟多 Token 并在主干一次性校验，显著提升低 Batch Agent/Coding 生成吞吐。`;
         kvRows = [
           ["MTP 层数", `${m.layers.mtp_layers} 层`],
@@ -1344,6 +1628,7 @@
         bd.textContent = `Hyper-Connections ×${hc.hc_count}`;
         bd.className = "badge b-green font-mono";
         ti.textContent = `4 流门控残差超连接 (hc_count=${hc.hc_count}, lowrank=${hc.hc_lowrank})`;
+        plainHint = `🌱 <strong>大白话：</strong>把原本单车道的信息残差路拓宽成 <strong>${hc.hc_count} 条并行高速车道</strong>！浅层细节和深层抽象思考各走各的道再动态交汇，完全不增加 KV 显存，却让小参数更聪明。`;
         ds.textContent = `将传统单流残差扩展为 ${hc.hc_count} 条并行残差通道，每层通过低秩投影 (rank=${hc.hc_lowrank}) 动态混合多流信息，在不增加注意力 KV 的前提下显著提升深层表征容量。`;
         kvRows = [
           ["并行残差流数", `${hc.hc_count} 条`],
@@ -1356,6 +1641,9 @@
         bd.textContent = isEmb ? "Embed Tokens" : "LM Head";
         bd.className = "badge font-mono";
         ti.textContent = isEmb ? `词表嵌入层 Embed Tokens (${fmtB3(m.parameters.breakdown.embed_tokens)})` : `输出词表投影 LM Head (${fmtB3(m.parameters.breakdown.lm_head)})`;
+        plainHint = isEmb
+          ? `🌱 <strong>大白话：</strong>模型的<strong>“入口翻译官”</strong>！把人类输入的文字按 ${fmtInt(d.vocab_size)} 词表编号，查表翻译成 ${d.hidden_size} 维数字向量，送进塔底开始逐层思考。`
+          : `🌱 <strong>大白话：</strong>模型的<strong>“出口发声筒”</strong>！把塔顶思考完的 ${d.hidden_size} 维向量给 ${fmtInt(d.vocab_size)} 个候选词打分，挑出最恰当的下一个字输出给你。`;
         ds.textContent = `词表大小 ${fmtInt(d.vocab_size)} × 隐藏维度 ${d.hidden_size}，tie_word_embeddings = ${d.tie_word_embeddings}（独立解绑权重）。`;
         kvRows = [
           ["张量形状", `[${fmtInt(d.vocab_size)}, ${d.hidden_size}]`],
@@ -1375,6 +1663,9 @@
           ti.textContent = m.moe
             ? `L${idx} · ${m.moe.num_experts} 专家 MoE (Top-${m.moe.num_experts_per_tok}${m.moe.has_shared_expert ? " + 1 Shared" : ""})`
             : `L${idx} · Dense SwiGLU FFN (d_ff=${fmtInt(d.intermediate_size)})`;
+          plainHint = m.moe
+            ? `🌱 <strong>大白话：</strong>第 ${idx} 层的<strong>“专家会诊室”</strong>！一共有 ${m.moe.num_experts} 位专科专家，但每个字只叫最擅长的 <strong>${m.moe.num_experts_per_tok} 位</strong>${m.moe.has_shared_expert ? " + 1 位常驻全科专家" : ""}出诊，省下绝大部分算力！`
+            : `🌱 <strong>大白话：</strong>第 ${idx} 层的<strong>“全员思考引擎”</strong>！属于 Dense 稠密架构，每读一个字都会调动本层全部 ${fmtB3(perLayerFfn)} 权重做深度知识加工。`;
           ds.textContent = m.moe
             ? `本层共 ${m.moe.num_experts} 个路由专家（单专家 d_ff=${m.moe.moe_intermediate_size}），每 Token 仅路由激活 ${m.moe.num_experts_per_tok} 个（稀疏比 ${m.moe.sparsity_ratio_total_over_active_experts}:1）${m.moe.has_shared_expert ? `并叠加 1 个常驻共享专家 (d_ff=${m.moe.shared_expert_intermediate_size})` : "，无共享专家"}。`
             : `标准 Dense SwiGLU 三矩阵（gate/up/down），单层 FFN 均摊 ${fmtB3(perLayerFfn)} 参数，100% 稠密激活。`;
@@ -1392,6 +1683,7 @@
             bd.textContent = `L${idx} · Gated DeltaNet`;
             bd.className = "badge b-teal font-mono";
             ti.textContent = `Layer ${idx} · Gated DeltaNet 线性注意力（0 B/tok KV）`;
+            plainHint = `🌱 <strong>大白话：</strong>这就是省显存的头号功臣——<strong>“速记员层”</strong>！它不把每个历史字都存进笔记本，而是实时把要点更新到一张固定 <strong>${ssmPerLayerMiB.toFixed(2)} MiB</strong> 的浓缩状态卡片里，写 100 万字也不膨胀！`;
             ds.textContent = `3:1 混合架构中的线性层（占全网 75% 层数）：采用 ${la.key_heads}K×${la.key_head_dim} / ${la.value_heads}V×${la.value_head_dim} 递推状态矩阵与 Conv1D (k=${la.conv_kernel_dim})，无 O(S) KV Cache 增长！`;
             kvRows = [
               ["本层 KV Cache", "0 B/tok (免 KV!)"],
@@ -1406,6 +1698,7 @@
             bd.textContent = `L${idx} · QSA Sparse`;
             bd.className = "badge b-purple font-mono";
             ti.textContent = `Layer ${idx} · QSA 稀疏全局注意力 (Budget = ${qsa.indexer_budget})`;
+            plainHint = `🌱 <strong>大白话：</strong>Qwen 4 独门<strong>“带目录的精准翻页精读层”</strong>！哪怕上下文长达 100 万字，它会先用轻量索引器挑出最关键的 <strong>${fmtInt(qsa.indexer_budget)} 个字</strong>再精读，速度永远不会变慢！`;
             ds.textContent = `每 4 层出现 1 次的全局锚点层：通过 ${qsa.indexer_compress_ratio}:1 压缩索引器（${qsa.indexer_n_heads}Q/${qsa.indexer_kv_heads}KV×${qsa.indexer_head_dim}）动态筛选 Top-${qsa.indexer_budget} 历史 Token，将 1M 上下文解码读取锁定为常数级！`;
             kvRows = [
               ["本层主 KV (BF16)", `${(layerKvB / 1024).toFixed(2)} KiB/tok`],
@@ -1418,6 +1711,9 @@
             bd.textContent = `L${idx} · Full GQA`;
             bd.className = "badge b-blue font-mono";
             ti.textContent = `Layer ${idx} · ${d.attn_output_gate ? `门控全注意力 (${d.output_gate_type})` : d.qk_norm ? "Full GQA + QK-Norm" : "Full GQA + QKV-Bias"}`;
+            plainHint = m.layers.linear_attention > 0
+              ? `🌱 <strong>大白话：</strong>每 4 层保留 1 层的<strong>“全精读锚点层”</strong>！负责把前面 3 层速记员没记住的精准细节补齐，本层每字存 <strong>${(layerKvB / 1024).toFixed(2)} KiB</strong> KV 笔记。`
+              : `🌱 <strong>大白话：</strong>经典<strong>“逐字全精读层”</strong>${d.qk_norm ? "（装了 QK-Norm 稳压器防训练发散）" : ""}！每读一个新字都要往显存笔记里抄 <strong>${(layerKvB / 1024).toFixed(2)} KiB</strong>，全网 ${m.layers.full_attention} 层叠起来长文本显存压力极大！`;
             ds.textContent = `全局注意力层：${d.num_attention_heads} Query 头共享 ${d.num_key_value_heads} KV 头（GQA ${d.gqa_ratio}:1，head_dim=${d.head_dim}），QK-Norm=${d.qk_norm}，QKV-Bias=${d.qkv_bias}，部分旋转 RoPE=${Math.round(d.partial_rotary_factor * 100)}%。`;
             kvRows = [
               ["本层 KV (BF16)", `${(layerKvB / 1024).toFixed(2)} KiB/tok`],
@@ -1427,6 +1723,15 @@
             ];
           }
         }
+      }
+
+      if (isBeginner && plainHint) {
+        pl.innerHTML = plainHint;
+        pl.classList.remove("hidden");
+        ds.style.display = "none";
+      } else {
+        pl.classList.add("hidden");
+        ds.style.display = "";
       }
 
       gr.innerHTML = kvRows.map(([k, v]) => `
@@ -2147,25 +2452,86 @@
           );
         }
 
-        // Animated token pulse orbs gliding up the tower
-        for (let k = 0; k < 2; k++) {
-          const orb = new THREE.Mesh(
-            new THREE.SphereGeometry(0.24, 16, 16),
-            makeMat(side === "A" ? 0x60a5fa : 0xc084fc, { emissive: side === "A" ? 0x3b82f6 : 0xa855f7, emissiveIntensity: 1.2 })
+        // Synchronized Glowing Racing Token Orbs + Adaptive KV/State Halo Rings!
+        const racingGroup = new THREE.Group();
+        racingGroup.position.set(centerX, 0.6, towerD * 0.68);
+        towerRoot.add(racingGroup);
+
+        const baseOrbHex = side === "A" ? 0x60a5fa : 0xc084fc;
+        const baseEmissiveHex = side === "A" ? 0x3b82f6 : 0xa855f7;
+        const coreOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.28, 20, 20),
+          makeMat(0xffffff, { emissive: baseEmissiveHex, emissiveIntensity: 1.5, roughness: 0.1 })
+        );
+        racingGroup.add(coreOrb);
+
+        const auraOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.46, 16, 16),
+          makeMat(baseOrbHex, { emissive: baseEmissiveHex, emissiveIntensity: 0.9, transparent: true, opacity: 0.28, roughness: 0.1 })
+        );
+        racingGroup.add(auraOrb);
+
+        // Adaptive primary halo ring: compact teal ring on Linear, precision violet ring on QSA, heavy wide blue KV ring on Full GQA
+        const stateRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.65, 0.065, 12, 42),
+          makeMat(0x2dd4bf, { emissive: 0x0d9488, emissiveIntensity: 1.0, transparent: true, opacity: 0.88 })
+        );
+        stateRing.rotation.x = Math.PI / 2;
+        racingGroup.add(stateRing);
+
+        // Secondary heavy outer KV drag ring (only visible when crossing Full GQA layers!)
+        const kvDragRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.05, 0.09, 12, 48),
+          makeMat(0x3b82f6, { emissive: 0x2563eb, emissiveIntensity: 0.85, transparent: true, opacity: 0.42 })
+        );
+        kvDragRing.rotation.x = Math.PI / 2;
+        kvDragRing.visible = false;
+        racingGroup.add(kvDragRing);
+
+        // Golden horizontal PLE lookup beam (flashes when crossing Layer-2 N-gram PLE)
+        let pleBeam = null;
+        if (pleYPos !== null) {
+          const dirX = side === "A" ? -1 : 1;
+          pleBeam = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08, 0.08, towerW * 0.65 + 1.15, 10),
+            makeMat(0xfef08a, { emissive: 0xfacc15, emissiveIntensity: 1.5, transparent: true, opacity: 0.92 })
           );
-          orb.position.set(centerX, 0.6, towerD * 0.65);
-          towerRoot.add(orb);
-          pulseTokens.push({
-            mesh: orb,
-            centerX,
-            z: towerD * 0.65,
-            baseTopY: topLayerY + (m.layers.mtp_layers > 0 ? 1.3 : 0.4),
-            maxExpY,
-            phase: k * 0.5,
-            speed: 0.22,
-            pleY: pleYPos
-          });
+          pleBeam.rotation.z = Math.PI / 2;
+          pleBeam.position.set(dirX * (towerW * 0.35 + 0.55), 0, -towerD * 0.68);
+          pleBeam.visible = false;
+          racingGroup.add(pleBeam);
         }
+
+        // Trailing secondary echo orb (half-cycle behind, subtle visual cadence)
+        const echoOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 14, 14),
+          makeMat(baseOrbHex, { emissive: baseEmissiveHex, emissiveIntensity: 1.0, transparent: true, opacity: 0.55 })
+        );
+        echoOrb.position.set(centerX, 0.6, towerD * 0.68);
+        towerRoot.add(echoOrb);
+
+        const kvPerFullLayerKiB = (m.kv_and_state_memory.kv_bytes_per_token_bf16 / Math.max(m.layers.full_attention, 1)) / 1024;
+        pulseTokens.push({
+          side,
+          model: m,
+          group: racingGroup,
+          coreOrb,
+          auraOrb,
+          stateRing,
+          kvDragRing,
+          pleBeam,
+          echoOrb,
+          centerX,
+          z: towerD * 0.68,
+          towerW,
+          baseOffsetY,
+          stepY,
+          layerCount: L,
+          baseTopY: topLayerY + (m.layers.mtp_layers > 0 ? 1.3 : 0.4),
+          maxExpY,
+          pleY: pleYPos,
+          kvWeightScale: Math.min(2.35, Math.max(1.25, 1.05 + kvPerFullLayerKiB * 0.28))
+        });
       }
 
       rebuildThreeScene = () => {
@@ -2272,7 +2638,12 @@
       });
       document.getElementById("btn-pulse").addEventListener("click", e => {
         state.pulseOn = !state.pulseOn;
-        e.currentTarget.textContent = state.pulseOn ? "暂停数据流" : "开启数据流";
+        e.currentTarget.textContent = state.pulseOn ? "⏸ 暂停 Token 竞速" : "▶ 播放 Token 竞速";
+        e.currentTarget.classList.toggle("btn-soft", state.pulseOn);
+        const hud = document.getElementById("race-hud");
+        if (hud && !state.pulseOn) {
+          hud.textContent = "⏸ Token 同步竞速已暂停（点击「▶ 播放 Token 竞速」继续）";
+        }
       });
       document.getElementById("btn-autorotate").addEventListener("click", e => {
         state.autoRotate = !state.autoRotate;
@@ -2318,10 +2689,15 @@
 
       // Animation loop
       const clock = new THREE.Clock();
+      const raceHudEl = document.getElementById("race-hud");
+      let raceTime = 0;
+      let lastHudUpdate = 0;
+
       function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
         const t = clock.elapsedTime;
+        if (state.pulseOn) raceTime += dt;
 
         // Smooth explode easing
         if (Math.abs(curExplode - state.explode) > 0.0005) {
@@ -2329,23 +2705,110 @@
           applyExplodeImmediate();
         }
 
-        // Token flow orbs
+        // Synchronized Racing Token Orbs + Adaptive KV/State Halo Rings
+        const uSync = (raceTime * 0.17) % 1;
+        const uEcho = (uSync + 0.5) % 1;
+        let statusA = "";
+        let statusB = "";
+
         pulseTokens.forEach(p => {
-          p.mesh.visible = state.pulseOn;
-          if (!state.pulseOn) return;
-          const u = (t * p.speed + p.phase) % 1;
           const topY = p.baseTopY + p.maxExpY * curExplode;
-          const y = 0.5 + u * (topY - 0.5);
-          p.mesh.position.set(p.centerX, y, p.z + 0.35 * curExplode);
-          // Pulse bright gold when crossing Layer-2 PLE
-          if (p.pleY !== null && Math.abs(y - (p.pleY + 0.29 * curExplode)) < 0.75) {
-            p.mesh.scale.setScalar(1.6);
-            p.mesh.material.emissive.setHex(0xfacc15);
+          const y = 0.5 + uSync * (topY - 0.5);
+          const zNow = p.z + 0.42 * curExplode;
+          p.group.position.set(p.centerX, y, zNow);
+
+          // Trailing echo orb
+          const yEcho = 0.5 + uEcho * (topY - 0.5);
+          p.echoOrb.position.set(p.centerX, yEcho, zNow);
+
+          // Determine current layer index from normalized tower climb
+          const layerSpan = p.layerCount * (p.stepY + 0.145 * curExplode);
+          const relY = y - p.baseOffsetY;
+          const rawIdx = Math.floor((relY / Math.max(layerSpan, 0.1)) * p.layerCount);
+          const inLayers = rawIdx >= 0 && rawIdx < p.layerCount;
+          const layerIdx = Math.max(0, Math.min(p.layerCount - 1, rawIdx));
+          const isLin = inLayers && isLinearLayer(p.model, layerIdx);
+          const isQsa = inLayers && !isLin && !!p.model.qsa_sparse_attention;
+          const atPle = p.pleY !== null && Math.abs(y - (p.pleY + 2 * 0.145 * curExplode)) < 0.72;
+
+          // Update halo ring physics & color based on layer KV behavior
+          if (atPle) {
+            p.coreOrb.scale.setScalar(1.45);
+            p.coreOrb.material.emissive.setHex(0xfacc15);
+            p.auraOrb.material.color.setHex(0xfef08a);
+            p.auraOrb.material.emissive.setHex(0xeab308);
+            p.stateRing.material.color.setHex(0xfacc15);
+            p.stateRing.material.emissive.setHex(0xeab308);
+            p.stateRing.scale.setScalar(1.35 + Math.sin(t * 14) * 0.12);
+            p.stateRing.rotation.z = t * 5;
+            p.kvDragRing.visible = false;
+            if (p.pleBeam) p.pleBeam.visible = true;
+            const sTxt = `L2 PLE 查词典 (${(p.model.ngram_ple.ple_table_params / 1e9).toFixed(1)}B 零算力)`;
+            if (p.side === "A") statusA = sTxt; else statusB = sTxt;
           } else {
-            p.mesh.scale.setScalar(1.0);
-            p.mesh.material.emissive.setHex(p.centerX < 0 ? 0x3b82f6 : 0xa855f7);
+            if (p.pleBeam) p.pleBeam.visible = false;
+            if (!inLayers) {
+              const isTop = rawIdx >= p.layerCount;
+              p.coreOrb.scale.setScalar(1.0);
+              p.coreOrb.material.emissive.setHex(isTop ? 0xf59e0b : 0x64748b);
+              p.auraOrb.material.color.setHex(isTop ? 0xfbbf24 : 0x94a3b8);
+              p.auraOrb.material.emissive.setHex(isTop ? 0xd97706 : 0x475569);
+              p.stateRing.material.color.setHex(isTop ? 0xf59e0b : 0x94a3b8);
+              p.stateRing.material.emissive.setHex(isTop ? 0xd97706 : 0x475569);
+              p.stateRing.scale.setScalar(0.85);
+              p.kvDragRing.visible = false;
+              const sTxt = isTop ? (p.model.layers.mtp_layers > 0 ? "LM + MTP 预测" : "LM Head 输出") : "Embed 嵌入";
+              if (p.side === "A") statusA = sTxt; else statusB = sTxt;
+            } else if (isLin) {
+              // Compact, crisp teal O(1) state ring — zero KV drag!
+              p.coreOrb.scale.setScalar(0.95);
+              p.coreOrb.material.emissive.setHex(0x14b8a6);
+              p.auraOrb.material.color.setHex(0x2dd4bf);
+              p.auraOrb.material.emissive.setHex(0x0d9488);
+              p.stateRing.material.color.setHex(0x2dd4bf);
+              p.stateRing.material.emissive.setHex(0x0d9488);
+              p.stateRing.scale.setScalar(0.82 + Math.sin(t * 7) * 0.04);
+              p.stateRing.rotation.z = t * 2.8;
+              p.kvDragRing.visible = false;
+              const sTxt = `L${layerIdx} DeltaNet (轻 O(1) 环)`;
+              if (p.side === "A") statusA = sTxt; else statusB = sTxt;
+            } else if (isQsa) {
+              // Sleek rotating violet precision scanner ring (Top-2048)
+              p.coreOrb.scale.setScalar(1.12);
+              p.coreOrb.material.emissive.setHex(0xa855f7);
+              p.auraOrb.material.color.setHex(0xc084fc);
+              p.auraOrb.material.emissive.setHex(0x7c3aed);
+              p.stateRing.material.color.setHex(0xc084fc);
+              p.stateRing.material.emissive.setHex(0x7c3aed);
+              p.stateRing.scale.setScalar(1.08 + Math.sin(t * 10) * 0.07);
+              p.stateRing.rotation.z = -t * 4.5;
+              p.kvDragRing.visible = false;
+              const sTxt = `L${layerIdx} QSA (限流≤2048)`;
+              if (p.side === "A") statusA = sTxt; else statusB = sTxt;
+            } else {
+              // Heavy wide blue KV halo + outer drag ring visualizing KV bloat!
+              p.coreOrb.scale.setScalar(1.18);
+              p.coreOrb.material.emissive.setHex(0x2563eb);
+              p.auraOrb.material.color.setHex(0x60a5fa);
+              p.auraOrb.material.emissive.setHex(0x2563eb);
+              p.stateRing.material.color.setHex(0x60a5fa);
+              p.stateRing.material.emissive.setHex(0x2563eb);
+              const pulse = 1 + Math.sin(t * 4.5) * 0.08;
+              p.stateRing.scale.setScalar(p.kvWeightScale * 0.92 * pulse);
+              p.stateRing.rotation.z = t * 1.1;
+              p.kvDragRing.visible = true;
+              p.kvDragRing.scale.setScalar(p.kvWeightScale * 1.18 * (1 + Math.cos(t * 3.5) * 0.09));
+              p.kvDragRing.rotation.z = -t * 0.8;
+              const sTxt = `L${layerIdx} Full GQA (重 KV 环)`;
+              if (p.side === "A") statusA = sTxt; else statusB = sTxt;
+            }
           }
         });
+
+        if (state.pulseOn && raceHudEl && (t - lastHudUpdate > 0.14)) {
+          lastHudUpdate = t;
+          raceHudEl.innerHTML = `🏎️ Token 同步竞速 · <span style="color:var(--c-full);">A: ${statusA}</span> &nbsp;vs&nbsp; <span style="color:var(--c-qsa);">B: ${statusB}</span>`;
+        }
 
         controls.update();
         renderer.render(scene, camera);

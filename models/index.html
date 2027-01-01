@@ -882,6 +882,261 @@
       font-weight: 600;
     }
     .footer a:hover { text-decoration: underline; }
+
+    /* Featured Hero Spotlight: 3D Token Journey */
+    .journey-spotlight {
+      position: relative;
+      max-width: 1220px;
+      margin: 0 auto 28px;
+      padding: 22px 26px;
+      border-radius: 20px;
+      background:
+        radial-gradient(640px 260px at 88% 50%, color-mix(in srgb, var(--glm) 16%, transparent), transparent 68%),
+        radial-gradient(480px 220px at 10% 10%, color-mix(in srgb, var(--kimi) 14%, transparent), transparent 65%),
+        var(--surface);
+      border: 1.5px solid var(--glm-border);
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) auto;
+      gap: 22px;
+      align-items: center;
+      overflow: hidden;
+    }
+    .journey-spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, var(--glm), var(--kimi), var(--amber), var(--qwen));
+    }
+    @media (max-width: 880px) {
+      .journey-spotlight { grid-template-columns: 1fr; padding: 20px; }
+    }
+    .journey-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--glm-soft);
+      border: 1px solid var(--glm-border);
+      color: var(--glm);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 9px;
+    }
+    .journey-title {
+      margin: 0 0 8px;
+      font-size: clamp(19px, 2.2vw, 24px);
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .journey-desc {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+    .journey-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .journey-step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--text-2);
+    }
+    .journey-cta-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    @media (max-width: 880px) {
+      .journey-cta-col { align-items: stretch; }
+    }
+    .journey-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--glm), var(--kimi));
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.55);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .journey-cta-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .journey-cta-note {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Plain-Chinese 1-Sentence Metaphor Tag inside Model Cards */
+    .eli5-tag {
+      margin: 0 0 14px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 13.2px;
+      line-height: 1.55;
+      color: var(--text-2);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--glm);
+    }
+    .eli5-tag strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+    .glm .eli5-tag { background: color-mix(in srgb, var(--glm-soft) 55%, var(--surface)); border-color: var(--glm-border); border-left-color: var(--glm); }
+    .kimi .eli5-tag { background: color-mix(in srgb, var(--kimi-soft) 55%, var(--surface)); border-color: var(--kimi-border); border-left-color: var(--kimi); }
+    .ds .eli5-tag { background: color-mix(in srgb, var(--ds-soft) 55%, var(--surface)); border-color: var(--ds-border); border-left-color: var(--ds); }
+    .nv .eli5-tag { background: color-mix(in srgb, var(--nv-soft) 55%, var(--surface)); border-color: var(--nv-border); border-left-color: var(--nv-2); }
+    .qwen .eli5-tag { background: color-mix(in srgb, var(--qwen-soft) 55%, var(--surface)); border-color: var(--qwen-border); border-left-color: var(--qwen); }
+
+    /* Interactive 10-Term Plain-Language Glossary */
+    .glossary-section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 36px;
+    }
+    .glossary-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 960px) {
+      .glossary-grid { grid-template-columns: 1fr; }
+    }
+    .glossary-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .glossary-card.is-hidden { display: none; }
+    .glossary-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .glossary-card[open] {
+      background: var(--surface);
+      border-color: var(--glm-border);
+      box-shadow: var(--shadow);
+    }
+    .glossary-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .glossary-summary::-webkit-details-marker { display: none; }
+    .glossary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .glossary-term {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.8px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .glossary-idx {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--glm-soft);
+      color: var(--glm);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .glossary-toggle-hint {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      flex-shrink: 0;
+    }
+    .glossary-card[open] .glossary-toggle-hint {
+      background: var(--glm-soft);
+      color: var(--glm);
+    }
+    .glossary-metaphor {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+    .glossary-detail {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+    .glossary-eng {
+      margin: 0 0 8px;
+    }
+    .glossary-eng strong {
+      color: var(--glm);
+    }
+    .glossary-refs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .glossary-ref-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -918,6 +1173,28 @@
         基于 HuggingFace 官方配置与 <span class="mono">.safetensors</span> 权重索引 <strong>0 误差（DIFF = 0）</strong>审计。
         完整收录 <strong>GLM-5.4</strong>、<strong>Kimi-K3.1-Pro</strong>、<strong>DeepSeek-V4.1-Flash</strong>、<strong>NVIDIA Nemotron 3 Triad</strong>（Ultra / Super / Nano）与 <strong>Qwen 2.5 → Qwen 4</strong> 6 代 16 模型架构演进实验室。
       </p>
+    </section>
+
+    <!-- Featured Hero Spotlight: 30s 3D Token Journey -->
+    <section class="journey-spotlight" aria-label="30 秒 3D 看懂大模型：1 个 Token 的奇幻漂流">
+      <div>
+        <span class="journey-badge">✨ 新手必看 · 零门槛 3D 互动剧场</span>
+        <h2 class="journey-title">🎬 30 秒 3D 看懂大模型：1 个 Token 的奇幻漂流</h2>
+        <p class="journey-desc">
+          第一次面对 MoE、MLA、KDA、Loop Transformer、Engram 这些硬核黑话？先花 30 秒坐上「1 个 Token 的 3D 列车」，亲眼看它如何切词、查笔记、挂专家号、做循环验算并吐出下一个字！
+        </p>
+        <div class="journey-steps">
+          <span class="journey-step-chip">① 切词入站</span>
+          <span class="journey-step-chip">② 注意力翻草稿 (KV / SSM)</span>
+          <span class="journey-step-chip">③ MoE 医院分诊</span>
+          <span class="journey-step-chip">④ 查词典 &amp; 投机预测</span>
+          <span class="journey-step-chip">⑤ 5 大模型架构一键对照</span>
+        </div>
+      </div>
+      <div class="journey-cta-col">
+        <a class="journey-cta-btn" href="./token-journey.html">🎬 开启 3D 奇幻漂流 →</a>
+        <span class="journey-cta-note">交互式 3D 动画 · 大白话配音字幕 · 零数学门槛</span>
+      </div>
     </section>
 
     <section class="kpi-strip" aria-label="图谱核验概览">
@@ -965,6 +1242,8 @@
             <span class="verified-badge">DIFF = 0</span>
           </div>
         </div>
+
+        <div class="eli5-tag"><strong>💡 白话速懂：</strong>把中间 28 层当作「双轮验算草稿纸」反复跑 2 遍，不增权重体积却白嫖 106 步深度思考，还把百万字笔记压成三档精简缓存。</div>
 
         <div class="preview-box" aria-hidden="true">
           <svg viewBox="0 0 560 112" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1041,6 +1320,8 @@
           </div>
         </div>
 
+        <div class="eli5-tag"><strong>💡 白话速懂：</strong>69 层「滚筒摘要机」配 24 层「精准放大镜」，把 2.78 万亿巨无霸的百万字显存压到 10.17 GB，并靠窄腰专家把跨卡通信砍半。</div>
+
         <div class="preview-box" aria-hidden="true">
           <svg viewBox="0 0 560 112" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="6" y="26" width="84" height="58" rx="10" fill="var(--surface)" stroke="var(--kimi-border)" stroke-width="1.5"/>
@@ -1112,6 +1393,8 @@
             <span class="verified-badge">DIFF = 0</span>
           </div>
         </div>
+
+        <div class="eli5-tag"><strong>💡 白话速懂：</strong>「轻装读题 (7.9B) + 重装答题 (15.5B)」分工，配 196.6B 外挂常识词典与极致压缩胶片，100 万字显存仅 0.872 GiB 破纪录！</div>
 
         <div class="preview-box" aria-hidden="true">
           <svg viewBox="0 0 560 112" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1187,6 +1470,8 @@
             <span class="verified-badge">3/3 DIFF = 0</span>
           </div>
         </div>
+
+        <div class="eli5-tag"><strong>💡 白话速懂：</strong>用 48 层线性记忆管线 (Mamba-2) 扛下长文本，再把 512 专家的病历压成 1/4 窄腰传递，从单卡 30B 到集群 550B 一鱼三吃。</div>
 
         <div class="preview-box" aria-hidden="true">
           <svg viewBox="0 0 640 112" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1274,6 +1559,8 @@
           </div>
         </div>
 
+        <div class="eli5-tag"><strong>💡 白话速懂：</strong>一部 16 款模型的「减肥提速进化史」——从 320 GiB 传统大笔记，一路进化到 2.446T 混合架构和自带 20.48B 外挂词典的 Qwen 4。</div>
+
         <div class="preview-box" aria-hidden="true">
           <svg viewBox="0 0 640 112" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="6" y="20" width="94" height="72" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4"/>
@@ -1355,6 +1642,167 @@
           <a class="cta-secondary" href="https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B" target="_blank" rel="noopener">Q3.8-2.4T HF ↗</a>
         </div>
       </article>
+    </section>
+
+    <!-- Interactive 10-Term Plain-Language Architecture Glossary -->
+    <section class="glossary-section" id="glossary" aria-label="大模型架构黑话 10 秒白话词典">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🌱 大模型架构黑话 10 秒白话词典</h2>
+          <p class="section-sub">点击任意词条卡片即可展开 1 句话工程要点与代表模型；按维度筛选快速扫盲 2026 前沿模型核心术语</p>
+        </div>
+        <div class="glossary-controls">
+          <div class="filter-pills" id="glossary-filters" role="tablist" aria-label="按架构主题筛选词典">
+            <button type="button" class="pill active" data-glossary-filter="all">全部 10 词</button>
+            <button type="button" class="pill" data-glossary-filter="attn">注意力与显存 (3)</button>
+            <button type="button" class="pill" data-glossary-filter="moe">专家与外挂词典 (3)</button>
+            <button type="button" class="pill" data-glossary-filter="depth">深度与推理加速 (4)</button>
+          </div>
+          <button type="button" id="btn-glossary-expand" class="btn">展开全部工程要点</button>
+        </div>
+      </div>
+
+      <div class="glossary-grid" id="glossary-grid">
+        <details class="glossary-card" data-glossary-cat="moe">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">01</span>MoE（混合专家）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">大型三甲医院分诊台：总医生很多（参数大），但每个病人只挂 2–22 个对口专家号（激活小），既聪明又省算力。</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>把全连接层拆分为 128–896 个路由专家 + 1–2 个常驻共享专家，单 Token 仅激活 3%–10% 参数，将万亿知识容量与算力开销彻底解耦。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">GLM-5.4 (256+1)</span><span class="glossary-ref-pill">DeepSeek-V4.1 (384+1)</span><span class="glossary-ref-pill">Qwen3.8 (512+1)</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="moe">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">02</span>LatentMoE（窄腰混合专家）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">Nemotron 3 / Kimi 绝技：进诊室前先把厚病历压成 1/4 摘要传递，大幅降低跨 GPU 通信堵车。</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>Token 在 Expert Parallelism All-to-All 跨卡通信前先降维至潜空间（如 8192→2048d 或 7168→3584d），EP 通信流量直接砍掉 2×–4×。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">Nemotron-3 Ultra (4× 窄腰)</span><span class="glossary-ref-pill">Kimi-K3.1-Pro (2× 窄腰)</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="attn">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">03</span>KV Cache（键值缓存）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">模型边聊边记的草稿纸：不压缩的话，聊到 100 万字单人就要吃掉 320 GB 显存！</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>缓存历史 Token 的 Key/Value 避免生成时重复计算；在 1M 长上下文高并发场景下，KV 显存容量与读取带宽直接决定单机最大并发路数。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">Qwen2.5-72B: 320 GiB</span><span class="glossary-ref-pill">DeepSeek-V4.1: 0.872 GiB</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="attn">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">04</span>GQA → MLA → CSA2（注意力压缩三部曲）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">从「每个头各抄一份笔记」(MHA) →「多头共享笔记」(GQA) →「压成低秩浓缩胶片」(MLA/CSA2)，1M 显存从 2,560 GiB 压到 0.87 GiB！</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>历经分组共享 KV（GQA）、单低秩潜向量（MLA 576d），最终演进到全网仅 4 源层存 FP4 K≡V + 两级稀疏索引（CSA2 890 B/tok）。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">GLM-5.4 Sparse MLA</span><span class="glossary-ref-pill">DeepSeek-V4.1 CSA2</span><span class="glossary-ref-pill">Qwen4 QSA</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="attn">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">05</span>Mamba-2 / Gated DeltaNet / KDA（线性状态机）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">滚动更新的一页精华摘要：不管前面说了 1 万字还是 100 万字，显存永远固定 O(1) 不膨胀！</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>用定长循环状态矩阵替代线性增长的 KV Cache，常按 3:1 与稀疏/全注意力混搭，百万上下文全部线性层总计仅占 62–563 MiB 恒定显存。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">Kimi-K3.1 KDA</span><span class="glossary-ref-pill">Nemotron-3 Mamba-2</span><span class="glossary-ref-pill">Qwen3.5–4 DeltaNet</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="depth">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">06</span>Loop Transformer（循环深度思考）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">GLM-5.4 绝技：不增加权重体积，把中间 28 层反复跑 2 遍，像用同一支笔在草稿纸上多验算一轮。</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>以 79 层物理权重展开 106+1 步逻辑推理深度，两轮之间借逐词 Damping Gate (β₁, β₂) 稳幅并支持 Pass 2 动态重路由 Top-8 专家。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">GLM-5.4 (79L → 106+1 步)</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="moe">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">07</span>N-gram PLE / Engram（外挂离线知识词典）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">Qwen 4 (20.48B) &amp; DeepSeek-V4.1 (196.6B) 绝技：把高频短语常识存进查表词典，O(1) 查表不耗算力，还能卸载到便宜的 CPU 内存！</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>将静态短语与长尾事实从昂贵的 GPU 矩阵乘法剥离为 O(1) 哈希查表，几乎零 FLOPs 扩容记忆容量，且可无损卸载至 Host DRAM 释放 HBM。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">DeepSeek-V4.1 Engram 196.6B</span><span class="glossary-ref-pill">Qwen4 PLE 20.48B</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="depth">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">08</span>CED（因果编解码分离）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">DeepSeek-V4.1 绝技：把模型拆成「轻量读题员 (7.9B)」和「重装答题员 (15.5B)」，首字延迟更低、回答更深。</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>Prefill 阶段仅运行前 20L Encoder（7.90B 激活）并由 L20 统一投射后 20L 共享 KV，Decode 阶段跑满 40L（15.47B 激活），大幅压低长文 TTFT。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">DeepSeek-V4.1-Flash (20+20L)</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="depth">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">09</span>mHC / HC4 &amp; Block AttnRes（超连接与跨层跳连）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">把单一主干道扩建为 4 车道高速（Sinkhorn 稳压）或直接架跨层高架桥，防止深层信息遗忘。</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>mHC / HC4 将残差流拓宽至 4 路并用 Sinkhorn 双随机矩阵约束防梯度发散；Block AttnRes(12) 则沿深度做分块 Softmax Attention 直取浅层特征。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">DeepSeek-V4.1 mHC(×4)</span><span class="glossary-ref-pill">Qwen4 HC4</span><span class="glossary-ref-pill">Kimi-K3.1 Block AttnRes</span></div>
+          </div>
+        </details>
+
+        <details class="glossary-card" data-glossary-cat="depth">
+          <summary class="glossary-summary">
+            <div class="glossary-top">
+              <span class="glossary-term"><span class="glossary-idx">10</span>MTP（多 Token 投机预测）</span>
+              <span class="glossary-toggle-hint">工程要点 ▾</span>
+            </div>
+            <p class="glossary-metaphor">模型尾巴自带的快嘴助手：一次前向多猜几个后续词，主干一次验收，无损提速 2–3×！</p>
+          </summary>
+          <div class="glossary-detail">
+            <p class="glossary-eng"><strong>工程要点：</strong>在主干尾部挂载 1–3 层轻量草稿头（EAGLE MTP / *E MTP / 3L DSpark），单次权重读取并行验证多词，显著提升 Decode 算术强度与输出速度。</p>
+            <div class="glossary-refs"><span class="glossary-ref-pill">GLM-5.4 1L MTP</span><span class="glossary-ref-pill">DeepSeek-V4.1 3L DSpark</span><span class="glossary-ref-pill">Nemotron-3 *E MTP</span><span class="glossary-ref-pill">Qwen 3.5–4 MTP</span></div>
+          </div>
+        </details>
+      </div>
     </section>
 
     <!-- Cross-Family 7-Model Comparison Matrix -->
@@ -1606,6 +2054,7 @@
     <div>Token Factory Model Architecture Atlas · 5 大前沿实验室 · 22 款 HuggingFace 模型 DIFF = 0 精确核验</div>
     <div class="footer-links">
       <a href="../index.html">Home</a>
+      <a href="./token-journey.html">3D Token 奇幻漂流</a>
       <a href="../hardware/index.html">Hardware 3D</a>
       <a href="../infra/index.html">AI Infra 3D</a>
       <a href="../simulator/index.html">Simulator</a>
@@ -1682,6 +2131,31 @@
           });
         });
       });
+
+      // Plain-Language Glossary category filter + Expand/Collapse all
+      const glossaryPills = document.querySelectorAll('#glossary-filters .pill');
+      const glossaryCards = Array.from(document.querySelectorAll('#glossary-grid .glossary-card'));
+      const btnGlossaryExpand = document.getElementById('btn-glossary-expand');
+
+      glossaryPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          glossaryPills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          const cat = pill.dataset.glossaryFilter;
+          glossaryCards.forEach((card) => {
+            card.classList.toggle('is-hidden', cat !== 'all' && card.dataset.glossaryCat !== cat);
+          });
+        });
+      });
+
+      if (btnGlossaryExpand) {
+        btnGlossaryExpand.addEventListener('click', () => {
+          const visible = glossaryCards.filter((c) => !c.classList.contains('is-hidden'));
+          const allOpen = visible.length > 0 && visible.every((c) => c.open);
+          visible.forEach((c) => { c.open = !allOpen; });
+          btnGlossaryExpand.textContent = allOpen ? '展开全部工程要点' : '收起全部工程要点';
+        });
+      }
     })();
   </script>
 </body>

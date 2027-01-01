@@ -425,9 +425,187 @@
     .hidden { display: none !important; }
     .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+    /* ==================== TOKEN FACTORY UNIFIED QUICK-NAV + 30S GUIDE ==================== */
+    .tf-guide-strip {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .tf-guide-inner {
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 7px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    .tf-guide-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .tf-guide-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .tf-guide-link:hover {
+      border-color: var(--brand-border);
+      color: var(--brand);
+      background: var(--brand-soft);
+      text-decoration: none;
+    }
+    .tf-guide-link.tf-guide-spotlight {
+      border-color: var(--brand-border);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 700;
+    }
+    .tf-guide-sep {
+      color: var(--muted);
+      font-size: 11px;
+      opacity: 0.7;
+    }
+    .tf-eli5-bar {
+      flex: 1 1 320px;
+      max-width: 100%;
+    }
+    .tf-eli5-bar[open] {
+      flex-basis: 100%;
+    }
+    .tf-eli5-summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      float: right;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--brand-border);
+      background: var(--brand-soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: filter 0.15s ease;
+    }
+    .tf-eli5-summary::-webkit-details-marker { display: none; }
+    .tf-eli5-summary:hover { filter: brightness(0.97); }
+    .tf-eli5-bar[open] .tf-eli5-summary {
+      float: none;
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 14px;
+    }
+    .tf-eli5-chevron {
+      font-size: 11.5px;
+      color: var(--brand);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tf-eli5-bar[open] .tf-eli5-chevron::before { content: "收起 ▴"; }
+    .tf-eli5-bar:not([open]) .tf-eli5-chevron::before { content: "展开 ▾"; }
+    .tf-eli5-body {
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--brand-border);
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tf-eli5-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .tf-eli5-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .tf-eli5-card-title {
+      margin: 0 0 6px;
+      font-size: 13.8px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .tf-eli5-card-desc {
+      margin: 0 0 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-2);
+    }
+    .tf-eli5-card-spec {
+      margin: 0;
+      padding-top: 7px;
+      border-top: 1px dashed var(--line);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+      color: var(--brand);
+    }
+    @media (max-width: 960px) {
+      .tf-guide-inner { padding: 8px 14px; }
+      .tf-eli5-summary { float: none; width: 100%; }
+      .tf-eli5-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body data-theme="light">
+
+  <!-- ======================= 0. TOKEN FACTORY UNIFIED QUICK-NAV + 30S GUIDE ======================= -->
+  <div class="tf-guide-strip" aria-label="Token Factory 统一导航与 30 秒白话导读">
+    <div class="tf-guide-inner">
+      <nav class="tf-guide-nav" aria-label="Token Factory 全站快捷导航">
+        <a class="tf-guide-link" href="../../index.html">⚡ Token 工厂首页</a>
+        <span class="tf-guide-sep" aria-hidden="true">·</span>
+        <a class="tf-guide-link" href="../index.html">🧠 模型总图谱</a>
+        <a class="tf-guide-link tf-guide-spotlight" href="../token-journey.html">🎬 3D Token 奇幻漂流</a>
+        <a class="tf-guide-link" href="../../hardware/index.html">🏛️ 10 硬件 3D</a>
+        <a class="tf-guide-link" href="../../infra/index.html">📚 AI Infra 3D</a>
+      </nav>
+      <details class="tf-eli5-bar">
+        <summary class="tf-eli5-summary">
+          <span>💡 第一次看？点此 30 秒大白话读懂 DeepSeek-V4.1-Flash 的 3 大核心创新</span>
+          <span class="tf-eli5-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="tf-eli5-body">
+          <div class="tf-eli5-grid">
+            <div class="tf-eli5-card">
+              <div class="tf-eli5-card-title">① CED 20+20L 分工：轻装读题 (7.9B) + 重装答题 (15.5B)</div>
+              <p class="tf-eli5-card-desc">把 40 层主干拆成前 20 层编码器 + 后 20 层解码器：读百万字输入（Prefill）只需轻装跑前 20 层并由 L20 统一投射共享 KV，答题（Decode）才跑满 40 层，首字更快、思考更深。</p>
+              <p class="tf-eli5-card-spec">核验：CED 20+20L · Prefill 7.90B / Decode 15.47B · 384 FP4 + 1 FP8 MoE (Top-6)</p>
+            </div>
+            <div class="tf-eli5-card">
+              <div class="tf-eli5-card-title">② CSA2 浓缩胶片：100 万字仅占 0.872 GiB 破纪录</div>
+              <p class="tf-eli5-card-desc">全模型只有 4 个源层（L2/8/14/20）产生 FP4 浓缩 KV（K≡V 统一逆 RoPE），配两级层次检索（16K→Top-512）与 128 滑窗，单 Token 仅 890 字节，比 DeepSeek-V1 省 437×！</p>
+              <p class="tf-eli5-card-spec">核验：CSA2 890 B/tok · 1M 总 KV 0.872 GiB · 4 流 Single-Pass mHC (Sinkhorn) 残差</p>
+            </div>
+            <div class="tf-eli5-card">
+              <div class="tf-eli5-card-title">③ 196.6B Engram 外挂词典 + 3 层 DSpark 加速</div>
+              <p class="tf-eli5-card-desc">在 L1/L14 接入 196.6B N-gram 哈希词典，高频常识 O(1) 零算力直查还能卸载到便宜的 CPU 内存；尾部 3 层 DSpark 一次起草 5 词，单机 8×B200 即可并发 918 路 1M！</p>
+              <p class="tf-eli5-card-spec">核验：552.4B 骨干 + 196.6B Engram + 14.2B DSpark = 763.21B · 总权重 475.2 GiB</p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
 
   <!-- ======================= 1. STICKY HEADER ======================= -->
   <header class="app-header">

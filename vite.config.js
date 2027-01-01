@@ -24,6 +24,7 @@ function unifiedAtlasStaticPlugin() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const cleanUrl = (req.url || '').split('?')[0];
+        if (cleanUrl === '/models/token-journey.html') return next();
         if (!cleanUrl.startsWith('/models/') && !cleanUrl.startsWith('/data/')) return next();
         let filePath = join(rootDir, cleanUrl);
         if (existsSync(filePath) && statSync(filePath).isDirectory()) {
@@ -44,7 +45,11 @@ function unifiedAtlasStaticPlugin() {
         const src = resolve(rootDir, dirName);
         const dest = resolve(outDir, dirName);
         if (existsSync(src)) {
-          cpSync(src, dest, { recursive: true, force: true });
+          cpSync(src, dest, {
+            recursive: true,
+            force: true,
+            filter: (p) => !p.endsWith('token-journey.html')
+          });
         }
       }
     }
@@ -63,8 +68,9 @@ export default defineConfig({
     assetsInlineLimit: 4096,
     rollupOptions: {
       input: {
-        // Unified Token Factory Home & Simulator
+        // Unified Token Factory Home, Token Journey Cinema & Simulator
         main: resolve(__dirname, 'index.html'),
+        tokenJourney: resolve(__dirname, 'models/token-journey.html'),
         simulator: resolve(__dirname, 'simulator/index.html'),
         // AI Infra Full-Stack 3D Academy (Hub + 6 Interactive 3D Labs)
         infraHub: resolve(__dirname, 'infra/index.html'),
