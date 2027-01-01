@@ -3,8 +3,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export const INFRA_LABS = [
-  { id: 'datacenter', name: '🏢 虚拟机房建设与组网 3D', sub: '全景机房 · 四网隔离 · Rail/Clos · RoCE/IB · 2N供电 · BMC', file: '../datacenter/index.html', color: '#00f5d4' },
-  { id: 'hub', name: '📚 AI Infra 3D 全栈地图', sub: '6 大核心技术总览与学习路径', file: 'index.html', color: '#38bdf8' },
+  { id: 'datacenter', name: '🏢 虚拟机房与异构集群 3D (8 场景)', sub: '全景机房 · 四网隔离 · Rail/Clos · RoCE/IB · 2N · BMC · DCIM · 异构混部', file: '../datacenter/index.html', color: '#00f5d4' },
+  { id: 'sw_hub', name: '⚙️ 软件全栈 3D 殿堂总图谱', sub: 'CUDA/CANN → Dynamo/Mooncake/LMCache → 运营平台', file: '../software/index.html', color: '#38bdf8' },
+  { id: 'sw_lowlevel', name: 'SW 01 · CUDA vs CANN 底层算子与通信', sub: 'Blackwell TMEM/UMMA · 达芬奇 MTE/Cube · NCCL/HCCL · FlashMLA', file: '../software/low-level-stack.html', color: '#76b900' },
+  { id: 'sw_os', name: 'SW 02 · Dynamo · Mooncake · LMCache', sub: 'NIXL/KVBM · Conductor/Transfer · CacheGen/Blend · vLLM/SGLang/MindIE', file: '../software/token-factory-os.html', color: '#38bdf8' },
+  { id: 'sw_ops', name: 'SW 03 · Token 工厂运营级平台', sub: 'AI Gateway · SLO 弹性 · DCGM/OTel 可观测 · 计费毛利 · 昼夜潮汐混部', file: '../software/factory-ops.html', color: '#a855f7' },
+  { id: 'hub', name: '📚 AI Infra 3D 原理学院地图', sub: '6 大核心原理实验室 · 24 项技术', file: 'index.html', color: '#60a5fa' },
   { id: 'parallelism', name: '01 · 分布式并行与集合通信', sub: 'DP/ZeRO · TP/SP · PP/DualPipe · EP/CP · Ring/Tree', file: 'parallelism.html', color: '#6366f1' },
   { id: 'inference', name: '02 · 大模型推理引擎内核', sub: 'Prefill/Decode · PagedAttention · Radix · PD分离', file: 'inference-engine.html', color: '#10b981' },
   { id: 'kernels', name: '03 · GPU 算子、显存与量化', sub: 'HBM→SRAM金字塔 · FlashAttention · FP8/NVFP4 · Fusion', file: 'kernels-memory.html', color: '#76b900' },
@@ -38,18 +42,22 @@ export function createInfraLab(config) {
   const curLab = INFRA_LABS.find((l) => l.id === config.labId) || INFRA_LABS[0];
   const infraBase = config.infraBase ?? './';
   const resolveLabHref = (l) => (l.file.startsWith('../') ? l.file : `${infraBase}${l.file}`);
+  const isInsideInfra = infraBase === './';
+  const secondNavPill = isInsideInfra
+    ? '<a class="il-nav-pill" href="../software/index.html">⚙️ 软件栈</a>'
+    : `<a class="il-nav-pill" href="${infraBase}index.html">📚 Infra 地图</a>`;
 
   root.innerHTML = `
     <header class="il-topbar">
       <div class="il-top-left">
         <a class="il-nav-pill" href="../index.html">⚡ 首页</a>
-        <a class="il-nav-pill" href="${infraBase}index.html">📚 Infra 地图</a>
+        ${secondNavPill}
         <div class="il-lab-dropdown" id="il-lab-dropdown">
           <button class="il-lab-drop-btn" type="button">
             <span class="il-lab-dot" style="background:${curLab.color}"></span>
-            <span>切换机房 &amp; Infra 实验室 ▾</span>
+            <span>切换全栈 3D 实验室 ▾</span>
           </button>
-          <div class="il-lab-menu">
+          <div class="il-lab-menu" style="max-height:76vh;overflow-y:auto;">
             ${INFRA_LABS.map((l) => `
               <a href="${resolveLabHref(l)}" class="${l.id === config.labId ? 'active' : ''}">
                 <span class="il-lab-dot" style="background:${l.color}"></span>
@@ -99,9 +107,22 @@ export function createInfraLab(config) {
     </main>
   `;
 
-  // Dropdown click support on touch/mobile
+  // Dropdown click support on touch/mobile + click-outside & Escape dismiss
   const dd = document.getElementById('il-lab-dropdown');
-  dd.querySelector('.il-lab-drop-btn').addEventListener('click', () => dd.classList.toggle('open'));
+  dd.querySelector('.il-lab-drop-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    dd.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (dd.classList.contains('open') && !dd.contains(e.target)) {
+      dd.classList.remove('open');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dd.classList.contains('open')) {
+      dd.classList.remove('open');
+    }
+  });
 
   // Three.js Setup
   const canvasWrap = document.getElementById('il-canvas-wrap');
@@ -177,6 +198,26 @@ export function createInfraLab(config) {
 
   // Utility helpers passed into mode builders
   function clearGroup(grp) {
+    const disposedGeos = new Set();
+    const disposedMats = new Set();
+    grp.traverse((child) => {
+      if (child.geometry && !disposedGeos.has(child.geometry)) {
+        disposedGeos.add(child.geometry);
+        child.geometry.dispose();
+      }
+      if (child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        for (const mat of mats) {
+          if (!mat || disposedMats.has(mat) || mat.userData?.sharedMat) continue;
+          disposedMats.add(mat);
+          if (mat.userData?.disposeTextures) {
+            if (mat.map) mat.map.dispose();
+            if (mat.emissiveMap && mat.emissiveMap !== mat.map) mat.emissiveMap.dispose();
+          }
+          mat.dispose();
+        }
+      }
+    });
     while (grp.children.length) {
       const c = grp.children[0];
       grp.remove(c);

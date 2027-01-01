@@ -174,10 +174,10 @@ function calcEconMetrics(gpuHourlyUsd, batchSize, goodputPerGpu) {
   // Effective SLO-compliant goodput (penalized if breaching SLO wall)
   const sloGoodput = sloMet ? goodputPerGpu : goodputPerGpu * (sloLimitMs / tpotMs);
 
-  // MFU strictly using Dense FP8 Peak (H100 SXM = 989 TFLOPS Dense; NEVER 1,979 Sparse!)
+  // MFU strictly using Dense BF16 Peak (H100 SXM5 = 989 TFLOPS BF16 Dense / 1,979 TFLOPS FP8 Dense; NEVER 2:4 Sparse!)
   // Reference 70B active-parameter model: 2N = 140 GFLOPs/token = 0.14 TFLOPs/token
-  const densePeakTflops = 989;
-  const sparseMarketingTflops = 1979;
+  const densePeakTflops = 989; // H100 SXM5 BF16 Dense (FP8 Dense = 1,979 TFLOPS)
+  const sparseMarketingTflops = 1979; // H100 SXM5 BF16 2:4 Sparse (FP8 2:4 Sparse = 3,958 TFLOPS)
   const flopsPerTokenT = 0.14;
   const achievedTflops = goodputPerGpu * flopsPerTokenT;
   const mfuPct = (achievedTflops / densePeakTflops) * 100;
@@ -1343,7 +1343,7 @@ const modeFaultEttr = {
         `<div><code>ETTR = MTTI / (MTTI + T_recover + T_wasted)</code></div>` +
         `<div>= ${m.mttiMin.toFixed(1)} / (${m.mttiMin.toFixed(1)} + ${params.recoverMin} + ${m.wastedMin.toFixed(1)}) = <code>${m.ettrPct.toFixed(2)}%</code></div>`,
       deepPoints: [
-        `<strong>为什么万卡时代容错比单卡算力更值钱</strong>：在 1,024 节点（8,192 卡）集群上，将恢复时间从 45 分钟压缩至 2 分钟，ETTR 从 ${m.ettrColdPct.toFixed(1)}% 跃升至 ${m.ettrHotPct.toFixed(1)}%——相当于零硬件采购成本白赚 +${(m.ettrHotPct - m.ettrColdPct).toFixed(1)}% 的有效算力！`,
+        `<strong>为什么万卡时代容错比单卡算力更值钱</strong>：在 ${params.numNodes.toLocaleString()} 节点（${m.totalGpus.toLocaleString()} 卡）集群上，将恢复时间从 45 分钟压缩至 2 分钟，ETTR 从 ${m.ettrColdPct.toFixed(1)}% 跃升至 ${m.ettrHotPct.toFixed(1)}%——相当于零硬件采购成本白赚 +${(m.ettrHotPct - m.ettrColdPct).toFixed(1)}% 的有效算力！`,
         `<strong>四大高频头号杀手</strong>：Meta Llama 3（16,384 H100）实测报告显示，78% 的意外中断来自硬件故障，其中 GPU HBM3 不可纠正 ECC、GPU XID 79、NVLink/InfiniBand 光模块闪断位列前三。`,
         `<strong>最隐蔽的敌人：静默数据损坏（SDC）</strong>：芯片不报错也不宕机，但张量核心偶发比特翻转导致 Loss 突然尖峰（Loss Spike）。前沿集群采用影子校验与数值奇偶校验实时揪出病态卡。`
       ]
@@ -1661,7 +1661,7 @@ const modeTokenEcon = {
       kpis: [
         { k: '百万 Token 成本', v: `$${m.costPerMillionUsd.toFixed(2)} / 1M`, s: `每卡产能 ${m.millionTokensPerGpuHour.toFixed(2)}M tok/hr`, color: m.costPerMillionUsd <= 1.2 ? '#10b981' : '#f43f5e' },
         { k: '单用户延迟 TPOT', v: `${m.tpotMs.toFixed(1)} ms`, s: `单用户 ${m.perUserTokS.toFixed(1)} tok/s (${m.sloMet ? '≤50ms 达标' : '>50ms 违约'})`, color: m.sloMet ? '#10b981' : '#f43f5e' },
-        { k: '稠密 MFU (Dense Peak)', v: `${m.mfuPct.toFixed(1)}%`, s: `${m.achievedTflops.toFixed(1)} / ${m.densePeakTflops} TFLOPS (非稀疏!)`, color: '#a855f7' },
+        { k: '稠密 MFU (BF16 Dense)', v: `${m.mfuPct.toFixed(1)}%`, s: `${m.achievedTflops.toFixed(1)} / ${m.densePeakTflops} TFLOPS (非 2:4 稀疏)`, color: '#a855f7' },
         { k: '万卡工厂日产能', v: `${m.factoryDailyBillionTok.toFixed(0)}B tok/天`, s: `算力成本 $${(m.factoryHourlyUsd / 1000).toFixed(1)}k/hr`, color: '#38bdf8' }
       ],
       formula:
@@ -1669,10 +1669,10 @@ const modeTokenEcon = {
         `<div><code>$/1M Tokens</code> = ($${params.gpuHourlyUsd.toFixed(2)} × 10⁶) / (${params.goodputPerGpu} × 3,600) = <code>$${m.costPerMillionUsd.toFixed(2)}</code></div>` +
         `<div><code>TPOT</code> = B / Goodput = ${params.batchSize} / ${params.goodputPerGpu} = <code>${m.tpotMs.toFixed(1)} ms/tok</code> (SLO ≤ 50 ms)</div>` +
         `<div><code>MFU = Achieved_TFLOPS / Peak_Dense_TFLOPS</code> (70B 激活 2N=0.14 TFLOPs/tok)</div>` +
-        `<div>= ${m.achievedTflops.toFixed(1)} / ${m.densePeakTflops} (H100 FP8 稠密峰值，严禁用 ${m.sparseMarketingTflops} 稀疏值) = <code>${m.mfuPct.toFixed(1)}%</code></div>`,
+        `<div>= ${m.achievedTflops.toFixed(1)} / ${m.densePeakTflops} (H100 BF16 稠密峰值，严禁用 ${m.sparseMarketingTflops} 2:4 稀疏值；FP8 稠密峰值为 1,979 TFLOPS) = <code>${m.mfuPct.toFixed(1)}%</code></div>`,
       deepPoints: [
         `<strong>Goodput ≠ Raw Throughput</strong>：只有在 TTFT 与 TPOT 双重满足 SLO 约束下产出的 Token 才计入 Goodput。靠堆超大 Batch 刷出来的跑分若让用户等 150ms/tok，在真实业务中毫无商业价值。`,
-        `<strong>MFU 口径避坑铁律</strong>：计算 MFU 必须严格除以芯片的 <strong>Dense 稠密算力峰值</strong>（如 H100 FP8 = 989 TFLOPS，B200 FP8 = 2,250 TFLOPS），绝不可除以宣传页的 2:4 稀疏算力（2× 虚标）。`,
+        `<strong>MFU 口径避坑铁律</strong>：计算 MFU 必须严格除以同精度的 <strong>Dense 稠密算力峰值</strong>（H100：BF16 稠密 = 989 TFLOPS、FP8 稠密 = 1,979 TFLOPS；B200：BF16 稠密 = 2,250 TFLOPS、FP8 稠密 = 4,500 TFLOPS），绝不可混用精度或除以宣传页的 2:4 稀疏算力（2× 虚标）。`,
         `<strong>把成本打穿 $0.10/1M 的三大杠杆</strong>：① MoE 稀疏激活 + FP8/NVFP4 量化把单 Token 算力砍半再砍半；② PD 分离 + 投机解码（MTP/EAGLE）把 SLO 墙向右大幅外推；③ 800V DC + 温水 DLC + 高 ETTR 把每 GPU-hr 的 TCO 压到极致。`
       ]
     };

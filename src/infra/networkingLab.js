@@ -1381,6 +1381,7 @@ const modeStorageKvIo = {
     const syncGoodputPct = (1800 / (1800 + syncStallS)) * 100; // 90.0% (ckpt every 30 min)
 
     // Async 2-stage checkpoint: HBM -> Host DRAM snapshot (~1.8s) -> 3FS flush
+    const shardPerNodeGB = ckptGB / nodes;
     const asyncStallS = gpus >= 8192 ? 1.8 : 1.5;
     const bw3fsGBs = gpus >= 8192 ? 6600 : 2000; // DeepSeek 3FS peak 6.6 TB/s
     const flush3fsS = ckptGB / bw3fsGBs;
@@ -1438,7 +1439,7 @@ const modeStorageKvIo = {
           { k: '单次停顿开销', v: `${asyncWastedGpuHrs.toFixed(1)} GPU·h`, s: `节省 ${(syncWastedGpuHrs - asyncWastedGpuHrs).toFixed(1)} GPU·h/次` }
         ],
         formula:
-          `Stage 1 (阻塞快照): 单节点分片 62.5 GB ÷ 320 GB/s (8×PCIe5) + 同步开销 ≈ <code>${asyncStallS.toFixed(1)} s</code>\n` +
+          `Stage 1 (阻塞快照): 单节点分片 ${shardPerNodeGB.toFixed(1)} GB (${ckptGB.toLocaleString()} GB ÷ ${nodes} 节点) ÷ 320 GB/s (8×PCIe5) + 同步开销 ≈ <code>${asyncStallS.toFixed(1)} s</code>\n` +
           `Stage 2 (后台异步): <code>8,000 GB ÷ ${bw3fsGBs.toLocaleString()} GB/s (3FS) = ${flush3fsS.toFixed(2)} s</code> (与训练 100% 重叠)\n` +
           `Goodput 跃升 = <code>1800 / (1800 + ${asyncStallS.toFixed(1)}) = ${asyncGoodputPct.toFixed(2)}%</code> (节点数=${nodes})`,
         deepPoints: [

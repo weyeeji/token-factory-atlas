@@ -66,6 +66,10 @@ def main():
     expected_pages = [
         "index.html",
         "datacenter/index.html",
+        "software/index.html",
+        "software/low-level-stack.html",
+        "software/token-factory-os.html",
+        "software/factory-ops.html",
         "simulator/index.html",
         "hardware/index.html",
         "hardware/vera-rubin-nvl72.html",
@@ -108,6 +112,7 @@ def main():
         ("src/portal.js", DIST / "hardware"),
         ("src/infra/infraShell.js", DIST / "infra"),
         ("src/infra/infraHub.js", DIST / "infra"),
+        ("src/software/softwareHub.js", DIST / "software"),
     ]:
         jtxt = (ROOT / js_rel).read_text(encoding="utf-8")
         for url in js_href_re.findall(jtxt):
@@ -122,7 +127,7 @@ def main():
     for jb in js_broken:
         print(f"  JS BROKEN: {jb[0]} -> {jb[1]}")
 
-    if broken or js_broken or missing_pages:
+    if broken or js_broken or missing_pages or missing_anchors:
         raise SystemExit(1)
     print("ALL_QA_CHECKS_PASSED")
 

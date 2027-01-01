@@ -87,7 +87,7 @@ function createConsoleScreenMaterial(title, lines, accent = '#38bdf8', bg = '#07
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  return new THREE.MeshStandardMaterial({
+  const mat = new THREE.MeshStandardMaterial({
     map: tex,
     emissive: 0xffffff,
     emissiveMap: tex,
@@ -95,6 +95,8 @@ function createConsoleScreenMaterial(title, lines, accent = '#38bdf8', bg = '#07
     roughness: 0.18,
     metalness: 0.1
   });
+  mat.userData.disposeTextures = true;
+  return mat;
 }
 
 function addAnimatedPulses(group, curve, count, radius, color, speed = 0.28, phaseOffset = 0) {
@@ -903,7 +905,7 @@ export function createRoomPowerBmcModes(mats) {
           title: m.isDlc ? 'CDU 液冷分配单元 (140kW/柜核心心脏)' : '风冷精密空调 CRAC 与液冷演进边界',
           subtitle: m.isDlc ? '一次侧园区冷源 ⇄ 不锈钢板式换热器 ⇄ 二次侧去离子水/丙二醇闭环' : '风冷极限约 35–45kW/柜；突破 100kW 必须切换 DLC 液冷',
           eli5: m.isDlc
-            ? '水的比热容是空气的 3400 倍！CDU 像给整排 AI 机柜装上封闭恒温循环水泵，用 36°C 温水就能带走 140kW/柜的恐怖热量，甚至不用开冷水压缩机！'
+            ? '水的单位体积储热能力（体积比热容 ρ·c_p，质量比热容 c_p = 4,186 J/(kg·K)）是空气的 ~3,400 倍！CDU 像给整排 AI 机柜装上封闭恒温循环水泵，用 36°C 温水就能带走 140kW/柜的恐怖热量，甚至不用开冷水压缩机！'
             : '架空地板下打满加压冷风，通过穿孔地板吹进冷通道；但单柜超过 40kW 时风速会呼啸如台风且局部热点频发，必须向液冷演进！'
         },
         core_net: {

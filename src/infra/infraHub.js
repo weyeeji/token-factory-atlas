@@ -53,7 +53,7 @@ const INFRA_LABS = [
     ],
     formulas: [
       'TTFT ∝ FLOPs_prefill / P_peak',
-      'TPOT ≈ 2·(W+KV) / BW_HBM',
+      'TPOT ≈ (W_bytes+KV_bytes) / BW_HBM',
       'KV_Waste < 4%'
     ],
     hudMeta: 'Prefill/Decode Roofline · PagedAttention <4% 碎片 · Mooncake PD 分离'
@@ -149,7 +149,7 @@ const INFRA_LABS = [
     categories: ['training', 'facility-ops'],
     summary: 'AI 算力的物理底座与商业终局：800V 高压直流降损、直触液冷热力学、万卡集群秒级故障自愈与每百万 Token 经济学。',
     scenes: [
-      { id: '01', name: '800V DC 高压直流供配电', desc: '54V→800V 母排电流骤降 14.8×，焦耳铜损直降 98.4%' },
+      { id: '01', name: '800V DC 高压直流供配电', desc: '54V→800V 母排电流骤降 14.8×，焦耳铜损直降 99.54%' },
       { id: '02', name: '直触式液冷 DLC & PUE 热力学', desc: '千瓦级芯片温水冷板换热流量与极低 PUE 建模' },
       { id: '03', name: '万卡故障自愈、SDC 与 ETTR', desc: 'MTBF 缩放规律、热备顶替与亚分钟级恢复 Goodput' },
       { id: '04', name: 'Token 工厂经济学 ($/M Tokens)', desc: 'CapEx/OpEx、MFU、Goodput 与每瓦 Token 产出拆解' }
@@ -159,7 +159,7 @@ const INFRA_LABS = [
       'Q = ṁ·c_p·ΔT',
       'Goodput = MFU·(1-T_down/T)'
     ],
-    hudMeta: 'P_loss = I²R (800V 降损 98.4%) · Q = ṁc_pΔT · ETTR & $/M Tokens'
+    hudMeta: 'P_loss = I²R (800V 降损 99.54%) · Q = ṁc_pΔT · ETTR & $/M Tokens'
   }
 ];
 
@@ -222,7 +222,7 @@ const TECH_MATRIX_24 = [
     layer: 'L5',
     layerText: 'L5 · 推理引擎',
     pain: '首字计算密集与逐字访存密集混部抢占，导致吞吐与延迟双输',
-    formula: 'Prefill <code>AI ≫ Ridge</code> 算力受限；Decode <code>TPOT ≈ 2(W+KV)/BW</code>',
+    formula: 'Prefill <code>AI ≫ Ridge</code> 算力受限；Decode <code>TPOT ≈ (W_bytes+KV_bytes)/BW</code>',
     labId: 'inference',
     href: './inference-engine.html',
     accent: '#10b981'
@@ -406,7 +406,7 @@ const TECH_MATRIX_24 = [
     layer: 'L1',
     layerText: 'L1 · 算电与容错',
     pain: '单机柜功率跃升至 180–600 kW，传统 54V 母排电流暴涨铜损失控',
-    formula: '<code>P_loss = I²R</code>；54V→800V 电流降 <code>14.8×</code>，焦耳热损骤降 <code>98.4%</code>',
+    formula: '<code>P_loss = I²R</code>；54V→800V 电流降 <code>14.8×</code>，焦耳热损骤降 <code>99.54%</code>',
     labId: 'energy',
     href: './cluster-ops-energy.html',
     accent: '#f43f5e'

@@ -7,8 +7,9 @@
 
 export const PLATFORMS = [
   { id: 'factory', label: '⚡ Token 工厂首页', short: '个人主页 & 全栈展厅', href: '../index.html', accent: '#38bdf8' },
-  { id: 'datacenter', label: '🏢 虚拟机房建设与组网', short: '四网隔离 · Rail/Clos · RoCE/IB · 2N供电 · BMC', href: '../datacenter/index.html', accent: '#00f5d4' },
-  { id: 'home', label: '🏛️ 硬件博物馆总览', short: '10 大平台全景对比', href: './index.html', accent: '#00f5d4' },
+  { id: 'datacenter', label: '🏢 虚拟机房与异构集群', short: '8 场景 · 四网 · Rail/Clos · 2N · BMC · DCIM', href: '../datacenter/index.html', accent: '#00f5d4' },
+  { id: 'software', label: '⚙️ 软件全栈 3D 殿堂', short: 'CUDA/CANN → Dynamo/Mooncake/LMCache → 运营', href: '../software/index.html', accent: '#38bdf8' },
+  { id: 'home', label: '🏛️ 硬件博物馆总览', short: '10 大平台全景对比', href: './index.html', accent: '#76b900' },
   { id: 'models', label: '🧠 模型 3D 图谱', short: 'GLM / Kimi / DS / Nemotron / Qwen', href: '../models/index.html', accent: '#818cf8' },
   { id: 'infra', label: '📚 AI Infra 3D 全栈', short: '6 大交互实验室 · 24 项核心技术', href: '../infra/index.html', accent: '#10b981' },
   { id: 'simulator', label: '⚖ 协同部署模拟器', short: 'Model × Hardware Roofline', href: '../simulator/index.html', accent: '#f59e0b' },
@@ -99,15 +100,15 @@ export const TEN_SYSTEM_COMPARE = {
   rows: [
     { cat: 'infra', k: '产品定位', v: ['2026H2–27 72卡液冷机柜', '开放标准 72卡宽机柜', '推理时代 3D Torus Pod', '8,192卡全光液冷超节点', '晶圆级片上 SRAM 引擎', '48U 72卡液冷超节点', '10U 8卡风冷机皇', '16柜 384卡全光超节点', '14U 8卡风冷主力', 'PCIe 单卡 / 无NVLink 8卡'] },
     { cat: 'compute', k: 'AI 加速器', v: ['72× Rubin (双芯 3nm)', '72× MI455X (CDNA5)', '64/柜 · 9,216/Pod', '8,192× 昇腾 950DT', '1× WSE-3 (46,225 mm²)', '72× B300', '8× B200 SXM6', '384× 昇腾 910C', '8× 昇腾 950DT', '1× GB202 (156 SM)'] },
-    { cat: 'compute', k: 'FP4 / MXFP4', v: ['2.52稠 / 3.60稀 EF', '2.902 EF 稠密', '无原生 FP4', '16 EF(bin) / 16.384稠', '不主打 FP4', '1.08稠 / 1.44稀 EF', '72稠 / 144稀 PF', '不主打 FP4', '12.4–14.3 PF (标16)', '单卡 ~1.7 PF 稠密'] },
-    { cat: 'compute', k: 'FP8 / HiF8', v: ['1.26 EF 稠密 (17.5/卡)', '1.447 EF 稠密 (20.1/卡)', '295.3 PF/柜 · 42.52 EF/Pod', '8 EF(bin) / 8.192稠', 'FP16/BF16 主导', '360稠 / 720稀 PF', '36稠 / 72稀 PF', 'BF16/INT8 主导', '6.43–7.35 PF (标8)', '单卡 ~0.85 PF 稠密'] },
-    { cat: 'compute', k: 'BF16 / FP16', v: ['288 PF 稠密 (4.0/卡)', '360稠 / 727.2稀 PF', '147.6 PF/柜 · 21.26 EF/Pod', '~4.096 EF 稠密', '125 PF 稀疏 (稠未披露)', '180稠 / 360稀 PF', '18稠 / 36稀 PF', '~300–307.2 PF 稠密', '3.40–3.88 PF 稠密', '单卡 ~0.42 PF 稠密'] },
+    { cat: 'compute', k: 'FP4 / MXFP4', v: ['2.52稠 / 3.60稀 EF', '2.902 EF 稠密', '无原生 FP4', '16 EF(bin) / 16.384稠', '不主打 FP4', '1.08稠 / 1.44稀 EF', '72稠 / 144稀 PF', '不主打 FP4', '12.4–14.3 PF (标16)', '单卡 ~1.55 PF 稠密'] },
+    { cat: 'compute', k: 'FP8 / HiF8', v: ['1.26 EF 稠密 (17.5/卡)', '1.447 EF 稠密 (20.1/卡)', '295.3 PF/柜 · 42.52 EF/Pod', '8 EF(bin) / 8.192稠', 'FP16/BF16 主导', '360稠 / 720稀 PF', '36稠 / 72稀 PF', 'BF16/INT8 主导', '6.43–7.35 PF (标8)', '单卡 ~0.78 PF 稠密'] },
+    { cat: 'compute', k: 'BF16 / FP16', v: ['288 PF 稠密 (4.0/卡)', '360稠 / 727.2稀 PF', '147.6 PF/柜 · 21.26 EF/Pod', '~4.096 EF 稠密', '125 PF 稀疏 (稠未披露)', '180稠 / 360稀 PF', '18稠 / 36稀 PF', '~300–307.2 PF 稠密', '3.40–3.88 PF 稠密', '单卡 ~0.39 PF 稠密'] },
     { cat: 'interconnect', k: '单芯显存', v: ['288 GB HBM4', '432 GB HBM4 (12堆)', '192 GiB HBM3e', '144 GB HiZQ 2.0', '44 GB 片上 SRAM', '288 GB HBM3e', '180 GB HBM3e', '128 GB HBM', '96GB实机 / 144GB满血', '84 GB GDDR7 ECC'] },
     { cat: 'interconnect', k: '整系统显存', v: ['20.736 TB (+54TB CPU)', '31.104 TB HBM4', '12 TiB/柜 · 1,728 TiB/Pod', '1,152 TiB (标1,152 TB)', '44 GB SRAM (+1.2PB MemX)', '20.7 TB (+17.3TB CPU)', '1.44 TB HBM3e', '49.2 TB HBM', '768 GB / 1.15 TB', '84 GB (8卡 672 GB)'] },
     { cat: 'interconnect', k: '单芯带宽', v: ['22.0 TB/s (整柜1.584PB/s)', '23.3 TB/s (整柜1.678PB/s)', '7.38 TB/s (Pod 68.0PB/s)', '4.0 TB/s (整套32.77PB/s)', '21 PB/s 片上 SRAM!', '8.0 TB/s (整柜576TB/s)', '8.0 TB/s (整机64TB/s)', '3.2 TB/s (~1.2PB/s)', '4.0 TB/s (整机32TB/s)', '1.57 TB/s (448-bit)'] },
     { cat: 'interconnect', k: 'Scale-Up 协议', v: ['NVLink 6 铜背板', 'UALink / UALoE (开放)', 'ICI 3D Torus + OCS', 'UB 2.0 / UB-Mesh (2.1µs)', '片上 2D Mesh 硅互联', 'NVLink 5 铜背板', 'NVLink 5 (2×Switch)', '全光 UnifiedBus', 'UB 2.0 Full-Mesh', '无 NVLink (PCIe5 Sw)'] },
     { cat: 'interconnect', k: 'Scale-Up 双向', v: ['3.6 TB/s/卡 · 259.2 TB/s', '3.6 TB/s/卡 · 259.2 TB/s', '1.2 TB/s/卡 · 11.06 PB/s', '2.0 TB/s硅 · 16 PB/s', '214 Pb/s = 26.75 PB/s', '1.8 TB/s/卡 · 130 TB/s', '1.8 TB/s/卡 · 14.4 TB/s', '784 GB/s/卡 (384卡域)', '1.68 TB/s/卡 · 13.4 TB/s', 'PCIe5 128 GB/s 双向'] },
     { cat: 'interconnect', k: 'Scale-Out 网络', v: ['144×CX-9 · 28.8 TB/s双', '216×800G · 43.2 TB/s双', 'DCN 100Gb/s单/卡', '400G UBoE · 409.6 TB/s单', '1.2 Tb/s单 · 最多2,048台', '72×CX-8 (800G/卡)', '8×CX-7 (400G/卡)', '6,912× 400G LPO', '8× 400G UBoE/RoCE', '400G RDMA (GDR)'] },
-    { cat: 'infra', k: '功耗与散热', v: ['100%液冷 · 800V DC (kW未披露)', 'ORW液冷 · 50V DC (HPE 246kW)', '100%液冷 · Pod 近10 MW', '液冷~100kW/柜 (总MW未披露)', '15U 闭环液冷 · 23 kW', '90%液冷 · 132–142 kW', '10U 纯风冷 · ~14.3 kW', '12液+4风 · ~559 kW', '14U VCE风冷 · 15.6 kW', 'PCIe 风冷 · 600W/卡'] }
+    { cat: 'infra', k: '功耗与散热', v: ['100%液冷 · 800V DC (kW未披露)', 'ORW液冷 · 50V DC (HPE 246kW)', '100%液冷 · Pod 近10 MW', '液冷~100kW/柜 (总MW未披露)', '15U 闭环液冷 · 23 kW', '90%液冷 · 132–142 kW', '10U 纯风冷 · ~14.3 kW', '12液+4风 · ~559 kW', '14U VCE风冷 · 15.6 kW', 'PCIe 风冷 · 400W/卡'] }
   ]
 };

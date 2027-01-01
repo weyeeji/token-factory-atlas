@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "AI Token Factory 3D Atlas: 10 Flagship AI Hardware Platforms + Frontier LLM 3D Architectures (GLM-5.4, Kimi-K3.1, DeepSeek-V4.1, NVIDIA Nemotron 3, Qwen 2.5–4 Evolution) + Co-Design Simulator",
+  "description": "AI Token Factory 3D Atlas (32 Interactive WebGL Pages · 6 Full-Stack Pillars): 8-Scene Virtual AI Data Center & Heterogeneous Fabric + 10 Flagship AI Hardware 3D Dissections + 15-Scene Production Software Full-Stack (CUDA/CANN → Dynamo/Mooncake/LMCache → Factory Ops) + 22 DIFF=0 Frontier LLM 3D Labs & Token Journey Cinema + 24-Tech AI Infra Principles Academy + Roofline Co-Design Simulator",
   "scripts": {
     "dev": "vite --port 5173 --host",
     "build": "vite build",

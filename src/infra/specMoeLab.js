@@ -760,7 +760,7 @@ function buildMoeServingScene(ctx) {
     gGroup.add(halo);
 
     rootGroup.add(gGroup);
-    const pickId = isHotStraggler ? 'straggler_gpu' : isReplicaHost ? 'eplb_replica' : 'gpu_node';
+    const pickId = (i === 2) ? 'straggler_gpu' : isReplicaHost ? 'eplb_replica' : 'gpu_node';
     registerPickable(gGroup, pickId);
 
     st.gpus.push({
@@ -1383,7 +1383,8 @@ createInfraLab({
         { id: 'timeline_overlap', name: '双微批重叠流水线 (TBO)', short: 'Batch A 计算 || Batch B 通信掩盖', color: '#10b981', camera: [0, 5.2, 13.8], target: [0, 0.8, 5.2] },
         { id: 'deepep_fabric', name: 'DeepEP All-to-All 互联环', short: '49.0 MiB/GPU/Layer 异步零拷贝', color: '#38bdf8', camera: [0, 11.2, 9.5], target: [0, 1.0, 0] },
         { id: 'straggler_gpu', name: 'GPU 2 热点长尾节点 (Straggler)', short: '单卡拥塞拖死全节点同步墙', color: '#f43f5e', camera: [8.6, 5.2, 4.8], target: [4.2, 1.5, 0] },
-        { id: 'eplb_replica', name: 'EPLB 冗余热点专家副本', short: '动态复制到空闲 GPU 削峰填谷', color: '#fbbf24', camera: [7.8, 5.6, 8.8], target: [3.2, 1.4, 3.2] }
+        { id: 'eplb_replica', name: 'EPLB 冗余热点专家副本', short: '动态复制到空闲 GPU 削峰填谷', color: '#fbbf24', camera: [7.8, 5.6, 8.8], target: [3.2, 1.4, 3.2] },
+        { id: 'gpu_node', name: 'EP=8 常规专家计算节点', short: '每卡承载 1/8 路由专家 · 动态路由协同', color: '#a855f7', camera: [-8.2, 5.2, 6.2], target: [-3.4, 1.4, 1.2] }
       ],
       build: buildMoeServingScene,
       update: updateMoeServingScene,

@@ -370,11 +370,12 @@ function calcTpStats(params) {
   const sp = Number(params.enableSP) === 1;
   // Concrete 70B-class layer example: B=1, S=4096, H=8192, BF16 (2 bytes) => M = 64 MB
   const B = 1, S = 4096, H = 8192;
-  const tensorMB = (B * S * H * 2) / (1024 * 1024); // 64 MB
-  const arVolMB = 2 * ((T - 1) / T) * tensorMB; // per collective (AR or AG+RS)
+  const tensorMB = (B * S * H * 2) / (1024 * 1024); // 64 MiB
+  const arVolMB = 2 * ((T - 1) / T) * tensorMB; // per collective (AR or AG+RS) in MiB
   const layerVolMB = arVolMB * 4; // 2 fwd + 2 bwd per Transformer layer
-  const nvlinkMs = arVolMB / 900; // 900 GB/s uni-dir NVLink 5 -> MB / (GB/s) = ms
-  const ibMs = arVolMB / 50; // 400Gbps IB = 50 GB/s
+  const arVolDecMB = arVolMB * 1.048576; // exact MiB -> decimal MB (10^6 B) for SI GB/s bandwidth
+  const nvlinkMs = arVolDecMB / 900; // 900 GB/s uni-dir NVLink 5 -> MB / (GB/s) = ms
+  const ibMs = arVolDecMB / 50; // 400Gbps IB = 50 GB/s
   const lnActRatio = sp ? 1 / T : 1;
   return { T, sp, B, S, H, tensorMB, arVolMB, layerVolMB, nvlinkMs, ibMs, lnActRatio };
 }
@@ -922,10 +923,15 @@ function buildPpSchedule(p, m, schedule) {
       }
     }
   }
-  // Exact DeepSeek-V3 DualPipe bubble fraction: ((p/2 - 1)(F&B + B - 3W)) / (m*(F+B) + bubble)
-  // Using F=1, B_act=1, W=1 (so F+B_total = 3, F&B = 2.15 slight contention): residual = 0.15 per (p/2-1)
-  const residualBubble = Math.max(0, halfP - 1) * 0.15;
-  const dualBubbleFrac = residualBubble / (m * 3 + residualBubble);
+  // Exact DeepSeek-V3 Table 2 DualPipe bubble fraction: ((p/2 - 1)(F&B + B - 3W)) / (m*(F+B) + bubble)
+  // With F = 1, B = 2 (total backward = B_act + W), W = 1, F&B = 3 (overlapped F + B):
+  // e.g. p = 8, m = 16 -> (4 - 1) * (3 + 2 - 3) / (16 * 3 + 6) = 6 / 54 = 11.1%
+  const F = 1;
+  const B = 2;
+  const W = 1;
+  const FnB = 3;
+  const residualBubble = Math.max(0, halfP - 1) * (FnB + B - 3 * W);
+  const dualBubbleFrac = residualBubble / (m * (F + B) + residualBubble);
 
   return {
     blocks,
@@ -1165,7 +1171,7 @@ const modePpBubble = {
       gpipe: `Bubble = <code>(p - 1) / (m + p - 1)</code> = (${p}-1)/(${m}+${p}-1) = <code>${pct}%</code><br/>峰值激活显存 = <code>m = ${m}</code> 个微批（Stage 0 必须全量囤积）`,
       '1f1b': `Bubble = <code>(p - 1) / (m + p - 1)</code> = (${p}-1)/(${m}+${p}-1) = <code>${pct}%</code><br/>峰值激活显存 = <code>min(p, m) = ${Math.min(p, m)}</code>（较 GPipe 省 ${((1 - Math.min(p, m) / m) * 100).toFixed(0)}% 激活！）`,
       interleaved: `Bubble = <code>(p - 1) / (v·m + p - 1)</code> (v=2) = (${p}-1)/(2×${m}+${p}-1) = <code>${pct}%</code><br/>气泡压缩近 2×，代价是 P2P 通信次数增至 <code>v = 2×</code>`,
-      dualpipe: `Bubble ≈ <code>(p/2 - 1)·(F&B + B - 3W)</code> → 实测 <code>${pct}%</code><br/>两端双向注入 + 前反向重叠 (F&B) + 权重梯度 W 拆空填充，气泡逼近 0%！`
+      dualpipe: `Bubble = <code>(p/2 - 1)·(F&B + B - 3W) / (m·(F+B) + Bubble)</code> (F=1, B=2, W=1, F&B=3) = <code>${pct}%</code><br/>两端双向注入 + 前反向重叠 (F&B) + 权重梯度 W 拆空填充，气泡较 1F1B 削减 ~2.7×！`
     };
 
     const nodeNotes = {

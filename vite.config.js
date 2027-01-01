@@ -16,7 +16,8 @@ const MIME_MAP = {
   '.txt': 'text/plain; charset=utf-8'
 };
 
-// Serve & copy self-contained static sub-apps (models/, data/) cleanly into dist/
+// Serve & copy self-contained static sub-apps (models/) cleanly into dist/
+// Note: data/ holds raw HuggingFace audit archives (~43.29 MB) and is never fetched at runtime.
 function unifiedAtlasStaticPlugin() {
   const rootDir = __dirname;
   return {
@@ -41,16 +42,14 @@ function unifiedAtlasStaticPlugin() {
     },
     closeBundle() {
       const outDir = resolve(rootDir, 'dist');
-      for (const dirName of ['models', 'data']) {
-        const src = resolve(rootDir, dirName);
-        const dest = resolve(outDir, dirName);
-        if (existsSync(src)) {
-          cpSync(src, dest, {
-            recursive: true,
-            force: true,
-            filter: (p) => !p.endsWith('token-journey.html')
-          });
-        }
+      const src = resolve(rootDir, 'models');
+      const dest = resolve(outDir, 'models');
+      if (existsSync(src)) {
+        cpSync(src, dest, {
+          recursive: true,
+          force: true,
+          filter: (p) => !p.endsWith('token-journey.html')
+        });
       }
     }
   };
@@ -73,6 +72,11 @@ export default defineConfig({
         datacenter: resolve(__dirname, 'datacenter/index.html'),
         tokenJourney: resolve(__dirname, 'models/token-journey.html'),
         simulator: resolve(__dirname, 'simulator/index.html'),
+        // Software Full-Stack 3D Hall (Hub + CUDA/CANN + Dynamo/Mooncake/LMCache + Factory Ops)
+        softwareHub: resolve(__dirname, 'software/index.html'),
+        softwareLowLevel: resolve(__dirname, 'software/low-level-stack.html'),
+        softwareOs: resolve(__dirname, 'software/token-factory-os.html'),
+        softwareOps: resolve(__dirname, 'software/factory-ops.html'),
         // AI Infra Full-Stack 3D Academy (Hub + 6 Interactive 3D Labs)
         infraHub: resolve(__dirname, 'infra/index.html'),
         infraParallelism: resolve(__dirname, 'infra/parallelism.html'),

@@ -33,7 +33,7 @@ const GPU_ARCHS = {
     name: 'NVIDIA B200 SXM6 (Blackwell)',
     short: 'B200 · Blackwell',
     hbmType: 'HBM3e',
-    hbmCapGB: 192,
+    hbmCapGB: 180,
     hbmBW: 8.0, // TB/s
     hbmStacks: 8,
     hbmLat: 480, // cycles
@@ -43,14 +43,14 @@ const GPU_ARCHS = {
     smCount: 148,
     sramPerSMKB: 228,
     sramTotalMB: 33.7,
-    sramBW: 35.0, // 148 SMs * 128 B/clk * ~1.85 GHz (+ 256 KB/SM TMEM)
+    sramBW: 35.0, // 148 SMs * 128 B/clk * ~1.85 GHz (+ 256 KiB/SM TMEM)
     sramLat: 25,
     regPerSMKB: 256,
     regLat: 1,
     tcSpec: '9,000 TFLOPS NVFP4 / 4,500 TF FP8 (UMMA + TMEM)',
     fp8Tflops: 4500,
     ridgeFp8: 4500 / 8.0, // 562.5 FLOPs/Byte
-    tmaNote: 'Blackwell 二代 TMA + 256 KB/SM 专用 Tensor Memory (TMEM) + 2-CTA 协同集群，进一步释放寄存器压力'
+    tmaNote: 'Blackwell 二代 TMA + 256 KiB/SM 专用 Tensor Memory (TMEM) + 2-CTA 协同集群，进一步释放寄存器压力'
   },
   rubin: {
     id: 'rubin',
@@ -64,9 +64,9 @@ const GPU_ARCHS = {
     l2MB: 256,
     l2BW: 48.0,
     l2Lat: 190,
-    smCount: 192,
+    smCount: 224,
     sramPerSMKB: 256,
-    sramTotalMB: 49.2,
+    sramTotalMB: 57.3, // 224 × 256 KB (56.0 MiB)
     sramBW: 52.0, // TB/s on-chip SRAM + TMEM
     sramLat: 22,
     regPerSMKB: 256,
@@ -1339,7 +1339,7 @@ function getQuantizationInspector(params, selectedId) {
   const bf16GB = modelB * 2.0;
   const compRatio = 16.0 / spec.effBits;
   const h100Cards = Math.ceil(weightGiB / 72); // ~72 GiB usable for weights per 80GB H100
-  const b200Cards = Math.ceil(weightGiB / 176); // ~176 GiB usable per 192GB B200
+  const b200Cards = Math.ceil(weightGiB / 165); // ~165 GiB usable for weights per 180GB B200
   const rubinCards = Math.ceil(weightGiB / 264); // ~264 GiB usable per 288GB Rubin
 
   const nodeEli5 = {

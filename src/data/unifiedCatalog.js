@@ -26,10 +26,10 @@ export const HARDWARE_CATALOG = [
     unitChips: 72,
     chipName: 'Rubin GPU (3nm · 336B)',
     memType: 'HBM4',
-    perChipMemGiB: 268.22, // 288 GB decimal = 268.22 GiB; vendor spec 288 GB
+    perChipMemGiB: 288.0, // Binary JEDEC HBM4 capacity (8 × 36 GiB = 288 GiB)
     perChipMemGB: 288,
     perChipHbmBwTBs: 22.0,
-    systemMemLabel: '20.7 TB HBM4 (+54 TB LPDDR5X)',
+    systemMemLabel: '20.736 TB HBM4 (+54 TB LPDDR5X)',
     systemHbmBwLabel: '1.58 PB/s',
     scaleUpLabel: 'NVLink 6 · 3.6 TB/s 双/卡 (260 TB/s 柜)',
     scaleUpBiPerChipTBs: 3.6,
@@ -42,9 +42,9 @@ export const HARDWARE_CATALOG = [
       BF16: 4000    // 4.0 PF dense
     },
     perChipTflopsSparse: {
-      NVFP4: 50000,
-      FP8: 35000,
-      BF16: 8000
+      NVFP4: 50000, // Official 50.0 PF adaptive-compression inference (1.43× dense)
+      FP8: null,    // Unverified in NVIDIA disclosures (only NVFP4 50 PF published)
+      BF16: null    // Unverified in NVIDIA disclosures
     },
     nativePrecision: { NVFP4: true, FP8: true, BF16: true },
     notes: 'NVFP4 稠密 35 PF/卡（第三代 Transformer Engine 自适应压缩推理 50 PF/卡），HBM4 单卡 288 GB @ 22 TB/s。'
@@ -60,15 +60,15 @@ export const HARDWARE_CATALOG = [
     categoryLabel: 'OCP 双宽开放超节点',
     accent: '#ef4444',
     href: './hardware/amd-helios-mi455x.html',
-    tagline: '72× Instinct MI455X (CDNA 5) + 18× EPYC Venice · 31.1 TB HBM4 · UALink 260 TB/s',
+    tagline: '72× Instinct MI455X (CDNA 5) + 18× EPYC Venice · 31.104 TB HBM4 · UALink 260 TB/s',
     unitLabel: '整柜 (72 GPU)',
     unitChips: 72,
     chipName: 'Instinct MI455X (2nm/3nm · 320B)',
     memType: 'HBM4 (12-Hi)',
-    perChipMemGiB: 402.33, // 432 GB decimal
+    perChipMemGiB: 432.0, // Binary JEDEC HBM4 12-Hi capacity (12 × 36 GiB = 432 GiB)
     perChipMemGB: 432,
     perChipHbmBwTBs: 23.3,
-    systemMemLabel: '31.1 TB HBM4 (单柜最高)',
+    systemMemLabel: '31.104 TB HBM4 (单柜最高)',
     systemHbmBwLabel: '1.68 PB/s',
     scaleUpLabel: 'UALink / UALoE · 3.6 TB/s 双/卡 (260 TB/s)',
     scaleUpBiPerChipTBs: 3.6,
@@ -145,7 +145,7 @@ export const HARDWARE_CATALOG = [
     podChips: 8192,
     chipName: '昇腾 950DT (达芬奇 v3)',
     memType: 'HiZQ 2.0 HBM',
-    perChipMemGiB: 134.11, // 144 GB decimal
+    perChipMemGiB: 144.0, // Binary JEDEC HBM capacity (64 × 144 GiB = 9.00 TiB/rack)
     perChipMemGB: 144,
     perChipHbmBwTBs: 4.0,
     systemMemLabel: '9 TiB/柜 · 1,152 TiB 全超节点',
@@ -185,9 +185,10 @@ export const HARDWARE_CATALOG = [
     isWaferScale: true,
     chipName: 'WSE-3 (TSMC 5nm · 46,225 mm²)',
     memType: '片上 SRAM + MemoryX',
-    perChipMemGiB: 44.0, // 44 GB on-chip SRAM; MemoryX holds 4-1200 TB weights externally
+    perChipMemGiB: 44.0, // 44 GiB on-chip SRAM; MemoryX holds 4-1200 TB weights externally
     perChipMemGB: 44,
     externalMemoryXTB: 1200,
+    memoryXBwTBs: 0.15, // 1.2 Tb/s = 150 GB/s external MemoryX I/O per CS-3 (Weight Streaming)
     perChipHbmBwTBs: 21000.0, // 21 PB/s on-wafer SRAM bandwidth!
     systemMemLabel: '44 GB SRAM (+MemoryX 1.2 PB)',
     systemHbmBwLabel: '21 PB/s 片上 SRAM',
@@ -225,7 +226,7 @@ export const HARDWARE_CATALOG = [
     unitChips: 72,
     chipName: 'Blackwell Ultra B300',
     memType: 'HBM3e',
-    perChipMemGiB: 268.22,
+    perChipMemGiB: 288.0, // Binary JEDEC HBM3e capacity (8 × 36 GiB = 288 GiB)
     perChipMemGB: 288,
     perChipHbmBwTBs: 8.0,
     systemMemLabel: '20.7 TB HBM3e (+17.3 TB CPU)',
@@ -264,7 +265,7 @@ export const HARDWARE_CATALOG = [
     unitChips: 8,
     chipName: 'Blackwell B200 SXM6',
     memType: 'HBM3e',
-    perChipMemGiB: 167.64,
+    perChipMemGiB: 180.0, // Binary JEDEC HBM3e capacity (8 × 22.5 GiB = 180 GiB)
     perChipMemGB: 180,
     perChipHbmBwTBs: 8.0,
     systemMemLabel: '1.44 TB HBM3e',
@@ -303,7 +304,7 @@ export const HARDWARE_CATALOG = [
     unitChips: 8,
     chipName: 'Blackwell GB202 (156 SM)',
     memType: 'GDDR7 ECC',
-    perChipMemGiB: 78.23, // 84 GB decimal
+    perChipMemGiB: 84.0, // Binary JEDEC GDDR7 capacity (28 × 3 GiB = 84 GiB)
     perChipMemGB: 84,
     perChipHbmBwTBs: 1.57,
     systemMemLabel: '84 GB/卡 · 672 GB/8卡机',
@@ -342,7 +343,7 @@ export const HARDWARE_CATALOG = [
     unitChips: 384,
     chipName: '昇腾 910C (双芯封装)',
     memType: 'HBM',
-    perChipMemGiB: 119.21, // 128 GB decimal
+    perChipMemGiB: 128.0, // Binary JEDEC HBM capacity (128 GiB)
     perChipMemGB: 128,
     perChipHbmBwTBs: 3.2,
     systemMemLabel: '49.2 TB HBM (全局池化)',
@@ -381,7 +382,7 @@ export const HARDWARE_CATALOG = [
     unitChips: 8,
     chipName: '昇腾 950DT (Atlas 650E 96GB SKU)',
     memType: 'HiZQ 2.0 HBM',
-    perChipMemGiB: 89.41, // 96 GB decimal (144 GB SKU also exists)
+    perChipMemGiB: 96.0, // Binary JEDEC HBM capacity (96 GiB SKU; 144 GiB SKU also exists)
     perChipMemGB: 96,
     perChipHbmBwTBs: 4.0,
     systemMemLabel: '768 GB (96GB版) / 1.15 TB',
@@ -560,7 +561,7 @@ export const SIMULATOR_MODELS = [
     kvBytesPerTok: { BF16: 6144, FP8: 3072, NVFP4: 1728 },
     ssmStateMiB: 47.08,
     sparseReadCapTokens: null,
-    note: '极轻量 3.2B 激活边缘/高并发旗舰，单卡 B200 在 NVFP4 下可并发 372 路 128K。'
+    note: '极轻量 3.2B 激活边缘/高并发旗舰，单卡 B200 在 NVFP4 权重下可并发 372 路 128K（按 FP8 KV 口径）。'
   },
   {
     id: 'qwen3.8-2.4t-a95b',
@@ -604,7 +605,7 @@ export const SIMULATOR_MODELS = [
     kvBytesPerTok: { BF16: 30720, FP8: 15360, NVFP4: 8640 },
     ssmStateMiB: 184.22,
     sparseReadCapTokens: null,
-    note: '4.38% 超稀疏激活比 (17.35B / 396.8B)，3:1 DeltaNet 使 128K FP8 仅需 2.05 GiB。'
+    note: '总参 403.398B (≈403.40B)，4.38% 超稀疏激活比 (17.35B / 396.8B)，3:1 DeltaNet 使 128K FP8 仅需 2.05 GiB。'
   },
   {
     id: 'qwen4-35b-a3b',
@@ -646,11 +647,11 @@ export const SIMULATOR_MODELS = [
       NVFP4: { value: 434.10, source: '审计 NVFP4 混合精度实测', effBytesPerParam: 0.6182 }
     },
     kvBytesPerTok: {
-      BF16: 90008, // 2× FP8 MLA Three-Bank
-      FP8: 45004,  // 47.19 GB @ 1,048,576 tokens
-      NVFP4: 23813 // 24.97 GB @ 1,048,576 tokens
+      BF16: 96640, // 79×576×2 + 22×128×2 = 96,640 B/tok (94.38 GiB @ 1M)
+      FP8: 48320,  // 79×576×1 + 22×128×1 = 48,320 B/tok (47.19 GiB @ 1M)
+      NVFP4: 25568 // 79×576×0.5 + 22×128×1 (FP8 Idx) = 25,568 B/tok (24.97 GiB @ 1M)
     },
-    ssmStateMiB: 0,
+    ssmStateMiB: 2.0, // Pool 3: 28L × 128-token SWA ring (~2.0 MiB in FP8)
     sparseReadCapTokens: 2176, // Top-2048 DSA + 128 SWA
     note: '物理 78+1 层循环展开至 106+1 步（等效激活 54.48B），Sparse MLA + DSA 令 1M NVFP4 KV 仅 24.97 GB。'
   },
@@ -672,9 +673,9 @@ export const SIMULATOR_MODELS = [
       NVFP4: { value: 1454.12, source: 'HF 官方 MXFP4 实测 (96 shards, DIFF=0)', effBytesPerParam: 0.5616 }
     },
     kvBytesPerTok: {
-      BF16: 37160,
-      FP8: 18580,
-      NVFP4: 9290 // 1M MLA NVFP4 + FP8 Idx = 9.74 GB + 0.43 GB KDA = 10.17 GB
+      BF16: 33792, // 24×(576×2 + 128×2) = 33,792 B/tok (33.00 GiB @ 1M)
+      FP8: 16896,  // 24×(576×1 + 128×1) = 16,896 B/tok (16.50 GiB @ 1M)
+      NVFP4: 9984  // 24×(576×0.5 + 128×1 FP8 Idx) = 9,984 B/tok (9.75 GiB @ 1M)
     },
     ssmStateMiB: 428.6, // 69L KDA constant FP32 state
     sparseReadCapTokens: 2048, // Gated DSA Top-2048
@@ -699,9 +700,9 @@ export const SIMULATOR_MODELS = [
       NVFP4: { value: 475.24, source: 'HF 官方 FP4+FP8 实测 (DIFF=0 · 含 188.8G Engram)', effBytesPerParam: 0.6686 }
     },
     kvBytesPerTok: {
-      BF16: 3560,
-      FP8: 1780,
-      NVFP4: 890 // Exact 2.5 slots × (288 B KV + 68 B Idx) = 890 B/tok!
+      BF16: 3200, // 2.5 effective MLA slots × (512×2 + 128×2) = 3,200 B/tok
+      FP8: 1600,  // 2.5 effective MLA slots × (512×1 + 128×1) = 1,600 B/tok
+      NVFP4: 890  // Exact 2.5 slots × (288 B KV + 68 B Idx) = 890 B/tok!
     },
     ssmStateMiB: 2.77, // 40L + 3L MTP 128-token SWA ring
     sparseReadCapTokens: 640, // Top-512 + 128 SWA
@@ -775,22 +776,25 @@ export function simulateDeployment({
   const totalSsmGiB = perSeqSsmGiB * concurrency;
   const totalMemoryGiB = weightGiB + totalKvGiB + totalSsmGiB;
 
-  // 10% runtime overhead reserve (activation scratchpad, CUDA/CANN/XLA graphs, paged KV fragmentation)
-  const usableMemRatio = 0.90;
+  // 8% runtime overhead reserve (activation scratchpad, CUDA/CANN/XLA graphs, paged KV fragmentation)
+  const usableMemRatio = 0.92;
   const usableMemPerChipGiB = hw.perChipMemGiB * usableMemRatio;
 
   let minChips = 1;
   let cerebrasStreamingNote = null;
+  const isCerebrasWeightStreaming = Boolean(hw.isWaferScale && weightGiB > hw.perChipMemGiB);
   if (hw.isWaferScale) {
-    // Cerebras CS-3 streams weights from external MemoryX (up to 1.2 PB); 44 GB on-chip SRAM holds active layer + state
-    const activeLayerAndStateGiB = totalKvGiB + totalSsmGiB + 6.0;
+    // Cerebras CS-3 streams weights from external MemoryX (up to 1.2 PB); 44 GiB on-chip SRAM holds active layer + state
+    const activeLayerAndStateGiB = isCerebrasWeightStreaming
+      ? totalKvGiB + totalSsmGiB + 6.0
+      : weightGiB + totalKvGiB + totalSsmGiB;
     minChips = Math.max(1, Math.ceil(activeLayerAndStateGiB / (hw.perChipMemGiB * 0.85)));
-    cerebrasStreamingNote = `CS-3 采用 Weight Streaming：${weightGiB.toFixed(1)} GiB 权重驻留于外置 MemoryX (最高 1.2 PB)，44 GB 片上 SRAM (21 PB/s) 专注激活与 KV 状态。`;
   } else {
     minChips = Math.max(1, Math.ceil(totalMemoryGiB / usableMemPerChipGiB));
   }
 
   // Round to realistic power-of-2 / topology deployment slice for multi-chip inference
+  // Respect hw.unitChips (e.g. 64-chip racks snap 65..128 -> 128, not 72; 72-chip racks snap 65..72 -> 72)
   const deployedChips = minChips <= 1 ? 1
     : minChips <= 2 ? 2
     : minChips <= 4 ? 4
@@ -798,14 +802,23 @@ export function simulateDeployment({
     : minChips <= 16 ? 16
     : minChips <= 32 ? 32
     : minChips <= 64 ? 64
-    : minChips <= 72 ? 72
+    : (minChips <= 72 && hw.unitChips === 72) ? 72
     : Math.ceil(minChips / hw.unitChips) * hw.unitChips;
+
+  if (hw.isWaferScale) {
+    const memXBwPerChip = hw.memoryXBwTBs || 0.15;
+    cerebrasStreamingNote = isCerebrasWeightStreaming
+      ? `CS-3 触发 Weight Streaming：${weightGiB.toFixed(1)} GiB 权重超过 44 GiB 片上 SRAM，驻留于外置 MemoryX (最高 1.2 PB)，须经 150 GB/s/台 MemoryX I/O 流式送入（有效聚合 ${(deployedChips * memXBwPerChip).toFixed(2)} TB/s，而非片上 21 PB/s SRAM）。`
+      : `CS-3 片上 SRAM 驻留模式：${weightGiB.toFixed(1)} GiB 权重可驻留于 44 GiB 片上 SRAM (21 PB/s)，无需经 MemoryX 150 GB/s 外置流式加载。`;
+  }
 
   const deployedTotalMemGiB = hw.isWaferScale
     ? deployedChips * hw.perChipMemGiB
     : deployedChips * hw.perChipMemGiB;
   const headroomGiB = hw.isWaferScale
-    ? Math.max(0, deployedChips * hw.perChipMemGiB - (totalKvGiB + totalSsmGiB))
+    ? (isCerebrasWeightStreaming
+      ? Math.max(0, deployedChips * hw.perChipMemGiB - (totalKvGiB + totalSsmGiB))
+      : Math.max(0, deployedChips * hw.perChipMemGiB - totalMemoryGiB))
     : Math.max(0, deployedTotalMemGiB - totalMemoryGiB);
 
   const unitRatio = deployedChips / hw.unitChips;
@@ -822,7 +835,9 @@ export function simulateDeployment({
     : `${hw.shortName} 无原生 ${precision} Tensor Core，算力按原生 ${hw.nativePrecision.FP8 ? 'FP8' : 'BF16'} 稠密峰值核算（权重需软件反量化）`;
 
   const perChipPeakDenseTflops = hw.perChipTflopsDense[precision];
-  const aggHbmBwTBs = deployedChips * hw.perChipHbmBwTBs;
+  // Cerebras CS-3 streaming weights > 44 GiB SRAM is bounded by external MemoryX I/O (150 GB/s = 0.15 TB/s per CS-3)
+  const perChipEffBwTBs = isCerebrasWeightStreaming ? (hw.memoryXBwTBs || 0.15) : hw.perChipHbmBwTBs;
+  const aggHbmBwTBs = deployedChips * perChipEffBwTBs;
   const effHbmBwTBs = aggHbmBwTBs * hbmEfficiency;
   const aggPeakDenseTflops = deployedChips * perChipPeakDenseTflops;
   const effComputeTflops = aggPeakDenseTflops * computeEfficiency;
@@ -845,8 +860,8 @@ export function simulateDeployment({
   const batchBytesPerStep = activeWeightBytes + concurrency * singleSeqKvReadBytes;
   const decodeArithmeticIntensity = batchFlopsPerStep / batchBytesPerStep;
 
-  // Hardware Roofline Ridge Point = Peak Dense TFLOPS / HBM BW (TB/s)  [unit: FLOPs / Byte]
-  const hwRidgePoint = perChipPeakDenseTflops / hw.perChipHbmBwTBs;
+  // Hardware Roofline Ridge Point = Peak Dense TFLOPS / Effective BW (TB/s)  [unit: FLOPs / Byte]
+  const hwRidgePoint = perChipPeakDenseTflops / perChipEffBwTBs;
 
   const bwBoundSystemTokS = (effHbmBwTBs * 1e12 * concurrency) / batchBytesPerStep;
   const computeBoundSystemTokS = (effComputeTflops * 1e12) / flopsPerToken;
@@ -854,9 +869,11 @@ export function simulateDeployment({
   const perUserDecodeTokS = systemDecodeThroughputTokS / concurrency;
 
   // Prefill Arithmetic Intensity (computing `prefillChunk = min(contextTokens, 4096)` tokens in parallel)
-  const prefillTokens = Math.min(contextTokens, 8192);
+  const prefillChunk = Math.min(contextTokens, 4096);
   const prefillActiveParamsB = model.prefillActiveParamsB || model.activeComputeParamsB;
-  const prefillAI = (2 * prefillActiveParamsB * 1e9 * prefillTokens) / (activeWeightBytes + singleSeqKvReadBytes);
+  const prefillActiveWeightBytes = prefillActiveParamsB * 1e9 * effBytesPerParam;
+  const prefillChunkKvWriteBytes = prefillChunk * kvBytesPerTok;
+  const prefillAI = (2 * prefillActiveParamsB * 1e9 * prefillChunk) / (prefillActiveWeightBytes + prefillChunkKvWriteBytes);
 
   // Bottleneck classification
   let regime = 'memory_bound';
@@ -874,7 +891,9 @@ export function simulateDeployment({
 
   // Max concurrent sequences fitting in deployed slice
   const freeForKvGiB = hw.isWaferScale
-    ? Math.max(0, deployedChips * hw.perChipMemGiB * 0.85 - 6.0)
+    ? (isCerebrasWeightStreaming
+      ? Math.max(0, deployedChips * hw.perChipMemGiB * 0.85 - 6.0)
+      : Math.max(0, deployedChips * hw.perChipMemGiB * 0.85 - weightGiB))
     : Math.max(0, deployedChips * usableMemPerChipGiB - weightGiB);
   const maxConcurrentAtContext = perSeqStateGiB > 0 ? Math.floor(freeForKvGiB / perSeqStateGiB) : 9999;
 
