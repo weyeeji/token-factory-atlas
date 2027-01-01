@@ -1,5 +1,14 @@
 import * as THREE from 'three';
-import { createCustomChipTexture, createBadgeTexture } from '../../utils/materials.js';
+import { createCustomChipTexture, createBadgeTexture, createSiliconDieMaterial } from '../../utils/materials.js';
+import {
+  createBeveledBox,
+  createVRMStageBank,
+  createDieMLCCRing,
+  createTorxScrewCluster,
+  createUQDValve,
+  createOSFPCageRow,
+  createSmoothPipe
+} from '../../utils/realisticParts.js';
 
 // Museum-Grade 3D Interactive Studio Models for Google Cloud TPU v7 Ironwood (TPU7x)
 // Aesthetic Palette: Google Blue (#4285f4) / Electric Cyan (#06b6d4) / Warm Gold (#f59e0b)
@@ -39,37 +48,40 @@ export function buildIronwoodViews(mats) {
   const memsMirrorMat = new THREE.MeshStandardMaterial({
     color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 0.38, metalness: 0.96, roughness: 0.08
   });
-  const googleSlate = new THREE.MeshStandardMaterial({
-    color: 0x1b2434, metalness: 0.82, roughness: 0.30
+  const googleSlate = new THREE.MeshPhysicalMaterial({
+    color: 0x1b2434, metalness: 0.84, roughness: 0.30, clearcoat: 0.18, clearcoatRoughness: 0.36
   });
-  const googleAnodized = new THREE.MeshStandardMaterial({
-    color: 0x2a364c, metalness: 0.86, roughness: 0.24
+  const googleAnodized = new THREE.MeshPhysicalMaterial({
+    color: 0x2a364c, metalness: 0.88, roughness: 0.24, clearcoat: 0.25, clearcoatRoughness: 0.28
   });
   const glassDomeMat = new THREE.MeshPhysicalMaterial({
     color: 0x93c5fd, metalness: 0.1, roughness: 0.12, transparent: true, opacity: 0.22, depthWrite: false
   });
-  const pcbBlue = new THREE.MeshStandardMaterial({
-    color: 0x0a2142, metalness: 0.32, roughness: 0.42
+  const pcbBlue = new THREE.MeshPhysicalMaterial({
+    color: 0x0a2142, metalness: 0.28, roughness: 0.34, clearcoat: 0.62, clearcoatRoughness: 0.16
   });
-  const siliconInterposer = new THREE.MeshStandardMaterial({
-    color: 0x142238, metalness: 0.78, roughness: 0.20
+  const siliconInterposer = new THREE.MeshPhysicalMaterial({
+    color: 0x142238, metalness: 0.82, roughness: 0.18, clearcoat: 0.55, clearcoatRoughness: 0.14
+  });
+  const fiberYellowMat = new THREE.MeshPhysicalMaterial({
+    color: 0xeab308, emissive: 0x854d0e, emissiveIntensity: 0.25, metalness: 0.12, roughness: 0.34, clearcoat: 0.45
+  });
+  const fiberAquaMat = new THREE.MeshPhysicalMaterial({
+    color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.28, metalness: 0.12, roughness: 0.32, clearcoat: 0.45
+  });
+  const braidedHoseMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1c2533, metalness: 0.55, roughness: 0.42, clearcoat: 0.22
+  });
+  const hbmSpacerMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1, metalness: 0.92, roughness: 0.20
   });
 
-  const tpu7xDieMat = new THREE.MeshStandardMaterial({
-    map: createCustomChipTexture('GOOGLE CLOUD', 'TPU v7 IRONWOOD', '4,614 TF FP8 DENSE', '192 GiB HBM3e · 7.38TB/s', '#4285f4', false),
-    metalness: 0.74, roughness: 0.18
-  });
-  const tensorCoreMat = new THREE.MeshStandardMaterial({
-    map: createCustomChipTexture('IRONWOOD', 'TENSORCORE', 'MXU + VPU · DENSE', '2,307 TF FP8 / DIE', '#60a5fa', false),
-    metalness: 0.72, roughness: 0.16
-  });
-  const sparseCoreMat = new THREE.MeshStandardMaterial({
-    map: createCustomChipTexture('TPU7x', 'SPARSECORE', 'MoE / EMBEDDING', 'IRREGULAR MEMORY', '#f59e0b', false),
-    metalness: 0.68, roughness: 0.20
-  });
-  const hostCpuMat = new THREE.MeshStandardMaterial({
+  const tpu7xDieMat = createSiliconDieMaterial('GOOGLE CLOUD', 'TPU v7 IRONWOOD', '4,614 TF FP8 DENSE', '192 GiB HBM3e · 7.38TB/s', '#4285f4');
+  const tensorCoreMat = createSiliconDieMaterial('IRONWOOD', 'TENSORCORE', 'MXU + VPU · DENSE', '2,307 TF FP8 / DIE', '#60a5fa');
+  const sparseCoreMat = createSiliconDieMaterial('TPU7x', 'SPARSECORE', 'MoE / EMBEDDING', 'IRREGULAR MEMORY', '#f59e0b');
+  const hostCpuMat = new THREE.MeshPhysicalMaterial({
     map: createCustomChipTexture('GOOGLE', 'CUSTOM HOST', '2-NUMA · 4× TPU7x', '400 Gb/s DCN', '#38bdf8', true),
-    metalness: 0.85, roughness: 0.24
+    metalness: 0.88, roughness: 0.22, clearcoat: 0.18
   });
   const badgeIronwoodMat = new THREE.MeshStandardMaterial({
     map: createBadgeTexture('GOOGLE CLOUD', 'TPU v7 IRONWOOD · 4×4×4 TORUS', '#4285f4'),
@@ -95,42 +107,78 @@ export function buildIronwoodViews(mats) {
     const STEP = 0.34;
     const coord = (i) => (i - 1.5) * STEP;
 
-    // 1. Liquid-Cooled Rack Frame (4 sleek Google Slate corner posts, top header badge, bottom plinth, translucent side shields)
+    // 1. Liquid-Cooled Rack Frame (beveled plinth, top-mounted stainless drip pan, corner posts, 4× shelf rails)
     const rackGroup = new THREE.Group();
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(RACK_W, 0.09, RACK_D), googleSlate);
+    const plinth = createBeveledBox(RACK_W, 0.09, RACK_D, 0.04, 0.012, googleSlate);
     plinth.position.set(0, 0.045, 0);
-    plinth.receiveShadow = true;
     rackGroup.add(plinth);
 
-    const topCap = new THREE.Mesh(new THREE.BoxGeometry(RACK_W, 0.11, RACK_D), googleSlate);
-    topCap.position.set(0, RACK_H - 0.055, 0);
+    const topCap = createBeveledBox(RACK_W, 0.10, RACK_D, 0.04, 0.012, googleSlate);
+    topCap.position.set(0, RACK_H - 0.05, 0);
     rackGroup.add(topCap);
 
-    const headerBadge = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.15, 0.03), badgeIronwoodMat);
-    headerBadge.position.set(0, RACK_H - 0.05, RACK_D / 2 + 0.015);
+    // Authentic Top-Mounted Stainless Steel Drip Pan (Google liquid-cooled rack leak-containment tray!)
+    const dripPanGroup = new THREE.Group();
+    dripPanGroup.position.set(0, RACK_H + 0.008, 0);
+    const dripBase = createBeveledBox(RACK_W + 0.06, 0.018, RACK_D + 0.06, 0.03, 0.004, mats.chassisSteel);
+    dripPanGroup.add(dripBase);
+    const lipH = 0.052, lipT = 0.018;
+    const lipF = new THREE.Mesh(new THREE.BoxGeometry(RACK_W + 0.06, lipH, lipT), mats.chassisSteel);
+    lipF.position.set(0, lipH / 2, (RACK_D + 0.06) / 2 - lipT / 2);
+    const lipB = new THREE.Mesh(new THREE.BoxGeometry(RACK_W + 0.06, lipH, lipT), mats.chassisSteel);
+    lipB.position.set(0, lipH / 2, -(RACK_D + 0.06) / 2 + lipT / 2);
+    const lipL = new THREE.Mesh(new THREE.BoxGeometry(lipT, lipH, RACK_D + 0.024), mats.chassisSteel);
+    lipL.position.set(-(RACK_W + 0.06) / 2 + lipT / 2, lipH / 2, 0);
+    const lipR = new THREE.Mesh(new THREE.BoxGeometry(lipT, lipH, RACK_D + 0.024), mats.chassisSteel);
+    lipR.position.set((RACK_W + 0.06) / 2 - lipT / 2, lipH / 2, 0);
+    dripPanGroup.add(lipF, lipB, lipL, lipR);
+    // Stainless pan floor stiffening ribs + rear corner drain spouts + Torx corner fasteners
+    for (let r = -2; r <= 2; r++) {
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(RACK_W - 0.14, 0.010, 0.018), mats.qdSteel);
+      rib.position.set(0, 0.012, r * 0.28);
+      dripPanGroup.add(rib);
+    }
+    for (const sx of [-1, 1]) {
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.08, 12), mats.qdSteel);
+      spout.rotation.x = Math.PI / 2;
+      spout.position.set(sx * (RACK_W / 2 - 0.18), 0.022, -(RACK_D / 2 + 0.055));
+      dripPanGroup.add(spout);
+    }
+    const dripScrews = createTorxScrewCluster([
+      [-RACK_W / 2 + 0.06, 0.014, -RACK_D / 2 + 0.06],
+      [RACK_W / 2 - 0.06, 0.014, -RACK_D / 2 + 0.06],
+      [-RACK_W / 2 + 0.06, 0.014, RACK_D / 2 - 0.06],
+      [RACK_W / 2 - 0.06, 0.014, RACK_D / 2 - 0.06]
+    ], 0.016, mats);
+    dripPanGroup.add(dripScrews);
+    rackGroup.add(dripPanGroup);
+
+    const headerBadge = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.14, 0.03), badgeIronwoodMat);
+    headerBadge.position.set(0, RACK_H - 0.048, RACK_D / 2 + 0.018);
     rackGroup.add(headerBadge);
 
-    // 4 Corner Structural Columns + Google Blue Accent Strips
+    // 4 Corner Structural Columns + Google Blue Accent Strips + Side Cable Raceways
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.068, RACK_H, 0.068), googleAnodized);
-        col.position.set(sx * (RACK_W / 2 - 0.034), RACK_H / 2, sz * (RACK_D / 2 - 0.034));
-        col.castShadow = true;
+        const col = createBeveledBox(0.072, RACK_H, 0.072, 0.014, 0.006, googleAnodized);
+        col.position.set(sx * (RACK_W / 2 - 0.036), RACK_H / 2, sz * (RACK_D / 2 - 0.036));
         rackGroup.add(col);
         if (sz === 1) {
-          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.016, RACK_H - 0.22, 0.018), gBlueGlow);
-          strip.position.set(sx * (RACK_W / 2 - 0.008), RACK_H / 2, RACK_D / 2 + 0.002);
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.015, RACK_H - 0.22, 0.018), gBlueGlow);
+          strip.position.set(sx * (RACK_W / 2 - 0.008), RACK_H / 2, RACK_D / 2 + 0.004);
           rackGroup.add(strip);
         }
       }
     }
 
-    // Subtle 4 horizontal shelf guide trays (representing the 16 hosts × 4 chips organized in 4 vertical layers!)
+    // 4 Horizontal Shelf Guide Trays + Machined Front Crossbars (16 hosts × 4 chips in 4 vertical layers)
     for (let ly = 0; ly < 4; ly++) {
       const y = CENTER_Y + coord(ly) - 0.062;
       const shelfRing = new THREE.Mesh(new THREE.BoxGeometry(RACK_W - 0.16, 0.012, RACK_D - 0.16), glassDomeMat);
       shelfRing.position.set(0, y, 0);
-      rackGroup.add(shelfRing);
+      const frontRail = new THREE.Mesh(new THREE.BoxGeometry(RACK_W - 0.14, 0.022, 0.032), googleAnodized);
+      frontRail.position.set(0, y, RACK_D / 2 - 0.045);
+      rackGroup.add(shelfRing, frontRail);
     }
 
     // X-Ray translucent side panels
@@ -143,54 +191,106 @@ export function buildIronwoodViews(mats) {
 
     root.add(rackGroup);
     exp.add(topCap, new THREE.Vector3(0, 0.45, 0));
+    exp.add(dripPanGroup, new THREE.Vector3(0, 0.62, 0));
     exp.add(sideShieldL, new THREE.Vector3(-0.48, 0, 0));
     exp.add(sideShieldR, new THREE.Vector3(0.48, 0, 0));
-    tag(rackGroup, { partId: 'torus_rack_frame', specKey: 'iw_liquid_rack', targetMode: 'tpu_board', label: '全液冷 64芯魔方机柜框架', subLabel: '16× 定制主机托盘 (4芯/主机) · 双击拆解 4芯托盘' });
+    tag(rackGroup, { partId: 'torus_rack_frame', specKey: 'iw_liquid_rack', targetMode: 'tpu_board', label: '全液冷 64芯魔方机柜框架', subLabel: '16× 定制主机托盘 (4芯/主机) · 顶部不锈钢接水盘 · 双击拆解 4芯托盘' });
     interactiveGroups.set('torus_rack_frame', rackGroup);
 
-    // 2. Rack Liquid CDU, Supply/Return Manifolds & <15ms Power Capping Busbar (Right & Rear Flanks)
+    // 2. Heavy 416V Power Shelf, Base Battery Backup Units (BBUs), Liquid CDU & Stäubli UQD Manifolds
     const cduGroup = new THREE.Group();
-    // Bottom Rack CDU Module
-    const cduBox = new THREE.Mesh(new THREE.BoxGeometry(RACK_W - 0.14, 0.24, RACK_D - 0.14), googleAnodized);
-    cduBox.position.set(0, 0.22, 0);
-    cduGroup.add(cduBox);
-    const cduFace = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.025), mats.ledBlue);
-    cduFace.position.set(-0.34, 0.22, RACK_D / 2 - 0.06);
-    const pwrBadge = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.025), gGold);
-    pwrBadge.position.set(0.34, 0.22, RACK_D / 2 - 0.06);
-    cduGroup.add(cduFace, pwrBadge);
 
-    // Vertical Supply (Blue) & Return (Red) Liquid Manifolds on right/left rear pillars
-    const manifoldGeo = new THREE.CylinderGeometry(0.032, 0.032, RACK_H - 0.36, 14);
+    // Base Battery Backup Units (BBUs) Bay (y = 0.10..0.28): 4× hot-swap modular BBU packs
+    const bbuChassis = createBeveledBox(RACK_W - 0.16, 0.17, RACK_D - 0.18, 0.025, 0.008, googleSlate);
+    bbuChassis.position.set(0, 0.185, 0);
+    cduGroup.add(bbuChassis);
+    for (let b = 0; b < 4; b++) {
+      const bx = -0.52 + b * 0.346;
+      const bbuPack = createBeveledBox(0.31, 0.135, 0.06, 0.012, 0.004, googleAnodized);
+      bbuPack.position.set(bx, 0.185, RACK_D / 2 - 0.085);
+      const bbuVent = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.072, 0.015), mats.bezelVent);
+      bbuVent.position.set(bx, 0.182, RACK_D / 2 - 0.052);
+      const bbuHandle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.016, 0.032), mats.chassisSteel);
+      bbuHandle.position.set(bx, 0.140, RACK_D / 2 - 0.042);
+      const bbuLed = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.012, 0.014), mats.nvGreenEmissive);
+      bbuLed.position.set(bx + 0.105, 0.232, RACK_D / 2 - 0.052);
+      cduGroup.add(bbuPack, bbuVent, bbuHandle, bbuLed);
+    }
+
+    // Heavy 416V AC/48V DC Power Shelf + CDU Pump Control Module (y = 0.29..0.47)
+    const pwrShelf = createBeveledBox(RACK_W - 0.16, 0.16, RACK_D - 0.18, 0.025, 0.008, googleAnodized);
+    pwrShelf.position.set(0, 0.375, 0);
+    cduGroup.add(pwrShelf);
+    for (let p = 0; p < 6; p++) {
+      const px = -0.575 + p * 0.23;
+      const rect = createBeveledBox(0.20, 0.125, 0.055, 0.01, 0.004, mats.brushedDarkMetal);
+      rect.position.set(px, 0.375, RACK_D / 2 - 0.085);
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.072, 0.014), mats.bezelVent);
+      vent.position.set(px, 0.372, RACK_D / 2 - 0.054);
+      const latch = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.095, 0.028), p < 2 ? mats.ledBlue : gGold);
+      latch.position.set(px - 0.082, 0.375, RACK_D / 2 - 0.048);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.010, 0.014), p < 2 ? mats.ledBlue : mats.ledAmber);
+      led.position.set(px + 0.062, 0.422, RACK_D / 2 - 0.054);
+      cduGroup.add(rect, vent, latch, led);
+    }
+
+    // Vertical Supply (Anodized Blue) & Return (Anodized Red) Liquid Manifolds on right pillar + Heavy 416V Busbar on left
+    const manifoldGeo = new THREE.CylinderGeometry(0.036, 0.036, RACK_H - 0.36, 18);
     const supplyPipe = new THREE.Mesh(manifoldGeo, mats.coolantBlue);
-    supplyPipe.position.set(RACK_W / 2 + 0.055, CENTER_Y, 0.24);
+    supplyPipe.position.set(RACK_W / 2 + 0.065, CENTER_Y, 0.26);
     const returnPipe = new THREE.Mesh(manifoldGeo, mats.coolantRed);
-    returnPipe.position.set(RACK_W / 2 + 0.055, CENTER_Y, -0.24);
-    const busbarPipe = new THREE.Mesh(new THREE.BoxGeometry(0.042, RACK_H - 0.36, 0.12), mats.busbarSilverCopper);
-    busbarPipe.position.set(-RACK_W / 2 - 0.055, CENTER_Y, 0);
+    returnPipe.position.set(RACK_W / 2 + 0.065, CENTER_Y, -0.26);
+    // CNC end-caps and clamp collars on manifolds
+    for (const mz of [0.26, -0.26]) {
+      for (const my of [0.20, RACK_H - 0.16]) {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.045, 16), mats.qdSteel);
+        cap.position.set(RACK_W / 2 + 0.065, my, mz);
+        cduGroup.add(cap);
+      }
+      for (const my of [0.55, 1.18, 1.82]) {
+        const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.088), mats.chassisSteel);
+        clamp.position.set(RACK_W / 2 + 0.035, my, mz);
+        cduGroup.add(clamp);
+      }
+    }
+    const busbarPipe = createBeveledBox(0.048, RACK_H - 0.36, 0.14, 0.012, 0.004, mats.busbarSilverCopper);
+    busbarPipe.position.set(-RACK_W / 2 - 0.058, CENTER_Y, 0);
     cduGroup.add(supplyPipe, returnPipe, busbarPipe);
 
-    // Horizontal quick-disconnect branches to each of the 4 torus layers
+    // Real Stäubli Active Flow-Control UQD Quick-Disconnect Valves + Braided Feeder Hoses at each of the 4 torus layers!
     for (let ly = 0; ly < 4; ly++) {
       const y = CENTER_Y + coord(ly);
-      const qdIn = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.18, 10), mats.qdSteel);
-      qdIn.rotation.z = Math.PI / 2;
-      qdIn.position.set(RACK_W / 2 - 0.02, y, 0.24);
-      const qdOut = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.18, 10), mats.qdSteel);
-      qdOut.rotation.z = Math.PI / 2;
-      qdOut.position.set(RACK_W / 2 - 0.02, y, -0.24);
-      cduGroup.add(qdIn, qdOut);
+      const uqdBlue = createUQDValve(0x0284c7, 1.05, mats);
+      uqdBlue.rotation.z = Math.PI / 2;
+      uqdBlue.position.set(RACK_W / 2 + 0.045, y, 0.26);
+      const uqdRed = createUQDValve(0xe11d48, 1.05, mats);
+      uqdRed.rotation.z = Math.PI / 2;
+      uqdRed.position.set(RACK_W / 2 + 0.045, y, -0.26);
+      cduGroup.add(uqdBlue, uqdRed);
+
+      // Smooth braided feeder hose bridging each UQD valve into the layer cold-plate rail
+      const { mesh: hoseIn } = createSmoothPipe([
+        [RACK_W / 2 - 0.055, y, 0.26],
+        [RACK_W / 2 - 0.14, y - 0.03, 0.30],
+        [RACK_W / 2 - 0.24, y - 0.04, 0.38]
+      ], 0.014, braidedHoseMat);
+      const { mesh: hoseOut } = createSmoothPipe([
+        [RACK_W / 2 - 0.055, y, -0.26],
+        [RACK_W / 2 - 0.14, y - 0.03, -0.30],
+        [RACK_W / 2 - 0.24, y - 0.04, -0.38]
+      ], 0.014, braidedHoseMat);
+      cduGroup.add(hoseIn, hoseOut);
     }
     root.add(cduGroup);
     exp.add(cduGroup, new THREE.Vector3(0.32, -0.06, 0));
-    tag(cduGroup, { partId: 'torus_cdu_manifolds', specKey: 'iw_cdu_power', label: '机柜液冷 CDU、分液歧管 & <15ms 功耗封顶', subLabel: '均值 ~69.4 kW/柜 · 峰值 High TDP >100 kW 级' });
+    tag(cduGroup, { partId: 'torus_cdu_manifolds', specKey: 'iw_cdu_power', label: '416V 电源框/BBU、液冷歧管 & Stäubli UQD 阀', subLabel: '均值 ~69.4 kW/柜 · 峰值 High TDP >100 kW · <15ms 功耗封顶' });
     interactiveGroups.set('torus_cdu_manifolds', cduGroup);
 
     // 3. THE 64-CHIP 4×4×4 3D TORUS LATTICE!
     const latticeGroup = new THREE.Group();
-    const nodeGeo = new THREE.BoxGeometry(0.125, 0.072, 0.125);
-    const capGeo = new THREE.BoxGeometry(0.105, 0.016, 0.105);
-    const hbmRimGeo = new THREE.BoxGeometry(0.136, 0.022, 0.088);
+    const nodeGeo = new THREE.BoxGeometry(0.125, 0.068, 0.125);
+    const capGeo = new THREE.BoxGeometry(0.106, 0.018, 0.106);
+    const hbmRimGeo = new THREE.BoxGeometry(0.138, 0.022, 0.088);
 
     for (let ix = 0; ix < 4; ix++) {
       for (let iy = 0; iy < 4; iy++) {
@@ -204,7 +304,7 @@ export function buildIronwoodViews(mats) {
           const body = new THREE.Mesh(nodeGeo, tpu7xDieMat);
           body.castShadow = true;
           const glowCap = new THREE.Mesh(capGeo, gBlueGlow);
-          glowCap.position.y = 0.044;
+          glowCap.position.y = 0.042;
           const hbmRim = new THREE.Mesh(hbmRimGeo, gCyan);
           hbmRim.position.y = -0.008;
           nodeWrap.add(body, glowCap, hbmRim);
@@ -260,10 +360,42 @@ export function buildIronwoodViews(mats) {
     tag(iciAxesGroup, { partId: 'torus_ici_axes', specKey: 'iw_ici_3d', label: '±X / ±Y / ±Z 六向 ICI 高速互联总线', subLabel: '单芯 600单 / 1,200双 GB/s · 整柜 76.8 TB/s 双向' });
     interactiveGroups.set('torus_ici_axes', iciAxesGroup);
 
-    // 5. Sweeping 3D Torus Wrap-Around Arcs (Connecting Opposite Faces x=0↔3, y=0↔3, z=0↔3!)
+    // 5. Front OSFP Optical Cage Banks, Yellow/Aqua Fiber Harness Bundles & 3D Torus Wrap-Around Arcs
     const wrapGroup = new THREE.Group();
     const wrapCurves = [];
     const half = STEP * 1.5;
+
+    // Front OSFP Optical Transceiver Cage Banks flanking each torus layer (left & right front patch banks)
+    for (let ly = 0; ly < 4; ly++) {
+      const y = CENTER_Y + coord(ly) - 0.035;
+      const bankL = createOSFPCageRow(4, 0.068, mats, 0xeab308);
+      bankL.position.set(-0.56, y, RACK_D / 2 - 0.065);
+      const bankR = createOSFPCageRow(4, 0.068, mats, 0x22d3ee);
+      bankR.position.set(0.56, y, RACK_D / 2 - 0.065);
+      wrapGroup.add(bankL, bankR);
+
+      // Curved yellow (single-mode) & aqua (OM4) optical fiber harness bundles wrapping the 4×4×4 glowing TPU cube!
+      const { mesh: yellowBundle } = createSmoothPipe([
+        [-0.56, y - 0.01, RACK_D / 2 + 0.03],
+        [-0.76, y - 0.03, RACK_D / 2 + 0.09],
+        [-RACK_W / 2 - 0.03, y, 0.42],
+        [-RACK_W / 2 - 0.04, y + 0.04, -0.36],
+        [-half, y + 0.03, -half]
+      ], 0.013, fiberYellowMat);
+      const { mesh: aquaBundle } = createSmoothPipe([
+        [0.56, y - 0.01, RACK_D / 2 + 0.03],
+        [0.76, y - 0.03, RACK_D / 2 + 0.09],
+        [RACK_W / 2 + 0.03, y, 0.46],
+        [RACK_W / 2 + 0.04, y + 0.04, -0.38],
+        [half, y + 0.03, -half]
+      ], 0.013, fiberAquaMat);
+      wrapGroup.add(yellowBundle, aquaBundle);
+    }
+
+    // Top-front OCS Optical Trunk Patch Header (12× OSFP bank feeding out to the MEMS OCS switches!)
+    const topOsfpBank = createOSFPCageRow(12, 0.072, mats, 0x38bdf8);
+    topOsfpBank.position.set(0, RACK_H - 0.145, RACK_D / 2 - 0.065);
+    wrapGroup.add(topOsfpBank);
 
     // X-wrap arcs looping gracefully over the rear/top exterior for each layer
     for (let iy = 0; iy < 4; iy++) {
@@ -306,7 +438,7 @@ export function buildIronwoodViews(mats) {
     }
     root.add(wrapGroup);
     exp.add(wrapGroup, new THREE.Vector3(0, 0.16, -0.18));
-    tag(wrapGroup, { partId: 'torus_wrap_arcs', specKey: 'iw_torus_wrap', targetMode: 'ocs_pod', label: '3D 环面首尾回绕桥接 & OCS 外部光口', subLabel: '消除网格边缘跳数 · 双击展开 9,216 芯 OCS SuperPod' });
+    tag(wrapGroup, { partId: 'torus_wrap_arcs', specKey: 'iw_torus_wrap', targetMode: 'ocs_pod', label: '前置 OSFP 光笼阵列、黄/水蓝光纤束 & 3D 环面回绕', subLabel: '消除网格边缘跳数 · 双击展开 9,216 芯 OCS SuperPod' });
     interactiveGroups.set('torus_wrap_arcs', wrapGroup);
 
     // Animated ICI Data Packets zipping around Wrap-Around Arcs & Liquid Coolant Flow in Manifolds
@@ -375,7 +507,7 @@ export function buildIronwoodViews(mats) {
           const y = c.isSupply
             ? THREE.MathUtils.lerp(0.28, RACK_H - 0.22, c.t)
             : THREE.MathUtils.lerp(RACK_H - 0.22, 0.28, c.t);
-          c.m.position.set(RACK_W / 2 + 0.055 + cduGroup.position.x, y, c.isSupply ? 0.24 : -0.24);
+          c.m.position.set(RACK_W / 2 + 0.065 + cduGroup.position.x, y, c.isSupply ? 0.26 : -0.26);
         }
       }
     };
@@ -597,10 +729,41 @@ export function buildIronwoodViews(mats) {
     const exp = makeExploder();
     const interactiveGroups = new Map();
 
-    // Main High-Layer-Count Deep Google-Blue HDI Tray PCB
-    const pcb = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.036, 1.52), pcbBlue);
-    pcb.receiveShadow = true;
+    // Main High-Layer-Count Deep Google-Blue HDI Tray PCB Sled (CNC Beveled + Brushed Steel Side Rails)
+    const pcb = createBeveledBox(1.66, 0.038, 1.54, 0.03, 0.008, pcbBlue);
     root.add(pcb);
+
+    // Machined brushed-steel tray sled side rails, front ejector latches & Torx mounting fasteners
+    for (const sx of [-0.85, 0.85]) {
+      const rail = createBeveledBox(0.042, 0.056, 1.56, 0.008, 0.004, mats.chassisSteel);
+      rail.position.set(sx, 0.010, 0);
+      const latch = createBeveledBox(0.058, 0.048, 0.075, 0.01, 0.004, gBlue);
+      latch.position.set(sx * 0.99, 0.016, 0.79);
+      root.add(rail, latch);
+    }
+    const trayScrews = createTorxScrewCluster([
+      [-0.78, 0.022, -0.70], [0.78, 0.022, -0.70],
+      [-0.78, 0.022, 0.70],  [0.78, 0.022, 0.70],
+      [-0.78, 0.022, 0.0],   [0.78, 0.022, 0.0]
+    ], 0.015, mats);
+    root.add(trayScrews);
+
+    // Multi-Phase VRM Ferrite Choke + DrMOS + Solid Capacitor Power Delivery Banks flanking all 4 Ironwood TPUs!
+    const vrmCoords = [
+      [-0.70, -0.34, 0.72, 'z'], [0.70, -0.34, 0.72, 'z'],
+      [-0.70,  0.18, 0.72, 'z'], [0.70,  0.18, 0.72, 'z'],
+      [-0.42, -0.58, 0.68, 'x'], [0.42, -0.58, 0.68, 'x']
+    ];
+    for (const [vx, vz, sc, ax] of vrmCoords) {
+      const vrm = createVRMStageBank(5, 0.068, mats, ax);
+      vrm.scale.setScalar(sc);
+      vrm.position.set(vx, 0.019, vz);
+      root.add(vrm);
+    }
+    // Center high-current silver-copper DC power busbar distribution spine
+    const pwrSpine = createBeveledBox(0.055, 0.024, 0.88, 0.008, 0.003, mats.busbarSilverCopper);
+    pwrSpine.position.set(0, 0.028, -0.08);
+    root.add(pwrSpine);
 
     // Subtle glowing gold/cyan PCB differential bus traces linking the 4 TPU7x packages
     const busH = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.008, 0.045), gCyan);
@@ -609,7 +772,7 @@ export function buildIronwoodViews(mats) {
     busV.position.set(0, 0.022, -0.08);
     root.add(busH, busV);
 
-    // 1. 4× Ironwood TPU7x Dual-Chiplet Packages (2×2 layout on tray)
+    // 1. 4× Ironwood TPU7x Iridescent Dual-Chiplet Packages (2×2 layout on tray)
     const tpuGroup = new THREE.Group();
     const coldPlateGroup = new THREE.Group();
     const chipCoords = [
@@ -618,87 +781,130 @@ export function buildIronwoodViews(mats) {
     ];
 
     for (const [cx, cz] of chipCoords) {
-      // Package substrate
-      const sub = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.022, 0.36), siliconInterposer);
+      // Chamfered package substrate + golden SMD MLCC perimeter ring
+      const sub = createBeveledBox(0.46, 0.024, 0.36, 0.018, 0.005, siliconInterposer);
       sub.position.set(cx, 0.032, cz);
       tpuGroup.add(sub);
 
-      // Dual-chiplet dies side by side
+      const mlcc = createDieMLCCRing(0.155, 6, 0.047, mats);
+      mlcc.position.set(cx, 0, cz);
+      mlcc.scale.set(1.36, 0.85, 1.02);
+      tpuGroup.add(mlcc);
+
+      // Dual-chiplet iridescent silicon dies side by side
       for (const dx of [-0.088, 0.088]) {
-        const die = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.018, 0.22), tpu7xDieMat);
+        const die = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.019, 0.22), tpu7xDieMat);
         die.position.set(cx + dx, 0.052, cz);
+        die.castShadow = true;
         tpuGroup.add(die);
       }
       // 8× HBM3e stacks (4 along left edge + 4 along right edge of the dual-chiplet package)
       for (const hx of [-0.195, 0.195]) {
         for (let k = 0; k < 4; k++) {
           const hz = cz - 0.105 + k * 0.07;
-          const hbm = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.017, 0.052), gCyan);
+          const hbm = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.018, 0.052), mats.hbmStack);
           hbm.position.set(cx + hx, 0.050, hz);
-          tpuGroup.add(hbm);
+          const hbmCap = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.004, 0.048), gCyan);
+          hbmCap.position.set(cx + hx, 0.060, hz);
+          tpuGroup.add(hbm, hbmCap);
         }
       }
 
-      // Copper Micro-Channel Liquid Cold Plate sitting directly over each TPU7x package
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.055, 0.38), mats.copper);
+      // CNC Beveled Copper Micro-Channel Liquid Cold Plate + Retention Bracket + Torx Fasteners
+      const plate = createBeveledBox(0.48, 0.054, 0.38, 0.025, 0.008, mats.copper);
       plate.position.set(cx, 0.115, cz);
-      plate.castShadow = true;
-      const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.016, 0.06), googleAnodized);
-      clamp.position.set(cx, 0.148, cz);
-      coldPlateGroup.add(plate, clamp);
+      const clamp = createBeveledBox(0.50, 0.018, 0.065, 0.008, 0.003, googleAnodized);
+      clamp.position.set(cx, 0.149, cz);
+      const cpScrews = createTorxScrewCluster([
+        [cx - 0.20, 0.146, cz - 0.15],
+        [cx + 0.20, 0.146, cz - 0.15],
+        [cx - 0.20, 0.146, cz + 0.15],
+        [cx + 0.20, 0.146, cz + 0.15]
+      ], 0.014, mats);
+      // Machined stainless hose-barb ports atop cold plate
+      for (const bx of [-0.16, 0.16]) {
+        const barb = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.021, 0.028, 12), mats.qdSteel);
+        barb.position.set(cx + bx, 0.152, cz - 0.09);
+        coldPlateGroup.add(barb);
+      }
+      coldPlateGroup.add(plate, clamp, cpScrews);
     }
 
-    // Supply (Blue) & Return (Red) Liquid Loop Pipes bridging all 4 cold plates + rear QD couplers
-    for (const [isSupply, xOff] of [[true, -0.68], [false, 0.68]]) {
+    // Supply (Blue) & Return (Red) Liquid Loop Pipes + Smooth Braided Coolant Tubes + Stäubli UQD Quick-Disconnects!
+    for (const [isSupply, xOff] of [[true, -0.72], [false, 0.72]]) {
       const pipeMat = isSupply ? mats.coolantBlue : mats.coolantRed;
-      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.96, 12), pipeMat);
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.96, 14), pipeMat);
       rail.rotation.x = Math.PI / 2;
       rail.position.set(xOff, 0.135, -0.14);
       coldPlateGroup.add(rail);
+
       for (const cz of [-0.34, 0.18]) {
-        const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.28, 10), pipeMat);
-        branch.rotation.z = Math.PI / 2;
-        branch.position.set(isSupply ? -0.56 : 0.56, 0.135, cz);
-        coldPlateGroup.add(branch);
+        const targetX = isSupply ? -0.58 : 0.58;
+        const { mesh: braidedTube } = createSmoothPipe([
+          [xOff, 0.135, cz - 0.02],
+          [isSupply ? -0.66 : 0.66, 0.175, cz - 0.06],
+          [targetX, 0.158, cz - 0.09]
+        ], 0.015, braidedHoseMat);
+        coldPlateGroup.add(braidedTube);
       }
-      const qd = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.12, 12), mats.qdSteel);
-      qd.rotation.x = Math.PI / 2;
-      qd.position.set(xOff, 0.135, -0.68);
-      coldPlateGroup.add(qd);
+      // Authentic Stäubli UQD quick-disconnect coupler at rear blind-mate bulkhead
+      const uqd = createUQDValve(isSupply ? 0x0284c7 : 0xe11d48, 1.15, mats);
+      uqd.rotation.x = -Math.PI / 2;
+      uqd.position.set(xOff, 0.135, -0.64);
+      coldPlateGroup.add(uqd);
+    }
+    // Cross-bridge braided jumper connecting left & right cold plates in parallel
+    for (const cz of [-0.34, 0.18]) {
+      const { mesh: crossTube } = createSmoothPipe([
+        [-0.26, 0.156, cz - 0.09],
+        [0, 0.195, cz - 0.12],
+        [0.26, 0.156, cz - 0.09]
+      ], 0.014, braidedHoseMat);
+      coldPlateGroup.add(crossTube);
     }
 
     root.add(tpuGroup, coldPlateGroup);
     exp.add(tpuGroup, new THREE.Vector3(0, 0.08, 0));
     exp.add(coldPlateGroup, new THREE.Vector3(0, 0.58, 0));
-    tag(tpuGroup, { partId: 'tray_tpu_packages', specKey: 'iw_tpu_chip', targetMode: 'chiplet_die', label: '4× Ironwood TPU7x 双芯粒封装', subLabel: '768 GiB HBM3e @ 29.52 TB/s · 18.46 PF FP8 · 双击解剖单芯' });
-    tag(coldPlateGroup, { partId: 'tray_cold_plates', specKey: 'iw_cold_plate', label: '直触微通道铜液冷板 & 快插歧管', subLabel: '100% 液冷覆盖 4× TPU7x 与供电模块' });
+    tag(tpuGroup, { partId: 'tray_tpu_packages', specKey: 'iw_tpu_chip', targetMode: 'chiplet_die', label: '4× Ironwood TPU7x 双芯粒封装 & 多相 VRM', subLabel: '768 GiB HBM3e @ 29.52 TB/s · 18.46 PF FP8 · 双击解剖单芯' });
+    tag(coldPlateGroup, { partId: 'tray_cold_plates', specKey: 'iw_cold_plate', label: 'CNC 铜液冷板、编织液冷管 & Stäubli UQD 快插', subLabel: '100% 液冷覆盖 4× TPU7x 与供电模块' });
     interactiveGroups.set('tray_tpu_packages', tpuGroup);
     interactiveGroups.set('tray_cold_plates', coldPlateGroup);
 
-    // 2. Rear High-Density ICI Copper/Optical Blind-Mate Connectors (stitching into 4×4×4 3D Torus!)
+    // 2. High-Density ICI Blind-Mate Connectors (Rear) + Front ICI OSFP Optical Cage Bank!
     const iciConnGroup = new THREE.Group();
+    // Rear blind-mate orthogonal ICI backplane headers with stainless EMI shields
     for (let i = 0; i < 6; i++) {
-      const conn = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.075, 0.15), i % 2 === 0 ? gCyan : gBlue);
-      conn.position.set(-0.50 + i * 0.20, 0.06, -0.72);
-      iciConnGroup.add(conn);
+      const conn = createBeveledBox(0.155, 0.072, 0.145, 0.01, 0.004, mats.chassisSteel);
+      conn.position.set(-0.50 + i * 0.20, 0.058, -0.72);
+      const core = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.044, 0.03), i % 2 === 0 ? gCyan : gBlue);
+      core.position.set(-0.50 + i * 0.20, 0.058, -0.79);
+      iciConnGroup.add(conn, core);
     }
+    // Front ICI OSFP 800G optical transceiver cage bank (central front faceplate!)
+    const frontIciOsfp = createOSFPCageRow(6, 0.076, mats, 0x38bdf8);
+    frontIciOsfp.position.set(0, 0.054, 0.72);
+    iciConnGroup.add(frontIciOsfp);
+
     root.add(iciConnGroup);
-    exp.add(iciConnGroup, new THREE.Vector3(0, 0.06, -0.32));
-    tag(iciConnGroup, { partId: 'tray_ici_connectors', specKey: 'iw_ici_3d', label: '高密 ICI 铜/光高速互联连座', subLabel: '单芯 600单 / 1,200双 GB/s · 编织 4×4×4 3D 环面' });
+    exp.add(iciConnGroup, new THREE.Vector3(0, 0.06, -0.28));
+    tag(iciConnGroup, { partId: 'tray_ici_connectors', specKey: 'iw_ici_3d', label: '前置 OSFP 光笼 & 背板盲插 ICI 互联连座', subLabel: '单芯 600单 / 1,200双 GB/s · 编织 4×4×4 3D 环面' });
     interactiveGroups.set('tray_ici_connectors', iciConnGroup);
 
-    // 3. Front 2-NUMA Custom Host CPU Section + 2× 200G DCN NICs (400 Gb/s per host = 100 Gb/s per chip)
+    // 3. Front 2-NUMA Custom Host CPU Section + 2× 200G DCN OSFP NIC Cages (400 Gb/s per host = 100 Gb/s per chip)
     const hostGroup = new THREE.Group();
-    for (const hx of [-0.36, 0.36]) {
-      const cpu = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.036, 0.22), hostCpuMat);
-      cpu.position.set(hx, 0.042, 0.56);
-      const nic = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.065, 0.12), gGold);
-      nic.position.set(hx, 0.056, 0.74);
-      hostGroup.add(cpu, nic);
+    for (const hx of [-0.46, 0.46]) {
+      const cpuBase = createBeveledBox(0.25, 0.024, 0.23, 0.012, 0.004, mats.chassisSteel);
+      cpuBase.position.set(hx, 0.034, 0.54);
+      const cpu = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.016, 0.21), hostCpuMat);
+      cpu.position.set(hx, 0.048, 0.54);
+      const nicCages = createOSFPCageRow(3, 0.074, mats, 0xf59e0b);
+      nicCages.position.set(hx, 0.054, 0.72);
+      hostGroup.add(cpuBase, cpu, nicCages);
     }
     root.add(hostGroup);
     exp.add(hostGroup, new THREE.Vector3(0, 0.14, 0.30));
-    tag(hostGroup, { partId: 'tray_host_dcn', specKey: 'iw_host_dcn', label: '2× NUMA 定制主机 & 2× DCN 网卡', subLabel: '400 Gb/s 单向/主机 (单芯 100单/200双 Gb/s DCN)' });
+    tag(hostGroup, { partId: 'tray_host_dcn', specKey: 'iw_host_dcn', label: '2× NUMA 定制主机 & 2× DCN OSFP 网卡', subLabel: '400 Gb/s 单向/主机 (单芯 100单/200双 Gb/s DCN)' });
     interactiveGroups.set('tray_host_dcn', hostGroup);
 
     // Animated Coolant Particles along tray liquid pipes
@@ -739,7 +945,7 @@ export function buildIronwoodViews(mats) {
           const z = c.supply
             ? THREE.MathUtils.lerp(-0.62, 0.34, c.t)
             : THREE.MathUtils.lerp(0.34, -0.62, c.t);
-          c.m.position.set(c.supply ? -0.68 : 0.68, 0.135 + coldPlateGroup.position.y, z);
+          c.m.position.set(c.supply ? -0.72 : 0.72, 0.135 + coldPlateGroup.position.y, z);
         }
       }
     };
@@ -754,89 +960,120 @@ export function buildIronwoodViews(mats) {
     const exp = makeExploder();
     const interactiveGroups = new Map();
 
-    // Layer 0 (Bottom): Organic BGA Package Substrate + 6-Axis ICI SerDes Perimeter Tiles (±X/±Y/±Z)
+    // Layer 0 (Bottom): Beveled Organic BGA Package Substrate + Golden SMD MLCC Ring + 6-Axis ICI SerDes + Torx Studs
     const serdesGroup = new THREE.Group();
-    const pkgSub = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.055, 1.48), pcbBlue);
+    const pkgSub = createBeveledBox(1.78, 0.056, 1.48, 0.035, 0.008, pcbBlue);
     pkgSub.position.set(0, -0.02, 0);
-    pkgSub.receiveShadow = true;
     serdesGroup.add(pkgSub);
 
-    // Gold BGA perimeter trim
-    const goldFrame = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.016, 1.50), mats.nvGold);
+    // Chamfered Gold BGA perimeter trim
+    const goldFrame = createBeveledBox(1.80, 0.016, 1.50, 0.035, 0.004, mats.nvGold);
     goldFrame.position.set(0, -0.048, 0);
     serdesGroup.add(goldFrame);
+
+    // Dense Golden SMD MLCC Ceramic Capacitor Ring surrounding the CoWoS silicon interposer!
+    const mlccOuter = createDieMLCCRing(0.79, 24, 0.015, mats);
+    mlccOuter.scale.set(1.04, 1.2, 0.74);
+    const mlccInner = createDieMLCCRing(0.74, 20, 0.015, mats);
+    mlccInner.scale.set(1.02, 1.1, 0.70);
+    serdesGroup.add(mlccOuter, mlccInner);
+
+    // 4 Corner Machined Torx Standoff Fastener Studs on the package substrate
+    const pkgStandoffs = createTorxScrewCluster([
+      [-0.81, 0.018, -0.66], [0.81, 0.018, -0.66],
+      [-0.81, 0.018, 0.66],  [0.81, 0.018, 0.66]
+    ], 0.024, mats);
+    serdesGroup.add(pkgStandoffs);
 
     // 6-Axis ICI SerDes PHY Blocks along top & bottom edges (6 bidirectional links = 600 uni / 1,200 bi GB/s)
     for (let i = 0; i < 6; i++) {
       const sx = -0.625 + i * 0.25;
-      const topPhy = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.032, 0.12), gBlueGlow);
+      const topPhy = createBeveledBox(0.18, 0.034, 0.12, 0.008, 0.004, gBlueGlow);
       topPhy.position.set(sx, 0.024, -0.62);
-      const botPhy = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.032, 0.12), gBlueGlow);
+      const botPhy = createBeveledBox(0.18, 0.034, 0.12, 0.008, 0.004, gBlueGlow);
       botPhy.position.set(sx, 0.024, 0.62);
       serdesGroup.add(topPhy, botPhy);
     }
-    // Silicon Interposer / Dual-Chiplet High-Density Bridge
-    const interposer = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.026, 1.04), siliconInterposer);
+    // Chamfered Silicon Interposer / Dual-Chiplet High-Density Bridge
+    const interposer = createBeveledBox(1.48, 0.028, 1.04, 0.018, 0.004, siliconInterposer);
     interposer.position.set(0, 0.035, 0);
     serdesGroup.add(interposer);
 
     root.add(serdesGroup);
     exp.add(serdesGroup, new THREE.Vector3(0, -0.22, 0));
-    tag(serdesGroup, { partId: 'die_ici_serdes', specKey: 'iw_ici_serdes', label: '6 轴 ICI SerDes (1,200 GB/s 双) & 基板', subLabel: '±X / ±Y / ±Z 6 路双向高速通道 · 600单 / 1,200双 GB/s' });
+    tag(serdesGroup, { partId: 'die_ici_serdes', specKey: 'iw_ici_serdes', label: '6 轴 ICI SerDes (1,200 GB/s 双)、MLCC 电容环 & 基板', subLabel: '±X / ±Y / ±Z 6 路双向高速通道 · 600单 / 1,200双 GB/s' });
     interactiveGroups.set('die_ici_serdes', serdesGroup);
 
-    // Layer 1A: 2× TensorCore Compute Dies (1 large TensorCore MXU+VPU per chiplet = 2× TensorCores total!)
+    // Layer 1A: 2× Iridescent TensorCore Compute Dies (1 large TensorCore MXU+VPU per chiplet = 2× TensorCores total!)
     const tensorGroup = new THREE.Group();
     // High-bandwidth Chiplet-to-Chiplet Bridge Glow Bar
-    const bridgeBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.024, 0.72), gBlueGlow);
+    const bridgeBar = createBeveledBox(0.12, 0.024, 0.72, 0.008, 0.003, gBlueGlow);
     bridgeBar.position.set(0, 0.12, 0);
     tensorGroup.add(bridgeBar);
 
     for (const dx of [-0.24, 0.24]) {
-      const tcDie = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.055, 0.56), tensorCoreMat);
-      tcDie.position.set(dx, 0.135, -0.10);
+      const tcBase = createBeveledBox(0.405, 0.046, 0.565, 0.012, 0.005, siliconInterposer);
+      tcBase.position.set(dx, 0.130, -0.10);
+      const tcDie = new THREE.Mesh(new THREE.BoxGeometry(0.392, 0.016, 0.552), tensorCoreMat);
+      tcDie.position.set(dx, 0.156, -0.10);
       tcDie.castShadow = true;
-      const tcRim = new THREE.Mesh(new THREE.BoxGeometry(0.415, 0.014, 0.575), gBlueGlow);
-      tcRim.position.set(dx, 0.112, -0.10);
-      tensorGroup.add(tcDie, tcRim);
+      const tcRim = new THREE.Mesh(new THREE.BoxGeometry(0.418, 0.012, 0.578), gBlueGlow);
+      tcRim.position.set(dx, 0.110, -0.10);
+      tensorGroup.add(tcBase, tcDie, tcRim);
     }
     root.add(tensorGroup);
     exp.add(tensorGroup, new THREE.Vector3(0, 0.18, -0.06));
-    tag(tensorGroup, { partId: 'die_tensor_cores', specKey: 'iw_tensor_cores', label: '2× TensorCore (MXU + VPU) 双芯粒', subLabel: '4,614 TFLOPS FP8 / 2,307 TFLOPS BF16 · 100% 纯稠密' });
+    tag(tensorGroup, { partId: 'die_tensor_cores', specKey: 'iw_tensor_cores', label: '2× TensorCore (MXU + VPU) 虹彩双芯粒', subLabel: '4,614 TFLOPS FP8 / 2,307 TFLOPS BF16 · 100% 纯稠密' });
     interactiveGroups.set('die_tensor_cores', tensorGroup);
 
-    // Layer 1B: 4× SparseCores (2× SparseCores per chiplet = 4× SparseCores total for MoE/Embedding acceleration!)
+    // Layer 1B: 4× Iridescent SparseCores (2× SparseCores per chiplet = 4× SparseCores total for MoE/Embedding acceleration!)
     const sparseGroup = new THREE.Group();
     const scPositions = [
       [-0.34, 0.31], [-0.14, 0.31],
       [0.14, 0.31],  [0.34, 0.31]
     ];
     for (const [sx, sz] of scPositions) {
-      const scDie = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.058, 0.21), sparseCoreMat);
-      scDie.position.set(sx, 0.136, sz);
+      const scBase = createBeveledBox(0.174, 0.048, 0.214, 0.008, 0.004, siliconInterposer);
+      scBase.position.set(sx, 0.131, sz);
+      const scDie = new THREE.Mesh(new THREE.BoxGeometry(0.164, 0.016, 0.204), sparseCoreMat);
+      scDie.position.set(sx, 0.158, sz);
       scDie.castShadow = true;
-      const scHalo = new THREE.Mesh(new THREE.BoxGeometry(0.182, 0.015, 0.222), gGold);
-      scHalo.position.set(sx, 0.112, sz);
-      sparseGroup.add(scDie, scHalo);
+      const scHalo = new THREE.Mesh(new THREE.BoxGeometry(0.184, 0.012, 0.224), gGold);
+      scHalo.position.set(sx, 0.110, sz);
+      sparseGroup.add(scBase, scDie, scHalo);
     }
     root.add(sparseGroup);
     exp.add(sparseGroup, new THREE.Vector3(0, 0.32, 0.26));
     tag(sparseGroup, { partId: 'die_sparse_cores', specKey: 'iw_sparse_cores', label: '4× SparseCore 稀疏/嵌入专用加速核', subLabel: 'MoE 专家路由、超大嵌入表与不规则访存硬件卸载' });
     interactiveGroups.set('die_sparse_cores', sparseGroup);
 
-    // Layer 1C: 8× HBM3e 3D Memory Stacks (4 on left + 4 on right = 192 GiB @ 7,380 GB/s!)
+    // Layer 1C: 8× Visibly Laminated HBM3e 3D Memory Stacks (4 on left + 4 on right = 192 GiB @ 7,380 GB/s!)
     const hbmGroup = new THREE.Group();
     for (const side of [-1, 1]) {
       const hx = side * 0.61;
       for (let k = 0; k < 4; k++) {
         const hz = -0.345 + k * 0.23;
         const stackWrap = new THREE.Group();
-        stackWrap.position.set(hx, 0.12, hz);
-        // Visual 3D stacked DRAM layers (4 crisp visual tiers representing HBM3e multi-Hi cube)
-        for (let tier = 0; tier < 4; tier++) {
-          const dram = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.018, 0.175), tier === 3 ? gCyan : mats.hbmStack);
-          dram.position.y = tier * 0.022;
+        stackWrap.position.set(hx, 0.115, hz);
+        // Base logic buffer die
+        const baseDie = createBeveledBox(0.208, 0.014, 0.182, 0.006, 0.002, siliconInterposer);
+        baseDie.position.y = -0.004;
+        stackWrap.add(baseDie);
+        // 8 visibly laminated HBM3e DRAM die tiers with metallic TSV micro-bump seams!
+        for (let tier = 0; tier < 8; tier++) {
+          const yT = 0.008 + tier * 0.0125;
+          const dram = new THREE.Mesh(
+            new THREE.BoxGeometry(0.20, 0.0085, 0.175),
+            tier === 7 ? gCyan : mats.hbmStack
+          );
+          dram.position.y = yT;
+          dram.castShadow = true;
           stackWrap.add(dram);
+          if (tier < 7) {
+            const seam = new THREE.Mesh(new THREE.BoxGeometry(0.194, 0.0032, 0.169), hbmSpacerMat);
+            seam.position.y = yT + 0.0062;
+            stackWrap.add(seam);
+          }
         }
         // Glowing Cyan HBM3e PHY bus bar connecting stack to compute chiplet
         const phyBus = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.012, 0.11), gCyan);
@@ -848,22 +1085,35 @@ export function buildIronwoodViews(mats) {
       }
     }
     root.add(hbmGroup);
-    tag(hbmGroup, { partId: 'die_hbm3e_stacks', specKey: 'iw_hbm3e', label: '8× HBM3e 3D 显存堆叠 (192 GiB)', subLabel: '7,380 GB/s (7.38 TB/s) 显存带宽 · ~206.2 GB 十进制' });
+    tag(hbmGroup, { partId: 'die_hbm3e_stacks', specKey: 'iw_hbm3e', label: '8× HBM3e 多层叠封 3D 显存 (192 GiB)', subLabel: '7,380 GB/s (7.38 TB/s) 显存带宽 · ~206.2 GB 十进制' });
     interactiveGroups.set('die_hbm3e_stacks', hbmGroup);
 
-    // Layer 2 (Top): Liquid-Cooled Copper/Nickel Integrated Heat Spreader & Cold Plate Lid
+    // Layer 2 (Top): CNC Beveled Copper Liquid-Cooled Cold Plate Lid + Perimeter Torx Fasteners
     const lidGroup = new THREE.Group();
-    const ihsLid = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.06, 1.32), mats.copper);
-    ihsLid.position.set(0, 0.26, 0);
-    ihsLid.castShadow = true;
-    const lidFrame = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.026, 1.36), googleAnodized);
-    lidFrame.position.set(0, 0.298, 0);
+    const ihsLid = createBeveledBox(1.68, 0.062, 1.32, 0.045, 0.012, mats.copper);
+    ihsLid.position.set(0, 0.268, 0);
+    const lidFrame = createBeveledBox(1.74, 0.026, 1.38, 0.045, 0.006, googleAnodized);
+    lidFrame.position.set(0, 0.305, 0);
     const lidBadge = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.012, 0.22), badgeIronwoodMat);
-    lidBadge.position.set(0, 0.314, 0);
-    lidGroup.add(ihsLid, lidFrame, lidBadge);
+    lidBadge.position.set(0, 0.320, 0);
+    // 8 CNC perimeter Torx clamping bolts + dual machined coolant manifold bosses
+    const lidScrews = createTorxScrewCluster([
+      [-0.78, 0.320, -0.60], [0, 0.320, -0.60], [0.78, 0.320, -0.60],
+      [-0.78, 0.320,  0.00],                    [0.78, 0.320,  0.00],
+      [-0.78, 0.320,  0.60], [0, 0.320,  0.60], [0.78, 0.320,  0.60]
+    ], 0.022, mats);
+    for (const [bx, colMat] of [[-0.62, mats.coolantBlue], [0.62, mats.coolantRed]]) {
+      const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.042, 16), mats.qdSteel);
+      boss.position.set(bx, 0.335, 0);
+      const oRing = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.009, 10, 20), colMat);
+      oRing.rotation.x = Math.PI / 2;
+      oRing.position.set(bx, 0.354, 0);
+      lidGroup.add(boss, oRing);
+    }
+    lidGroup.add(ihsLid, lidFrame, lidBadge, lidScrews);
     root.add(lidGroup);
     exp.add(lidGroup, new THREE.Vector3(0, 0.78, 0));
-    tag(lidGroup, { partId: 'die_lid_coldplate', specKey: 'iw_cold_plate', label: '集成液冷微通道顶盖 (IHS Cold-Plate)', subLabel: '单芯 TDP 官方未披露 · 支持 <15ms 双模动态功耗封顶' });
+    tag(lidGroup, { partId: 'die_lid_coldplate', specKey: 'iw_cold_plate', label: 'CNC 倒角铜液冷微通道顶盖 (IHS Cold-Plate)', subLabel: '单芯 TDP 官方未披露 · 支持 <15ms 双模动态功耗封顶' });
     interactiveGroups.set('die_lid_coldplate', lidGroup);
 
     // Live Data Pulses flowing between HBM3e ↔ TensorCores and between the Dual Chiplets

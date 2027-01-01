@@ -1,5 +1,15 @@
 import * as THREE from 'three';
-import { createCustomChipTexture, createBadgeTexture } from '../../utils/materials.js';
+import { createCustomChipTexture, createBadgeTexture, createSiliconDieMaterial } from '../../utils/materials.js';
+import {
+  createBeveledBox,
+  createSkivedFinArray,
+  createVRMStageBank,
+  createDieMLCCRing,
+  createTorxScrewCluster,
+  createOSFPCageRow,
+  createAxialFan,
+  createSmoothPipe
+} from '../../utils/realisticParts.js';
 
 // Authentic 3D Studio Models for Huawei Ascend 950DT 8-Card Air-Cooled Server (Atlas 650E / 850E)
 // 4 Interactive Views:
@@ -21,63 +31,171 @@ function makeExploder() {
   };
 }
 
-export function buildA950dtViews(mats) {
-  const hwOrange = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.45, metalness: 0.55, roughness: 0.28 });
-  const ubCyan = new THREE.MeshStandardMaterial({ color: 0x00f5d4, emissive: 0x06b6d4, emissiveIntensity: 0.55, metalness: 0.25, roughness: 0.28 });
-  const titaniumShell = new THREE.MeshStandardMaterial({ color: 0x3b4452, metalness: 0.84, roughness: 0.28 });
+function toggleXRayList(meshes, enabled, xrayMat) {
+  for (const m of meshes) {
+    if (!m.userData._origMat) m.userData._origMat = m.material;
+    m.material = enabled ? xrayMat : m.userData._origMat;
+  }
+}
 
-  const die950Mat = new THREE.MeshStandardMaterial({
-    map: createCustomChipTexture('HUAWEI', 'ASCEND 950DT', 'HiZQ 2.0 · 4.0TB/s', 'DA VINCI v3 · UB 2.0', '#fb923c', false),
-    metalness: 0.72, roughness: 0.18
+export function buildA950dtViews(mats) {
+  const hwVermilion = new THREE.MeshPhysicalMaterial({
+    color: 0xef4444,
+    emissive: 0xdc2626,
+    emissiveIntensity: 0.95,
+    metalness: 0.45,
+    roughness: 0.22,
+    clearcoat: 0.4
   });
-  const kp950Mat = new THREE.MeshStandardMaterial({
+  const hwOrange = new THREE.MeshPhysicalMaterial({
+    color: 0xf97316,
+    emissive: 0xc2410c,
+    emissiveIntensity: 0.50,
+    metalness: 0.55,
+    roughness: 0.26,
+    clearcoat: 0.3
+  });
+  const ubCyan = new THREE.MeshStandardMaterial({ color: 0x00f5d4, emissive: 0x06b6d4, emissiveIntensity: 0.55, metalness: 0.25, roughness: 0.28 });
+  const titaniumShell = new THREE.MeshPhysicalMaterial({
+    color: 0x2b3340,
+    metalness: 0.86,
+    roughness: 0.28,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.32
+  });
+
+  const die950Mat = createSiliconDieMaterial('HUAWEI', 'ASCEND 950DT', 'HiZQ 2.0 · 4.0TB/s', 'DA VINCI v3 · UB 2.0', '#fb923c');
+  const kp950Mat = new THREE.MeshPhysicalMaterial({
     map: createCustomChipTexture('HUAWEI', 'KUNPENG 950', '96-CORE · 2.3GHz', 'DDR5-6400 · ARM64', '#a855f7', true),
-    metalness: 0.86, roughness: 0.24
+    metalness: 0.90,
+    roughness: 0.20,
+    clearcoat: 0.16
   });
-  const badge650eMat = new THREE.MeshStandardMaterial({
+  const badge650eMat = new THREE.MeshPhysicalMaterial({
     map: createBadgeTexture('HUAWEI ATLAS', '650E · 14U 8× 950DT', '#f97316'),
-    roughness: 0.35, metalness: 0.45
+    roughness: 0.26,
+    metalness: 0.52,
+    clearcoat: 0.38
   });
+
+  // Helper: Massive 14U VCE Phase-Change Skived Copper-Fin Vapor-Chamber Tower + Bent Sintered Copper Heatpipes
+  function buildVCETower(w, h, d, finCount, withHeatpipes = true) {
+    const tower = new THREE.Group();
+    const baseH = Math.max(0.028, h * 0.085);
+    const capH = 0.022;
+    const finH = h - baseH - capH;
+
+    // CNC-beveled copper vapor-chamber base
+    const vcBase = createBeveledBox(w, baseH, d, 0.016, 0.005, mats.copper);
+    vcBase.position.y = -h / 2 + baseH / 2;
+    tower.add(vcBase);
+
+    // Ultra-dense skived copper fin array (airflow front-to-back along Z!)
+    const fins = createSkivedFinArray(w * 0.94, finH, d * 0.94, finCount, mats.copper, 'z');
+    fins.position.y = -h / 2 + baseH + finH / 2;
+    tower.add(fins);
+
+    // Dark-titanium beveled aerodynamic top shroud + Huawei vermilion accent inlay
+    const topShroud = createBeveledBox(w * 1.01, capH, d * 1.01, 0.014, 0.004, mats.anodizedObsidian);
+    topShroud.position.y = h / 2 - capH / 2;
+    const topAccent = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, 0.006, 0.016), hwVermilion);
+    topAccent.position.set(0, h / 2 + 0.002, d * 0.32);
+    tower.add(topShroud, topAccent);
+
+    // 4× bent sintered copper heatpipes looping up the sides of the VCE tower
+    if (withHeatpipes) {
+      for (const side of [-1, 1]) {
+        for (const pz of [-d * 0.25, d * 0.25]) {
+          const { mesh: pipe } = createSmoothPipe(
+            [
+              [side * w * 0.18, -h / 2 + baseH * 0.5, pz],
+              [side * w * 0.49, -h / 2 + baseH + finH * 0.14, pz],
+              [side * w * 0.51, 0, pz],
+              [side * w * 0.48, h / 2 - capH - finH * 0.10, pz],
+              [side * w * 0.22, h / 2 - capH * 0.6, pz]
+            ],
+            Math.max(0.007, w * 0.036),
+            mats.copper
+          );
+          tower.add(pipe);
+        }
+      }
+    }
+
+    // 4 corner Torx retention screws on the vapor-chamber base
+    const sx = w * 0.42;
+    const sz = d * 0.42;
+    tower.add(createTorxScrewCluster(
+      [
+        [-sx, -h / 2 + baseH + 0.004, -sz],
+        [sx, -h / 2 + baseH + 0.004, -sz],
+        [-sx, -h / 2 + baseH + 0.004, sz],
+        [sx, -h / 2 + baseH + 0.004, sz]
+      ],
+      w * 0.042,
+      mats
+    ));
+
+    return tower;
+  }
+
+  // Helper: Ergonomic Huawei Drawer Pull Latch
+  function buildDrawerLatch(height, depth) {
+    const grp = new THREE.Group();
+    const mountH = 0.036;
+    const topM = createBeveledBox(0.028, mountH, depth, 0.006, 0.003, mats.chassisSteel);
+    topM.position.set(0, height / 2 - mountH / 2, depth / 2);
+    const botM = createBeveledBox(0.028, mountH, depth, 0.006, 0.003, mats.chassisSteel);
+    botM.position.set(0, -height / 2 + mountH / 2, depth / 2);
+    const bar = createBeveledBox(0.024, height, 0.022, 0.007, 0.003, mats.anodizedObsidian);
+    bar.position.set(0, 0, depth);
+    const thumb = createBeveledBox(0.028, height * 0.22, 0.016, 0.004, 0.002, hwOrange);
+    thumb.position.set(0, 0, depth + 0.012);
+    grp.add(topM, botM, bar, thumb);
+    return grp;
+  }
 
   // Helper to construct a compact 14U Atlas 650E chassis shell (reused in dual_16 view!)
   function createCompact650e(labelSuffix) {
     const g = new THREE.Group();
     const W = 1.12, H = 1.24, D = 1.56;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), titaniumShell);
+    const body = createBeveledBox(W, H, D, 0.018, 0.006, titaniumShell);
     body.position.set(0, H / 2, 0);
-    body.castShadow = true;
-    body.receiveShadow = true;
     g.add(body);
 
-    const bezel = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H - 0.04, 0.04), mats.bezelVent);
-    bezel.position.set(0, H / 2, D / 2 + 0.02);
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(W - 0.08, H - 0.08, 0.028), mats.bezelVent);
+    bezel.position.set(0, H / 2, D / 2 + 0.018);
     g.add(bezel);
 
-    // Signature Huawei side orange-titanium trim rails & drawer split line
-    for (const sx of [-W / 2 + 0.02, W / 2 - 0.02]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.036, H, 0.045), hwOrange);
-      rail.position.set(sx, H / 2, D / 2 + 0.03);
-      g.add(rail);
+    // Beveled dark-titanium perimeter trim + illuminated Huawei vermilion vertical accent strips
+    for (const sx of [-W / 2 + 0.024, W / 2 - 0.024]) {
+      const trim = createBeveledBox(0.048, H, 0.044, 0.008, 0.004, mats.anodizedObsidian);
+      trim.position.set(sx, H / 2, D / 2 + 0.024);
+      const vermStrip = new THREE.Mesh(new THREE.BoxGeometry(0.012, H - 0.08, 0.014), hwVermilion);
+      vermStrip.position.set(sx + (sx < 0 ? 0.022 : -0.022), H / 2, D / 2 + 0.046);
+      g.add(trim, vermStrip);
     }
-    const splitLine = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 0.022, 0.045), hwOrange);
-    splitLine.position.set(0, H * 0.68, D / 2 + 0.035);
-    g.add(splitLine);
+    const splitLine = createBeveledBox(W - 0.08, 0.028, 0.042, 0.006, 0.003, mats.anodizedObsidian);
+    splitLine.position.set(0, H * 0.68, D / 2 + 0.028);
+    const splitGlow = new THREE.Mesh(new THREE.BoxGeometry(W - 0.14, 0.008, 0.012), hwVermilion);
+    splitGlow.position.set(0, H * 0.68, D / 2 + 0.048);
+    g.add(splitLine, splitGlow);
 
     const badge = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.025), badge650eMat);
     badge.position.set(0, H - 0.11, D / 2 + 0.048);
     g.add(badge);
 
-    // Rear UB 2.0 + 400G + PSU faces
+    // Rear UB 2.0 OSFP cages + 6x PSU faces
     for (let p = 0; p < 6; p++) {
-      const psu = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, 0.05), mats.busbarSilverCopper);
+      const psu = createBeveledBox(0.15, 0.16, 0.05, 0.006, 0.003, mats.anodizedObsidian);
       psu.position.set(-0.42 + p * 0.168, 0.14, -D / 2 - 0.01);
       g.add(psu);
     }
-    for (let u = 0; u < 8; u++) {
-      const ubPort = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.055, 0.05), ubCyan);
-      ubPort.position.set(-0.38 + u * 0.108, 0.52, -D / 2 - 0.015);
-      g.add(ubPort);
-    }
+    const ubRow = createOSFPCageRow(8, 0.108, mats, 0x00f5d4);
+    ubRow.rotation.y = Math.PI;
+    ubRow.position.set(0, 0.52, -D / 2 + 0.04);
+    g.add(ubRow);
+
     g.userData.labelSuffix = labelSuffix;
     return g;
   }
@@ -91,14 +209,15 @@ export function buildA950dtViews(mats) {
     const exp = makeExploder();
     const interactiveGroups = new Map();
     const xrayTargets = [];
+    const fanRotors = [];
 
     const W = 1.14, H = 1.34, D = 1.64;
 
-    // Outer 14U Titanium Enclosure
-    const topLid = new THREE.Mesh(new THREE.BoxGeometry(W, 0.024, D), titaniumShell);
+    // Outer 14U Dark-Titanium Enclosure
+    const topLid = createBeveledBox(W, 0.026, D, 0.016, 0.005, titaniumShell);
     topLid.position.set(0, H, 0);
-    const botBase = new THREE.Mesh(new THREE.BoxGeometry(W, 0.026, D), mats.chassisSteel);
-    botBase.position.set(0, 0.013, 0);
+    const botBase = createBeveledBox(W, 0.028, D, 0.014, 0.005, mats.chassisSteel);
+    botBase.position.set(0, 0.014, 0);
     const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.022, H, D), mats.brushedDarkMetal);
     sideL.position.set(-W / 2, H / 2, 0);
     const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.022, H, D), mats.brushedDarkMetal);
@@ -109,41 +228,80 @@ export function buildA950dtViews(mats) {
     exp.add(sideL, new THREE.Vector3(-0.48, 0, 0));
     exp.add(sideR, new THREE.Vector3(0.48, 0, 0));
 
-    // 1. 14U Huawei Titanium & Orange-Accent Front Bezel
+    // 1. 14U Matte Dark-Titanium Beveled Drawer Faceplate + Honeycomb Vent + Vermilion Accent Strips + Ergonomic Pull Latches
     const bezelGroup = new THREE.Group();
-    const bezelGrid = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H, 0.042), mats.bezelVent);
-    bezelGrid.position.set(0, H / 2, D / 2 + 0.06);
-    bezelGroup.add(bezelGrid);
-    for (const sx of [-W / 2 + 0.018, W / 2 - 0.018]) {
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.042, H, 0.055), hwOrange);
-      handle.position.set(sx, H / 2, D / 2 + 0.078);
-      bezelGroup.add(handle);
+    const bz = D / 2 + 0.062;
+    const frameW = 0.056;
+    const frameD = 0.054;
+
+    // Recessed hexagonal honeycomb vent meshes (Upper 4U Host + Lower 10U 8-NPU VCE)
+    const ventUpper = new THREE.Mesh(new THREE.BoxGeometry(W - 0.11, 0.36, 0.024), mats.bezelVent);
+    ventUpper.position.set(0, 1.11, bz - 0.006);
+    const ventLower = new THREE.Mesh(new THREE.BoxGeometry(W - 0.11, 0.80, 0.024), mats.bezelVent);
+    ventLower.position.set(0, 0.46, bz - 0.006);
+    bezelGroup.add(ventUpper, ventLower);
+
+    // CNC-beveled matte dark-titanium perimeter rails + drawer split rail
+    const railTop = createBeveledBox(W + 0.032, 0.052, frameD, 0.012, 0.008, mats.anodizedObsidian);
+    railTop.position.set(0, H - 0.018, bz);
+    const railBot = createBeveledBox(W + 0.032, 0.052, frameD, 0.012, 0.008, mats.anodizedObsidian);
+    railBot.position.set(0, 0.026, bz);
+    const railL = createBeveledBox(frameW, H + 0.016, frameD, 0.012, 0.008, mats.anodizedObsidian);
+    railL.position.set(-W / 2 + frameW / 2 - 0.016, H / 2, bz);
+    const railR = createBeveledBox(frameW, H + 0.016, frameD, 0.012, 0.008, mats.anodizedObsidian);
+    railR.position.set(W / 2 - frameW / 2 + 0.016, H / 2, bz);
+    const sepBar = createBeveledBox(W - 0.04, 0.044, frameD * 0.92, 0.008, 0.006, mats.anodizedObsidian);
+    sepBar.position.set(0, 0.90, bz + 0.004);
+    bezelGroup.add(railTop, railBot, railL, railR, sepBar);
+
+    // Illuminated Huawei vermilion vertical accent strips + drawer divider light strip
+    for (const sx of [-1, 1]) {
+      const vStrip = new THREE.Mesh(new THREE.BoxGeometry(0.014, H - 0.08, 0.014), hwVermilion);
+      vStrip.position.set(sx * (W / 2 - 0.044), H / 2, bz + 0.026);
+      bezelGroup.add(vStrip);
+
+      // Ergonomic pull latches for Upper 4U Host Drawer & Lower 10U VCE Drawer
+      const upperLatch = buildDrawerLatch(0.24, 0.048);
+      upperLatch.position.set(sx * (W / 2 + 0.006), 1.11, bz + 0.016);
+      const lowerLatch = buildDrawerLatch(0.62, 0.056);
+      lowerLatch.position.set(sx * (W / 2 + 0.006), 0.46, bz + 0.016);
+      bezelGroup.add(upperLatch, lowerLatch);
     }
-    // Drawer separator accent bar (Upper 4U Host vs Lower 10U 8-NPU VCE Drawer)
-    const sep = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 0.028, 0.04), hwOrange);
-    sep.position.set(0, 0.90, D / 2 + 0.088);
-    bezelGroup.add(sep);
-    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.12, 0.025), badge650eMat);
-    badge.position.set(0, H - 0.11, D / 2 + 0.095);
-    bezelGroup.add(badge);
+    const sepGlow = new THREE.Mesh(new THREE.BoxGeometry(W - 0.14, 0.010, 0.014), hwVermilion);
+    sepGlow.position.set(0, 0.90, bz + 0.028);
+    bezelGroup.add(sepGlow);
+
+    // Embossed Atlas 650E badge on beveled titanium carrier
+    const badgeCarrier = createBeveledBox(0.54, 0.14, 0.024, 0.010, 0.004, mats.anodizedObsidian);
+    badgeCarrier.position.set(0, H - 0.115, bz + 0.024);
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.116, 0.012), badge650eMat);
+    badge.position.set(0, H - 0.115, bz + 0.036);
+    bezelGroup.add(badgeCarrier, badge);
+
     root.add(bezelGroup);
     exp.add(bezelGroup, new THREE.Vector3(0, 0, 0.84));
     tag(bezelGroup, { partId: 'a950_bezel', specKey: 'a950_bezel', label: '14U 钛灰抽屉式高通透前面板', subLabel: '4U 上主机抽屉 + 10U 下 8卡 VCE 抽屉 · 免液冷部署' });
     interactiveGroups.set('a950_bezel', bezelGroup);
 
-    // 2. Front High-Static-Pressure Fan Wall (2 rows × 5 dual-rotor fans for 14U VCE air cooling)
+    // 2. Front High-Static-Pressure Swept Axial Fan Wall (5 cols × 3 stacked swept 9-blade fans!)
     const fanGroup = new THREE.Group();
     for (let f = 0; f < 5; f++) {
       const fx = -0.43 + f * 0.215;
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.195, 0.80, 0.14), mats.rackFrame);
+      const box = createBeveledBox(0.198, 0.80, 0.14, 0.012, 0.005, mats.anodizedObsidian);
       box.position.set(fx, 0.45, D / 2 - 0.07);
       fanGroup.add(box);
-      for (const fy of [0.22, 0.46, 0.70]) {
-        const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.15, 16), mats.chassisSteel);
-        rotor.rotation.x = Math.PI / 2;
-        rotor.position.set(fx, fy, D / 2 - 0.07);
-        fanGroup.add(rotor);
+
+      const fanYs = [0.21, 0.45, 0.69];
+      for (let idx = 0; idx < fanYs.length; idx++) {
+        const { group: fanObj, rotor } = createAxialFan(0.086, 0.146, mats);
+        fanObj.position.set(fx, fanYs[idx], D / 2 - 0.07);
+        fanGroup.add(fanObj);
+        fanRotors.push({ rotor, dir: (f + idx) % 2 === 0 ? 1 : -1 });
       }
+
+      const pull = createBeveledBox(0.125, 0.020, 0.022, 0.005, 0.003, hwOrange);
+      pull.position.set(fx, 0.825, D / 2 + 0.012);
+      fanGroup.add(pull);
     }
     root.add(fanGroup);
     exp.add(fanGroup, new THREE.Vector3(0, 0, 0.50));
@@ -152,15 +310,17 @@ export function buildA950dtViews(mats) {
 
     // 3. Upper 4U Dual Kunpeng 950 Host Drawer (y = 0.94..1.28)
     const hostDrawer = new THREE.Group();
-    const hostTray = new THREE.Mesh(new THREE.BoxGeometry(W - 0.08, 0.025, D - 0.22), mats.pcbSwitch);
+    const hostTray = createBeveledBox(W - 0.08, 0.026, D - 0.22, 0.012, 0.004, mats.pcbSwitch);
     hostTray.position.set(0, 0.96, -0.02);
     hostDrawer.add(hostTray);
     for (const cx of [-0.26, 0.26]) {
-      const cpu = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.032, 0.17), kp950Mat);
+      const cpu = createBeveledBox(0.17, 0.028, 0.17, 0.010, 0.003, kp950Mat);
       cpu.position.set(cx, 0.99, 0.04);
-      const hs = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.18), mats.chassisSteel);
-      hs.position.set(cx, 1.08, 0.04);
-      hostDrawer.add(cpu, hs);
+      const hsBase = createBeveledBox(0.18, 0.018, 0.18, 0.008, 0.003, mats.copper);
+      hsBase.position.set(cx, 1.015, 0.04);
+      const hsFins = createSkivedFinArray(0.175, 0.12, 0.175, 16, mats.alFin, 'z');
+      hsFins.position.set(cx, 1.085, 0.04);
+      hostDrawer.add(cpu, hsBase, hsFins);
       // 12x DDR5-6400 DIMMs per Kunpeng 950
       for (const dz of [-0.14, 0.22]) {
         const dimmBank = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.085, 0.06), mats.purpleAccent);
@@ -170,10 +330,10 @@ export function buildA950dtViews(mats) {
     }
     // Front NVMe drive bays on upper drawer
     for (let s = 0; s < 8; s++) {
-      const ssd = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.16, 0.22), mats.brushedDarkMetal);
+      const ssd = createBeveledBox(0.105, 0.16, 0.22, 0.008, 0.003, mats.anodizedObsidian);
       ssd.position.set(-0.44 + s * 0.125, 1.08, D / 2 - 0.14);
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), mats.ledBlue);
-      led.position.set(-0.44 + s * 0.125, 1.08, D / 2 - 0.02);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.014, 0.016), mats.ledBlue);
+      led.position.set(-0.44 + s * 0.125, 1.08, D / 2 - 0.025);
       hostDrawer.add(ssd, led);
     }
     root.add(hostDrawer);
@@ -181,45 +341,56 @@ export function buildA950dtViews(mats) {
     tag(hostDrawer, { partId: 'a950_host_drawer', specKey: 'a950_kunpeng950', targetMode: 'cpu_power', label: '上层 4U 鲲鹏 950 双路主机抽屉', subLabel: '2× 鲲鹏 950 (192核) + 24× DDR5-6400 · 双击进入详情' });
     interactiveGroups.set('a950_host_drawer', hostDrawer);
 
-    // 4. Lower 10U 8× Ascend 950DT VCE Phase-Change Air-Cooled Drawer (y = 0.06..0.86)
+    // 4. Lower 10U 8× Ascend 950DT VCE Phase-Change Skived Copper Fin Towers (y = 0.06..0.86)
     const npuDrawer = new THREE.Group();
-    const npuPcb = new THREE.Mesh(new THREE.BoxGeometry(W - 0.08, 0.032, D - 0.36), mats.pcbBianca);
+    const npuPcb = createBeveledBox(W - 0.08, 0.032, D - 0.36, 0.014, 0.005, mats.pcbBianca);
     npuPcb.position.set(0, 0.12, -0.05);
     npuDrawer.add(npuPcb);
     for (let r = 0; r < 2; r++) {
       for (let c = 0; c < 4; c++) {
         const x = -0.375 + c * 0.25;
         const z = -0.34 + r * 0.54;
-        const die = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.028, 0.20), die950Mat);
-        die.position.set(x, 0.15, z);
-        npuDrawer.add(die);
-        // Oversized 14U VCE Phase-Change Copper/Vapor Heatsink Tower!
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.56, 0.34), mats.copper);
+        const sub = createBeveledBox(0.20, 0.016, 0.22, 0.010, 0.003, mats.b300Substrate);
+        sub.position.set(x, 0.145, z);
+        const die = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.014, 0.16), die950Mat);
+        die.position.set(x, 0.158, z);
+        npuDrawer.add(sub, die);
+
+        // Oversized 14U VCE Phase-Change Skived Copper Fin Tower + Sintered Heatpipes!
+        const tower = buildVCETower(0.205, 0.58, 0.34, 18, true);
         tower.position.set(x, 0.46, z);
-        tower.castShadow = true;
         npuDrawer.add(tower);
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.026, 0.345), titaniumShell);
-        cap.position.set(x, 0.75, z);
-        npuDrawer.add(cap);
       }
     }
+    // VRM choke banks along front/rear of NPU baseboard
+    const npuVrmF = createVRMStageBank(10, 0.095, mats, 'x');
+    npuVrmF.scale.setScalar(0.68);
+    npuVrmF.position.set(0, 0.136, 0.52);
+    const npuVrmR = createVRMStageBank(10, 0.095, mats, 'x');
+    npuVrmR.scale.setScalar(0.68);
+    npuVrmR.position.set(0, 0.136, -0.62);
+    npuDrawer.add(npuVrmF, npuVrmR);
+
     root.add(npuDrawer);
     exp.add(npuDrawer, new THREE.Vector3(0, -0.18, 0.30));
     tag(npuDrawer, { partId: 'a950_npu_drawer', specKey: 'a950_npu_overview', targetMode: 'npu_board', label: '下层 10U · 8× 昇腾 950DT VCE 模组抽屉', subLabel: '8 座巨型相变均热铜塔 + 13.4 TB/s UB 2.0 · 双击拆解主板' });
     interactiveGroups.set('a950_npu_drawer', npuDrawer);
 
-    // 5. Rear External UB 2.0 Cascade Ports & 8× 400G UBoE/RoCE Cages
+    // 5. Rear External UB 2.0 Cascade Ports & 8× 400G UBoE/RoCE OSFP Cages
     const rearIoGroup = new THREE.Group();
-    const ioPlate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.08, 0.42, 0.05), mats.chassisSteel);
-    ioPlate.position.set(0, 0.74, -D / 2 - 0.01);
+    const ioPlate = createBeveledBox(W - 0.08, 0.42, 0.036, 0.008, 0.004, mats.chassisSteel);
+    ioPlate.position.set(0, 0.74, -D / 2 + 0.005);
     rearIoGroup.add(ioPlate);
-    for (let i = 0; i < 8; i++) {
-      const ubPort = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.08), ubCyan);
-      ubPort.position.set(-0.42 + i * 0.12, 0.62, -D / 2 - 0.03);
-      const nicPort = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.055, 0.08), mats.ledBlue);
-      nicPort.position.set(-0.42 + i * 0.12, 0.84, -D / 2 - 0.03);
-      rearIoGroup.add(ubPort, nicPort);
-    }
+
+    const ubRow = createOSFPCageRow(8, 0.116, mats, 0x00f5d4);
+    ubRow.rotation.y = Math.PI;
+    ubRow.position.set(0, 0.62, -D / 2 + 0.045);
+
+    const uboeRow = createOSFPCageRow(8, 0.116, mats, 0x38bdf8);
+    uboeRow.rotation.y = Math.PI;
+    uboeRow.position.set(0, 0.84, -D / 2 + 0.045);
+    rearIoGroup.add(ubRow, uboeRow);
+
     root.add(rearIoGroup);
     exp.add(rearIoGroup, new THREE.Vector3(0, 0, -0.45));
     tag(rearIoGroup, { partId: 'a950_ub_rear', specKey: 'a950_ub2_ports', targetMode: 'dual_16', label: '背板 UB 2.0 级联口 & 8× 400G UBoE', subLabel: '双机无交换直连 16 卡 + 3.2单/6.4双 Tb/s 出机 · 双击看 16卡直连' });
@@ -229,11 +400,15 @@ export function buildA950dtViews(mats) {
     const psuGroup = new THREE.Group();
     for (let p = 0; p < 6; p++) {
       const px = -0.43 + p * 0.172;
-      const psu = new THREE.Mesh(new THREE.BoxGeometry(0.152, 0.24, 0.34), mats.busbarSilverCopper);
+      const psu = createBeveledBox(0.154, 0.245, 0.34, 0.010, 0.004, mats.anodizedObsidian);
       psu.position.set(px, 0.18, -D / 2 + 0.12);
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.04), hwOrange);
-      handle.position.set(px, 0.18, -D / 2 - 0.06);
-      psuGroup.add(psu, handle);
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.11, 0.012), mats.bezelVent);
+      vent.position.set(px, 0.22, -D / 2 - 0.052);
+      const handle = createBeveledBox(0.112, 0.026, 0.044, 0.005, 0.003, hwOrange);
+      handle.position.set(px, 0.125, -D / 2 - 0.068);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.016, 0.012), mats.nvGreenEmissive);
+      led.position.set(px + 0.048, 0.275, -D / 2 - 0.054);
+      psuGroup.add(psu, vent, handle, led);
     }
     root.add(psuGroup);
     exp.add(psuGroup, new THREE.Vector3(0, -0.14, -0.52));
@@ -268,8 +443,11 @@ export function buildA950dtViews(mats) {
         { id: 'a950_ub_rear', specKey: 'a950_ub2_ports', mode: 'dual_16', label: '背板 UB 2.0 级联 + 8× 400G', pos: new THREE.Vector3(0, 0.78, -0.92) }
       ],
       setExplode(a) { exp.apply(a); },
-      setXRay(on) { for (const m of xrayTargets) m.material = on ? mats.rackFrameXray : titaniumShell; },
+      setXRay(on) { toggleXRayList(xrayTargets, on, mats.rackFrameXray); },
       update(dt, showAir) {
+        for (const f of fanRotors) {
+          f.rotor.rotation.z += dt * f.dir * 10.5;
+        }
         const cCool = new THREE.Color(0x38bdf8);
         const cHot = new THREE.Color(0xf97316);
         for (const p of airParticles) {
@@ -291,29 +469,54 @@ export function buildA950dtViews(mats) {
     const exp = makeExploder();
     const interactiveGroups = new Map();
 
-    // Base HDI Board (W=1.56, D=1.42)
-    const pcb = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.036, 1.42), mats.pcbBianca);
+    // Base HDI Board (W=1.56, D=1.42) + Multi-Phase VRM Ferrite Choke Banks
+    const pcb = createBeveledBox(1.58, 0.036, 1.44, 0.020, 0.005, mats.pcbBianca);
     pcb.receiveShadow = true;
     root.add(pcb);
 
-    // 1. Golden Full-Mesh UB 2.0 On-Board Trace Fabric (Direct 8-NPU Mesh!)
+    // Multi-phase VRM ferrite choke banks along front, rear, and sides of NPU baseboard
+    const vrmFront = createVRMStageBank(14, 0.10, mats, 'x');
+    vrmFront.scale.setScalar(0.82);
+    vrmFront.position.set(0, 0.018, 0.58);
+    const vrmRear = createVRMStageBank(14, 0.10, mats, 'x');
+    vrmRear.scale.setScalar(0.82);
+    vrmRear.position.set(0, 0.018, -0.54);
+    const vrmSideL = createVRMStageBank(8, 0.095, mats, 'z');
+    vrmSideL.scale.setScalar(0.75);
+    vrmSideL.position.set(-0.71, 0.018, 0);
+    const vrmSideR = createVRMStageBank(8, 0.095, mats, 'z');
+    vrmSideR.scale.setScalar(0.75);
+    vrmSideR.position.set(0.71, 0.018, 0);
+    root.add(vrmFront, vrmRear, vrmSideL, vrmSideR);
+
+    // Board perimeter Torx fasteners
+    root.add(createTorxScrewCluster(
+      [
+        [-0.74, 0.020, -0.66], [0.74, 0.020, -0.66],
+        [-0.74, 0.020, 0.66], [0.74, 0.020, 0.66]
+      ],
+      0.016,
+      mats
+    ));
+
+    // 1. Full-Mesh UB 2.0 On-Board Trace Fabric (Direct 8-NPU Mesh!)
     const meshGroup = new THREE.Group();
-    for (let z of [-0.26, 0.26]) {
-      const bus = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.014, 0.06), ubCyan);
-      bus.position.set(0, 0.025, z);
+    for (const z of [-0.26, 0.26]) {
+      const bus = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.012, 0.052), ubCyan);
+      bus.position.set(0, 0.024, z);
       meshGroup.add(bus);
     }
     for (let c = 0; c < 4; c++) {
       const x = -0.51 + c * 0.34;
-      const cross = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.014, 0.62), ubCyan);
-      cross.position.set(x, 0.025, 0);
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.012, 0.62), ubCyan);
+      cross.position.set(x, 0.024, 0);
       meshGroup.add(cross);
     }
     root.add(meshGroup);
     tag(meshGroup, { partId: 'board_ub2_mesh', specKey: 'a950_ub2_mesh', label: '板载灵衢 UB 2.0 全互联网格', subLabel: '8 卡 Full-Mesh 13.4 TB/s 双向 (单卡 840单/1,680双 GB/s)' });
     interactiveGroups.set('board_ub2_mesh', meshGroup);
 
-    // 2. 8× Ascend 950DT Da Vinci v3 OAM Modules + HiZQ 2.0 HBM + VCE Vapor-Chamber Towers
+    // 2. 8× Ascend 950DT Da Vinci v3 OAM Modules + HiZQ 2.0 HBM + VCE Vapor-Chamber Skived Copper Towers
     const chipsGroup = new THREE.Group();
     const towersGroup = new THREE.Group();
     for (let r = 0; r < 2; r++) {
@@ -321,35 +524,39 @@ export function buildA950dtViews(mats) {
         const x = -0.51 + c * 0.34;
         const z = -0.26 + r * 0.52;
 
-        // OAM Substrate + Da Vinci v3 Die + 6/8 HiZQ 2.0 HBM stacks
-        const sub = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.02, 0.30), mats.b300Substrate);
-        sub.position.set(x, 0.032, z);
-        chipsGroup.add(sub);
+        // OAM Beveled Substrate + Iridescent Da Vinci v3 Die + SMD MLCC Ring + 6× HiZQ 2.0 HBM stacks
+        const oam = new THREE.Group();
+        oam.position.set(x, 0.032, z);
+
+        const sub = createBeveledBox(0.265, 0.020, 0.305, 0.014, 0.003, mats.b300Substrate);
+        oam.add(sub);
 
         const die = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.016, 0.165), die950Mat);
-        die.position.set(x, 0.048, z);
-        chipsGroup.add(die);
+        die.position.set(0, 0.016, 0);
+        oam.add(die);
+
+        // Dense SMD MLCC ceramic capacitors surrounding the 950DT silicon die
+        oam.add(createDieMLCCRing(0.118, 8, 0.014, mats));
 
         for (const sx of [-0.098, 0.098]) {
           for (const sz of [-0.07, 0, 0.07]) {
             const hbm = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.015, 0.05), mats.hbmStack);
-            hbm.position.set(x + sx, 0.046, z + sz);
-            chipsGroup.add(hbm);
+            hbm.position.set(sx, 0.014, sz);
+            oam.add(hbm);
           }
         }
+        // Corner OAM Torx retention screws
+        oam.add(createTorxScrewCluster(
+          [[-0.115, 0.015, -0.135], [0.115, 0.015, -0.135], [-0.115, 0.015, 0.135], [0.115, 0.015, 0.135]],
+          0.010,
+          mats
+        ));
+        chipsGroup.add(oam);
 
-        // Giant 14U VCE Phase-Change Vapor-Chamber Copper Fin Tower!
-        const baseVC = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.036, 0.29), mats.copper);
-        baseVC.position.set(x, 0.095, z);
-        towersGroup.add(baseVC);
-        // Stacked skived fins (3 visual layers for rich architectural silhouette)
-        const finCore = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.38, 0.28), mats.copper);
-        finCore.position.set(x, 0.30, z);
-        finCore.castShadow = true;
-        towersGroup.add(finCore);
-        const topShroud = new THREE.Mesh(new THREE.BoxGeometry(0.246, 0.025, 0.286), hwOrange);
-        topShroud.position.set(x, 0.50, z);
-        towersGroup.add(topShroud);
+        // Massive High-Density 14U VCE Skived Copper-Fin Vapor-Chamber Tower + Bent Copper Heatpipes!
+        const tower = buildVCETower(0.255, 0.44, 0.295, 26, true);
+        tower.position.set(x, 0.30, z);
+        towersGroup.add(tower);
       }
     }
     root.add(chipsGroup, towersGroup);
@@ -360,17 +567,22 @@ export function buildA950dtViews(mats) {
     interactiveGroups.set('board_950dt_chips', chipsGroup);
     interactiveGroups.set('board_vce_towers', towersGroup);
 
-    // 3. Rear External UB 2.0 Blind-Mate / Direct-Attach Cascade Connectors
+    // 3. Rear External 8× 400G UBoE + UB 2.0 OSFP Optical Cage Bank
     const extGroup = new THREE.Group();
-    for (let i = 0; i < 8; i++) {
-      const conn = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.065, 0.14), ubCyan);
-      conn.position.set(-0.56 + i * 0.16, 0.055, -0.68);
-      extGroup.add(conn);
-    }
+    const extBracket = createBeveledBox(1.42, 0.085, 0.032, 0.008, 0.003, mats.chassisSteel);
+    extBracket.position.set(0, 0.056, -0.68);
+    const osfpCages = createOSFPCageRow(8, 0.16, mats, 0x00f5d4);
+    osfpCages.rotation.y = Math.PI;
+    osfpCages.position.set(0, 0.056, -0.66);
+    extGroup.add(extBracket, osfpCages);
+
     root.add(extGroup);
     exp.add(extGroup, new THREE.Vector3(0, 0.08, -0.32));
     tag(extGroup, { partId: 'board_ub2_ext', specKey: 'a950_ub2_ports', targetMode: 'dual_16', label: '外部灵衢 UB 2.0 无交换级联连座', subLabel: '双机直连 16 卡 Full-Mesh · 双击查看 16卡直连拓扑' });
     interactiveGroups.set('board_ub2_ext', extGroup);
+
+    const towerMeshes = [];
+    towersGroup.traverse((c) => { if (c.isMesh) towerMeshes.push(c); });
 
     return {
       root,
@@ -391,7 +603,7 @@ export function buildA950dtViews(mats) {
         { id: 'board_ub2_ext', specKey: 'a950_ub2_ports', mode: 'dual_16', label: '外部 UB 2.0 级联口 (16卡)', pos: new THREE.Vector3(0, 0.2, -0.94) }
       ],
       setExplode(a) { exp.apply(a); },
-      setXRay() {},
+      setXRay(on) { toggleXRayList(towerMeshes, on, mats.rackFrameXray); },
       update() {}
     };
   }
@@ -404,18 +616,21 @@ export function buildA950dtViews(mats) {
     const exp = makeExploder();
     const interactiveGroups = new Map();
 
-    const pcb = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.03, 1.38), mats.pcbSwitch);
+    const pcb = createBeveledBox(1.50, 0.032, 1.40, 0.018, 0.004, mats.pcbSwitch);
     pcb.position.set(0, 0.08, 0);
     root.add(pcb);
 
-    // 1. 2× Kunpeng 950 CPUs (Up to 96 cores each = 192 cores)
+    // 1. 2× Kunpeng 950 CPUs (Up to 96 cores each = 192 cores) + VRM banks
     const cpuGroup = new THREE.Group();
     for (const cx of [-0.36, 0.36]) {
-      const sock = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.025, 0.26), mats.chassisSteel);
+      const sock = createBeveledBox(0.25, 0.024, 0.27, 0.012, 0.003, mats.chassisSteel);
       sock.position.set(cx, 0.11, 0.02);
-      const ihs = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.02, 0.23), kp950Mat);
+      const ihs = createBeveledBox(0.21, 0.020, 0.23, 0.010, 0.003, kp950Mat);
       ihs.position.set(cx, 0.132, 0.02);
-      cpuGroup.add(sock, ihs);
+      const vrm = createVRMStageBank(6, 0.052, mats, 'z');
+      vrm.scale.setScalar(0.65);
+      vrm.position.set(cx + (cx < 0 ? -0.22 : 0.22), 0.098, 0.02);
+      cpuGroup.add(sock, ihs, vrm);
     }
     root.add(cpuGroup);
     exp.add(cpuGroup, new THREE.Vector3(0, 0.28, 0));
@@ -438,15 +653,21 @@ export function buildA950dtViews(mats) {
     tag(ddrGroup, { partId: 'host_ddr5', specKey: 'a950_ddr5', label: '24× DDR5-6400 高速系统内存', subLabel: '单条支持 96 GB · 最高 ~2.3 TB 主机内存池' });
     interactiveGroups.set('host_ddr5', ddrGroup);
 
-    // 3. 8× 400G UBoE / RoCE Scale-Out NICs (Rear Edge)
+    // 3. 8× 400G UBoE / RoCE Scale-Out NICs + Authentic OSFP Cages (Rear Edge)
     const nicGroup = new THREE.Group();
     for (let i = 0; i < 8; i++) {
-      const nic = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.26), mats.brushedDarkMetal);
-      nic.position.set(-0.56 + i * 0.16, 0.16, -0.52);
-      const port = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.04), ubCyan);
-      port.position.set(-0.56 + i * 0.16, 0.16, -0.66);
-      nicGroup.add(nic, port);
+      const nx = -0.56 + i * 0.16;
+      const nic = createBeveledBox(0.132, 0.088, 0.26, 0.008, 0.003, mats.anodizedObsidian);
+      nic.position.set(nx, 0.16, -0.50);
+      const sink = createSkivedFinArray(0.085, 0.026, 0.12, 9, mats.copper, 'z');
+      sink.position.set(nx, 0.214, -0.48);
+      nicGroup.add(nic, sink);
     }
+    const osfpBank = createOSFPCageRow(8, 0.16, mats, 0x00f5d4);
+    osfpBank.rotation.y = Math.PI;
+    osfpBank.position.set(0, 0.16, -0.63);
+    nicGroup.add(osfpBank);
+
     root.add(nicGroup);
     exp.add(nicGroup, new THREE.Vector3(0, 0.22, -0.35));
     tag(nicGroup, { partId: 'host_uboe_nics', specKey: 'a950_uboe_nics', label: '8× 400G UBoE / RoCE 计算网卡', subLabel: '1:1 匹配 8 卡 · 3.2单 / 6.4双 Tb/s Scale-Out' });
@@ -456,11 +677,15 @@ export function buildA950dtViews(mats) {
     const psuGroup = new THREE.Group();
     for (let p = 0; p < 6; p++) {
       const px = -0.55 + p * 0.22;
-      const psu = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.20, 0.44), mats.busbarSilverCopper);
+      const psu = createBeveledBox(0.195, 0.205, 0.44, 0.010, 0.004, mats.anodizedObsidian);
       psu.position.set(px, -0.18, -0.44);
-      const pull = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.032, 0.04), hwOrange);
-      pull.position.set(px, -0.18, -0.68);
-      psuGroup.add(psu, pull);
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.095, 0.012), mats.bezelVent);
+      vent.position.set(px, -0.14, -0.663);
+      const pull = createBeveledBox(0.132, 0.030, 0.044, 0.005, 0.003, hwOrange);
+      pull.position.set(px, -0.22, -0.682);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.012), mats.nvGreenEmissive);
+      led.position.set(px + 0.062, -0.105, -0.664);
+      psuGroup.add(psu, vent, pull, led);
     }
     root.add(psuGroup);
     exp.add(psuGroup, new THREE.Vector3(0, -0.26, -0.32));
@@ -528,7 +753,7 @@ export function buildA950dtViews(mats) {
     const cableGroup = new THREE.Group();
     const cableCurves = [];
     for (let u = 0; u < 8; u++) {
-      const x = -0.38 + u * 0.108;
+      const x = -0.378 + u * 0.108;
       const p0 = new THREE.Vector3(x, 0.08 + 0.52, -0.80);
       const pMid = new THREE.Vector3(x, 1.28, -1.26 - (u % 2) * 0.08);
       const p1 = new THREE.Vector3(x, 1.44 + 0.52, -0.80);

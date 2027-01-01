@@ -1,5 +1,16 @@
 import * as THREE from 'three';
-import { createCustomChipTexture, createBadgeTexture } from '../../utils/materials.js';
+import { createCustomChipTexture, createBadgeTexture, createSiliconDieMaterial } from '../../utils/materials.js';
+import {
+  createBeveledBox,
+  createSkivedFinArray,
+  createVRMStageBank,
+  createDieMLCCRing,
+  createPCIeBracket,
+  createPCIeGoldFingers,
+  createTorxScrewCluster,
+  createOSFPCageRow,
+  createSmoothPipe
+} from '../../utils/realisticParts.js';
 
 // Interactive 3D Studio Models for NVIDIA RTX PRO 6000D (Blackwell GB202) + GLM-5.4 Full-Stack Deployment
 // 4 Distinct Interactive Views:
@@ -49,34 +60,102 @@ function makeTube(root, curve, radius, color, opacity = 0.65) {
   return mesh;
 }
 
+// Procedural ENIG gold BGA footprint texture for the 2 unpopulated GDDR7 pads (84GB vs 96GB contrast)
+function createUnpopulatedBGATexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#071b16';
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Silkscreen outline
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(10, 10, 236, 236);
+
+  // ENIG gold BGA pad matrix (10x10 with center depopulated channel)
+  ctx.fillStyle = '#d9b14e';
+  for (let r = 0; r < 10; r++) {
+    for (let col = 0; col < 10; col++) {
+      if (col >= 4 && col <= 5) continue;
+      const px = 28 + col * 22;
+      const py = 28 + r * 22;
+      ctx.beginPath();
+      ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Subtle silkscreen reference label in center channel
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+  ctx.font = 'bold 18px monospace';
+  ctx.textAlign = 'center';
+  ctx.save();
+  ctx.translate(128, 128);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('GDDR7 DNP', 0, 6);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 export function buildRTX6000DViews(mats, simState) {
-  // Custom PBR Chip & Badge Textures
-  const gb202DieMat = new THREE.MeshStandardMaterial({
-    map: createCustomChipTexture('NVIDIA BLACKWELL', 'GB202 · 6000D', '156 SM · 19,968 CUDA', '84GB GDDR7 · 128MB L2', '#76b900', false),
-    metalness: 0.78,
-    roughness: 0.16
+  // Custom Photorealistic PBR Chip & Badge Materials
+  const gb202DieMat = createSiliconDieMaterial(
+    'NVIDIA BLACKWELL',
+    'GB202 · 6000D',
+    '156 SM · 19,968 CUDA',
+    '84GB GDDR7 · 128MB L2',
+    '#76b900'
+  );
+  const gddr7ChipMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0d121c,
+    emissive: 0x001b22,
+    emissiveIntensity: 0.22,
+    metalness: 0.28,
+    roughness: 0.32,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.24
   });
-  const gddr7ChipMat = new THREE.MeshStandardMaterial({
-    color: 0x0f172a,
-    emissive: 0x00333a,
-    emissiveIntensity: 0.35,
-    metalness: 0.45,
-    roughness: 0.35
+  const gddrUnderfillMat = new THREE.MeshStandardMaterial({
+    color: 0x1e2530,
+    metalness: 0.35,
+    roughness: 0.58
   });
-  const pcieSwChipMat = new THREE.MeshStandardMaterial({
+  const thermalPadMat = new THREE.MeshStandardMaterial({
+    color: 0x5d7691,
+    metalness: 0.04,
+    roughness: 0.78
+  });
+  const unpopBgaMat = new THREE.MeshPhysicalMaterial({
+    map: createUnpopulatedBGATexture(),
+    metalness: 0.68,
+    roughness: 0.32,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.22
+  });
+  const pcieSwChipMat = new THREE.MeshPhysicalMaterial({
     map: createCustomChipTexture('BROADCOM', 'PEX89000', 'PCIE GEN5 SWITCH', 'P2P 64GB/s UNI', '#a855f7', false),
-    metalness: 0.7,
-    roughness: 0.25
+    metalness: 0.74,
+    roughness: 0.22,
+    clearcoat: 0.6
   });
-  const nicChipMat = new THREE.MeshStandardMaterial({
+  const nicChipMat = new THREE.MeshPhysicalMaterial({
     map: createCustomChipTexture('NVIDIA', 'CONNECTX-7', '400GbE / IB NDR', 'GPUDIRECT RDMA', '#00f5d4', false),
-    metalness: 0.7,
-    roughness: 0.25
+    metalness: 0.74,
+    roughness: 0.22,
+    clearcoat: 0.6
   });
-  const cardBadgeMat = new THREE.MeshStandardMaterial({
+  const cardBadgeMat = new THREE.MeshPhysicalMaterial({
     map: createBadgeTexture('NVIDIA RTX PRO 6000D', 'BLACKWELL GB202 · 84GB GDDR7 ECC · 400W', '#76b900'),
-    roughness: 0.35,
-    metalness: 0.48
+    roughness: 0.24,
+    metalness: 0.62,
+    clearcoat: 0.48,
+    clearcoatRoughness: 0.16
   });
 
   // ===========================================================================
@@ -89,90 +168,167 @@ export function buildRTX6000DViews(mats, simState) {
     const xrayTargets = [];
     const flowParticles = [];
 
-    // Dimensions: Full-Height Full-Length Dual-Slot Card (267mm x 111mm x 40mm scaled ~8x)
+    // Dimensions: Full-Height Full-Length Dual-Slot Passive Server Card (267mm x 111mm x 40mm)
     const L = 2.42, W = 1.02;
 
-    // 1. Rear Die-Cast Backplate (Bottom layer in flat bench view)
+    // 1. CNC-Beveled Die-Cast Backplate + Stiffening Ribs + Rear Thermal Pads + Torx Fasteners
     const backplateGroup = new THREE.Group();
-    const backplate = new THREE.Mesh(new THREE.BoxGeometry(L, 0.022, W), mats.brushedDarkMetal);
+    const backplate = createBeveledBox(L, 0.024, W, 0.04, 0.008, mats.anodizedObsidian);
     backplate.position.set(0, 0.04, 0);
-    backplate.castShadow = true;
-    const goldStrip = new THREE.Mesh(new THREE.BoxGeometry(L - 0.16, 0.025, 0.04), mats.nvGold);
-    goldStrip.position.set(0, 0.042, -W / 2 + 0.09);
-    backplateGroup.add(backplate, goldStrip);
+    backplateGroup.add(backplate);
 
-    // 14x Rear-side GDDR7 Clamshell Modules + Thermal Pads (between backplate and PCB)
+    // Machined longitudinal structural stiffening ribs on outer backplate face
+    for (const rz of [-0.34, -0.14, 0.14, 0.34]) {
+      const rib = createBeveledBox(L - 0.22, 0.008, 0.028, 0.008, 0.002, mats.brushedDarkMetal);
+      rib.position.set(0.02, 0.026, rz);
+      backplateGroup.add(rib);
+    }
+
+    // Recessed GPU die rear MLCC pocket window on backplate underside
+    const rearPocketFrame = createBeveledBox(0.36, 0.008, 0.36, 0.018, 0.003, mats.chassisSteel);
+    rearPocketFrame.position.set(-0.10, 0.026, 0);
+    const rearPocketInner = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.010, 0.30), mats.pcbBianca);
+    rearPocketInner.position.set(-0.10, 0.027, 0);
+    const rearDieCaps = createDieMLCCRing(0.11, 8, 0.022, mats);
+    rearDieCaps.position.set(-0.10, 0, 0);
+    backplateGroup.add(rearPocketFrame, rearPocketInner, rearDieCaps);
+
+    // Signature NVIDIA champagne-gold recessed perimeter trim grooves
+    const goldGrooveTop = createBeveledBox(L - 0.16, 0.010, 0.032, 0.010, 0.002, mats.nvGold);
+    goldGrooveTop.position.set(0, 0.048, -W / 2 + 0.072);
+    const goldGrooveBot = createBeveledBox(L - 0.16, 0.010, 0.024, 0.008, 0.002, mats.nvGold);
+    goldGrooveBot.position.set(0, 0.048, W / 2 - 0.072);
+    backplateGroup.add(goldGrooveTop, goldGrooveBot);
+
+    // Full perimeter of countersunk Torx screws + 4 spring-loaded GPU X-clamp screws
+    const bpScrewCoords = [];
+    for (const sx of [-1.11, -0.68, -0.22, 0.24, 0.70, 1.11]) {
+      bpScrewCoords.push([sx, 0.052, -W / 2 + 0.042]);
+      bpScrewCoords.push([sx, 0.052, W / 2 - 0.042]);
+    }
+    bpScrewCoords.push([-1.11, 0.052, 0], [1.11, 0.052, 0]);
+    // 4 GPU retention X-clamp fasteners
+    for (const dx of [-0.21, 0.21]) {
+      for (const dz of [-0.21, 0.21]) {
+        bpScrewCoords.push([-0.10 + dx, 0.052, dz]);
+      }
+    }
+    backplateGroup.add(createTorxScrewCluster(bpScrewCoords, 0.016, mats));
+
+    // 14x Rear-side GDDR7 Clamshell FBGA Modules + Soft Silicone Thermal Pad Pillows
     const rearMemPos = [
-      [-0.42, -0.32], [-0.26, -0.32], [-0.10, -0.32], [0.06, -0.32], [0.22, -0.32],
-      [-0.42, 0.32], [-0.26, 0.32], [-0.10, 0.32], [0.06, 0.32], [0.22, 0.32],
-      [-0.50, -0.16], [-0.50, 0.0], [-0.50, 0.16],
-      [0.34, 0.0]
+      [-0.40, -0.36], [-0.25, -0.36], [-0.10, -0.36], [0.05, -0.36], [0.20, -0.36],
+      [-0.40, 0.36], [-0.25, 0.36], [-0.10, 0.36], [0.05, 0.36], [0.20, 0.36],
+      [-0.52, -0.18], [-0.52, 0.0], [-0.52, 0.18],
+      [0.32, 0.0]
     ];
     for (const [mx, mz] of rearMemPos) {
-      const chip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.018, 0.13), gddr7ChipMat);
-      chip.position.set(mx, 0.11, mz);
-      backplateGroup.add(chip);
+      // Soft thermal pad pillow coupling rear GDDR7 to CNC backplate
+      const pad = createBeveledBox(0.118, 0.022, 0.132, 0.012, 0.004, thermalPadMat);
+      pad.position.set(mx, 0.072, mz);
+      // Rear GDDR7 FBGA chip package + underfill rim
+      const underfill = new THREE.Mesh(new THREE.BoxGeometry(0.116, 0.005, 0.130), gddrUnderfillMat);
+      underfill.position.set(mx, 0.118, mz);
+      const chip = createBeveledBox(0.110, 0.020, 0.124, 0.008, 0.003, gddr7ChipMat);
+      chip.position.set(mx, 0.104, mz);
+      backplateGroup.add(pad, underfill, chip);
     }
+    tag(backplateGroup, { partId: 'card_pcb', specKey: 'card_pcb', label: '14 层高密度 HDI PCB & CNC 压铸背板', subLabel: '双面 14+14 GDDR7 Clamshell 布线 · 28 Gbps PAM3' });
     root.add(backplateGroup);
     exp.add(backplateGroup, new THREE.Vector3(0, -0.44, 0));
 
-    // 2. Main 14-Layer High-Density HDI PCB
+    // 2. Main 14-Layer High-Density HDI PCB + Authentic Stamped Stainless Dual-Slot Passive Exhaust Bracket
     const pcbGroup = new THREE.Group();
-    const pcb = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, 0.032, W - 0.04), mats.pcbBianca);
+    const pcb = createBeveledBox(L - 0.04, 0.032, W - 0.04, 0.020, 0.004, mats.pcbBianca);
     pcb.position.set(0, 0.18, 0);
-    pcb.castShadow = true;
-    pcb.receiveShadow = true;
     pcbGroup.add(pcb);
 
-    // Rear Dual-Slot Steel I/O Bracket (Left side, x = -L/2)
-    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, W + 0.08), mats.chassisSteel);
-    bracket.position.set(-L / 2 - 0.01, 0.28, 0);
+    // Authentic stamped stainless dual-slot passive airflow I/O bracket (open exhaust louvers + mounting flange + tongue)
+    const bracket = createPCIeBracket(0.42, W, mats, false);
+    bracket.position.set(-L / 2 - 0.012, 0.335, 0);
     pcbGroup.add(bracket);
+
+    // Board-level micro-details: BIOS SPI flash IC, PWM controller IC, and brass mounting standoffs
+    const pwmIc = createBeveledBox(0.085, 0.012, 0.085, 0.006, 0.002, mats.darkPlastic);
+    pwmIc.position.set(0.88, 0.202, -0.30);
+    const spiIc = createBeveledBox(0.055, 0.010, 0.045, 0.004, 0.002, mats.darkPlastic);
+    spiIc.position.set(-0.92, 0.201, 0.30);
+    pcbGroup.add(pwmIc, spiIc);
+    pcbGroup.add(createTorxScrewCluster([
+      [-1.08, 0.200, -0.42], [-1.08, 0.200, 0.42],
+      [1.08, 0.200, -0.42], [1.08, 0.200, 0.42]
+    ], 0.018, mats));
+
     root.add(pcbGroup);
     exp.add(pcbGroup, new THREE.Vector3(0, 0, 0));
     tag(pcbGroup, { partId: 'card_pcb', specKey: 'card_pcb', label: '14 层高密度 HDI PCB & 金属背板', subLabel: '双面 14+14 GDDR7 Clamshell 布线 · 28 Gbps PAM3' });
     interactiveGroups.set('card_pcb', pcbGroup);
 
-    // 3. PCIe Gen5 x16 Gold Fingers (Bottom edge, +Z side) + NO NVLink marker on -Z edge
+    // 3. Notched PCIe Gen5 x16 Individual Gold Fingers (+Z edge) + NO NVLink Marker (-Z edge)
     const pcieGroup = new THREE.Group();
-    const pcieTab = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.034, 0.10), mats.pcbBianca);
-    pcieTab.position.set(-0.36, 0.18, W / 2 + 0.03);
-    const goldFingers = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.037, 0.065), mats.nvGold);
-    goldFingers.position.set(-0.36, 0.18, W / 2 + 0.048);
-    // Explicit "NO NVLink" dim red/slate cap on top edge (-Z)
+    const goldFingers = createPCIeGoldFingers(0.92, mats);
+    goldFingers.position.set(-0.34, 0.18, W / 2 + 0.032);
+    // Explicit "NO NVLink" structural blanking plate on top edge (-Z)
+    const noNvlinkFrame = createBeveledBox(0.48, 0.022, 0.042, 0.008, 0.003, mats.anodizedObsidian);
+    noNvlinkFrame.position.set(-0.25, 0.198, -W / 2 + 0.034);
     const noNvlinkBar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.024, 0.035),
-      new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0xef4444, emissiveIntensity: 0.35, roughness: 0.5 })
+      new THREE.BoxGeometry(0.42, 0.010, 0.022),
+      new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0xef4444, emissiveIntensity: 0.42, roughness: 0.45 })
     );
-    noNvlinkBar.position.set(-0.25, 0.20, -W / 2 + 0.03);
-    pcieGroup.add(pcieTab, goldFingers, noNvlinkBar);
+    noNvlinkBar.position.set(-0.25, 0.208, -W / 2 + 0.034);
+    pcieGroup.add(goldFingers, noNvlinkFrame, noNvlinkBar);
     root.add(pcieGroup);
     exp.add(pcieGroup, new THREE.Vector3(0, -0.14, 0.24));
     tag(pcieGroup, { partId: 'card_pcie', specKey: 'card_pcie', targetMode: 'cluster', label: 'PCIe Gen5 x16 金手指 (❌ 无 NVLink!)', subLabel: '单向 64 GB/s · 双击查看多台 8卡互联拓扑' });
     interactiveGroups.set('card_pcie', pcieGroup);
 
-    // 4. Blackwell GB202 Monolithic Die + Substrate Package (Center)
+    // 4. Iridescent Blackwell GB202 Monolithic Silicon Die + Chamfered Stainless Retention Shim + SMD MLCC Ring
     const dieGroup = new THREE.Group();
-    const pkgSubstrate = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.028, 0.54), mats.pcbBianca);
-    pkgSubstrate.position.set(-0.10, 0.212, 0);
-    const retentionShim = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.034, 0.56), mats.chassisSteel);
-    retentionShim.position.set(-0.10, 0.21, 0);
-    const siliconDie = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.042, 0.36), gb202DieMat);
-    siliconDie.position.set(-0.10, 0.236, 0);
+    // Stepped chamfered stainless steel retention shim framing the organic package
+    const retentionShim = createBeveledBox(0.585, 0.026, 0.585, 0.022, 0.006, mats.chassisSteel);
+    retentionShim.position.set(-0.10, 0.206, 0);
+    // 4 raised stainless retention rim rails around substrate edge
+    const rimSpecs = [
+      [0.57, 0.012, 0.026, -0.10, 0.224, -0.272],
+      [0.57, 0.012, 0.026, -0.10, 0.224, 0.272],
+      [0.026, 0.012, 0.52, -0.372, 0.224, 0],
+      [0.026, 0.012, 0.52, 0.172, 0.224, 0]
+    ];
+    for (const [rw, rh, rd, rx, ry, rz] of rimSpecs) {
+      const rail = createBeveledBox(rw, rh, rd, 0.006, 0.002, mats.qdSteel);
+      rail.position.set(rx, ry, rz);
+      dieGroup.add(rail);
+    }
+
+    // Organic FC-BGA Package Substrate
+    const pkgSubstrate = createBeveledBox(0.535, 0.024, 0.535, 0.014, 0.004, mats.b300Substrate);
+    pkgSubstrate.position.set(-0.10, 0.214, 0);
+
+    // Dense Golden SMD MLCC Bypass Capacitor Ring surrounding the bare GB202 die
+    const mlccRing = createDieMLCCRing(0.222, 18, 0.230, mats);
+    mlccRing.position.set(-0.10, 0, 0);
+
+    // Beveled silicon die plinth + UV-accurate iridescent GB202 wafer top surface
+    const diePlinth = createBeveledBox(0.368, 0.026, 0.368, 0.006, 0.004, mats.hbmStack);
+    diePlinth.position.set(-0.10, 0.238, 0);
+    const siliconDie = new THREE.Mesh(new THREE.BoxGeometry(0.356, 0.010, 0.356), gb202DieMat);
+    siliconDie.position.set(-0.10, 0.252, 0);
     siliconDie.castShadow = true;
-    // Subtle glowing green silicon perimeter ring
+
+    // Subtle glowing green silicon perimeter accent
     const dieGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(0.385, 0.012, 0.385),
-      new THREE.MeshBasicMaterial({ color: 0x76b900, transparent: true, opacity: 0.55 })
+      new THREE.BoxGeometry(0.382, 0.006, 0.382),
+      new THREE.MeshBasicMaterial({ color: 0x76b900, transparent: true, opacity: 0.48 })
     );
     dieGlow.position.set(-0.10, 0.228, 0);
-    dieGroup.add(retentionShim, pkgSubstrate, siliconDie, dieGlow);
+
+    dieGroup.add(retentionShim, pkgSubstrate, mlccRing, diePlinth, siliconDie, dieGlow);
     root.add(dieGroup);
     exp.add(dieGroup, new THREE.Vector3(0, 0.26, 0));
     tag(dieGroup, { partId: 'card_gb202', specKey: 'card_gb202', targetMode: 'die_sm', label: 'Blackwell GB202 裸晶 (156 SM)', subLabel: '19,968 CUDA · 624 Tensor Core · 128MB L2 · 双击钻入芯片内部' });
     interactiveGroups.set('card_gb202', dieGroup);
 
-    // 5. 14x Front-Side GDDR7 ECC Chips (28 total with rear = 84 GB) + 2 Unpopulated Pads (contrast 96GB)
+    // 5. 14x Detailed Front-Side GDDR7 ECC FBGA Chips + 2 Distinct Copper-Gold Unpopulated ENIG Solder Pads
     const gddrGroup = new THREE.Group();
     const frontMemSlots = [
       // Top row (-Z): 5 active
@@ -183,25 +339,33 @@ export function buildRTX6000DViews(mats, simState) {
       { x: 0.05, z: 0.36, active: true }, { x: 0.20, z: 0.36, active: true },
       // Left column (-X): 3 active
       { x: -0.52, z: -0.18, active: true }, { x: -0.52, z: 0.0, active: true }, { x: -0.52, z: 0.18, active: true },
-      // Right column (+X): 1 active + 2 unpopulated (showing 448-bit cut-down vs 512-bit 96GB!)
+      // Right column (+X): 1 active + 2 unpopulated ENIG BGA footprints (84GB vs 96GB!)
       { x: 0.32, z: 0.0, active: true },
       { x: 0.32, z: -0.18, active: false }, { x: 0.32, z: 0.18, active: false }
     ];
-    const unpopMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.2, transparent: true, opacity: 0.45 });
     const gddrAccentMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
 
     for (const slot of frontMemSlots) {
       if (slot.active) {
-        const pkg = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.024, 0.13), gddr7ChipMat);
-        pkg.position.set(slot.x, 0.21, slot.z);
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.004, 0.016), gddrAccentMat);
-        strip.position.set(slot.x, 0.224, slot.z);
-        gddrGroup.add(pkg, strip);
+        // Solder-ball underfill trim beneath FBGA package
+        const underfill = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.006, 0.132), gddrUnderfillMat);
+        underfill.position.set(slot.x, 0.199, slot.z);
+        // Micro-chamfered GDDR7 FBGA epoxy body
+        const pkg = createBeveledBox(0.113, 0.022, 0.127, 0.009, 0.003, gddr7ChipMat);
+        pkg.position.set(slot.x, 0.213, slot.z);
+        // Laser-etched markings stripe + Pin-1 gold indicator
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.003, 0.012), gddrAccentMat);
+        strip.position.set(slot.x, 0.225, slot.z);
+        const pin1 = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.003, 0.011), mats.nvGold);
+        pin1.position.set(slot.x - 0.040, 0.225, slot.z - 0.045);
+        gddrGroup.add(underfill, pkg, strip, pin1);
       } else {
-        // Unpopulated solder pad showing 84GB (28 chips) vs 96GB (32 chips)
-        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.005, 0.125), unpopMat);
-        pad.position.set(slot.x, 0.20, slot.z);
-        gddrGroup.add(pad);
+        // Authentic unpopulated ENIG copper-gold BGA solder pad array (shows 84GB = 28 chips vs 96GB = 32 chips)
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.114, 0.005, 0.128), unpopBgaMat);
+        pad.position.set(slot.x, 0.199, slot.z);
+        const padRim = createBeveledBox(0.120, 0.003, 0.134, 0.006, 0.001, mats.nvGold);
+        padRim.position.set(slot.x, 0.197, slot.z);
+        gddrGroup.add(padRim, pad);
       }
     }
     root.add(gddrGroup);
@@ -209,61 +373,154 @@ export function buildRTX6000DViews(mats, simState) {
     tag(gddrGroup, { partId: 'card_gddr7', specKey: 'card_gddr7', targetMode: 'die_sm', label: '28× 3GB GDDR7 ECC (84 GB · 非 HBM!)', subLabel: '448-bit · ~1.57 TB/s (右留空焊位对比 96GB 版)' });
     interactiveGroups.set('card_gddr7', gddrGroup);
 
-    // 6. 18+4 Phase VRM Power Delivery & 12V-2x6 16-Pin Connector (Right side +X)
+    // 6. 20-Phase Real VRM Power Delivery (Both Sides of GPU) + Detailed 12V-2x6 16-Pin Rear Power Receptacle
     const vrmGroup = new THREE.Group();
-    for (let r = 0; r < 6; r++) {
-      const z = -0.34 + r * 0.136;
-      const choke = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, 0.08), mats.rackFrame);
-      choke.position.set(0.56, 0.225, z);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.06, 12), mats.chassisSteel);
-      cap.position.set(0.68, 0.23, z);
-      const drmos = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.022, 0.055), mats.darkPlastic);
-      drmos.position.set(0.47, 0.208, z);
-      vrmGroup.add(choke, cap, drmos);
+    // Primary Right-Side 10-Phase GPU Core VRM Bank (DrMOS facing GPU at -X, chokes center, polymer caps outer +X)
+    const vrmRightMain = createVRMStageBank(10, 0.082, mats, 'z');
+    vrmRightMain.position.set(0.57, 0.196, 0);
+    vrmRightMain.rotation.y = Math.PI;
+    // Secondary Right-Side 4-Phase Memory/Aux VRM Bank
+    const vrmRightAux = createVRMStageBank(4, 0.086, mats, 'z');
+    vrmRightAux.position.set(0.81, 0.196, 0.18);
+    vrmRightAux.rotation.y = Math.PI;
+    // Left-Side 6-Phase GPU Core & PCIe Rail VRM Bank (DrMOS facing GPU at +X)
+    const vrmLeft = createVRMStageBank(6, 0.086, mats, 'z');
+    vrmLeft.position.set(-0.84, 0.196, 0);
+    vrmGroup.add(vrmRightMain, vrmRightAux, vrmLeft);
+
+    // Detailed 16-Pin 12V-2x6 Rear Server Power Header Housing (+X rear edge)
+    const pwrGroup = new THREE.Group();
+    pwrGroup.position.set(1.07, 0.244, -0.10);
+    const pwrHousing = createBeveledBox(0.155, 0.088, 0.225, 0.012, 0.005, mats.darkPlastic);
+    const pwrCavity = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.066, 0.192), mats.ferriteDark);
+    pwrCavity.position.set(0.068, 0, 0);
+    const pwrLatch = createBeveledBox(0.095, 0.018, 0.056, 0.005, 0.002, mats.brushedDarkMetal);
+    pwrLatch.position.set(0.01, 0.050, 0);
+    pwrGroup.add(pwrHousing, pwrCavity, pwrLatch);
+
+    // 12 Heavy Gold Power Pins (2 rows x 6 cols) + 4 Recessed Gold Sense Pins
+    const pwrPinGeo = new THREE.BoxGeometry(0.042, 0.014, 0.014);
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 6; c++) {
+        const pin = new THREE.Mesh(pwrPinGeo, mats.nvGold);
+        pin.position.set(0.072, -0.014 + r * 0.024, -0.070 + c * 0.028);
+        pwrGroup.add(pin);
+      }
     }
-    // 16-pin 12V-2x6 Power Header at far right edge
-    const pwrConn = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.085, 0.20), mats.darkPlastic);
-    pwrConn.position.set(1.06, 0.24, -0.10);
-    const pwrGold = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.06, 0.16), mats.nvGold);
-    pwrGold.position.set(1.13, 0.24, -0.10);
-    vrmGroup.add(pwrConn, pwrGold);
+    const sensePinGeo = new THREE.BoxGeometry(0.032, 0.007, 0.007);
+    for (let s = 0; s < 4; s++) {
+      const spin = new THREE.Mesh(sensePinGeo, mats.nvGold);
+      spin.position.set(0.068, 0.024, -0.030 + s * 0.020);
+      pwrGroup.add(spin);
+    }
+    vrmGroup.add(pwrGroup);
+
     root.add(vrmGroup);
     exp.add(vrmGroup, new THREE.Vector3(0.24, 0.12, 0));
-    tag(vrmGroup, { partId: 'card_vrm', specKey: 'card_vrm', label: '18+4 相 DrMOS VRM & 12V-2×6 接口', subLabel: '400W TDP 低纹波大电流数字供电' });
+    tag(vrmGroup, { partId: 'card_vrm', specKey: 'card_vrm', label: '20 相 DrMOS VRM & 12V-2×6 尾部接口', subLabel: '400W TDP 低纹波大电流数字供电 · 铁素体电感 + 固态电容' });
     interactiveGroups.set('card_vrm', vrmGroup);
 
-    // 7. Vapor-Chamber Copper Base + High-Density Skived Fin Stack + Dual-Slot Enterprise Shroud
+    // 7. Stepped Copper Vapor Chamber + 5 Bent Sintered Copper Heatpipes + 85-Fin Skived Aluminum Tunnel + CNC Obsidian/Gold Shroud
     const shroudGroup = new THREE.Group();
-    const vaporBase = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.03, 0.84), mats.copper);
-    vaporBase.position.set(-0.08, 0.29, 0);
-    shroudGroup.add(vaporBase);
 
-    // Dense Copper/Aluminum Fin Stack across card length
-    const finMat = new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: 0.82, roughness: 0.28 });
-    for (let i = 0; i < 28; i++) {
-      const fx = -1.06 + i * 0.076;
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.22, 0.88), finMat);
-      fin.position.set(fx, 0.415, 0);
-      shroudGroup.add(fin);
+    // Stepped CNC Copper Vapor Chamber Cold Plate + Die Pedestal + VRM Thermal Plate
+    const vaporBase = createBeveledBox(0.98, 0.034, 0.86, 0.034, 0.006, mats.copper);
+    vaporBase.position.set(-0.10, 0.288, 0);
+    const dieContactPad = createBeveledBox(0.42, 0.018, 0.42, 0.014, 0.004, mats.copper);
+    dieContactPad.position.set(-0.10, 0.266, 0);
+    const vrmColdBridge = createBeveledBox(0.32, 0.020, 0.78, 0.018, 0.004, mats.copper);
+    vrmColdBridge.position.set(0.58, 0.284, 0);
+    shroudGroup.add(vaporBase, dieContactPad, vrmColdBridge);
+
+    // 5 Smooth Bent Sintered Copper Heatpipes snaking from Vapor Chamber through the 85-fin tunnel
+    const pipeZOffsets = [-0.30, -0.15, 0.0, 0.15, 0.30];
+    for (let i = 0; i < pipeZOffsets.length; i++) {
+      const pz = pipeZOffsets[i];
+      const archY = 0.385 + (i % 2 === 0 ? 0.032 : -0.012);
+      const pts = [
+        [-1.06, archY, pz * 1.04],
+        [-0.72, archY + 0.015, pz * 0.96],
+        [-0.36, 0.302, pz * 0.72],
+        [-0.10, 0.296, pz * 0.62],
+        [0.24, 0.306, pz * 0.78],
+        [0.64, archY + 0.012, pz * 0.98],
+        [1.06, archY, pz * 1.04]
+      ];
+      const { mesh: pipeMesh } = createSmoothPipe(pts, 0.016, mats.copper);
+      shroudGroup.add(pipeMesh);
     }
 
-    // Outer Sleek Matte-Black & Gold Enterprise Server Shroud Cover
-    const shroudTop = new THREE.Mesh(new THREE.BoxGeometry(L, 0.028, W), mats.chassisCover);
-    shroudTop.position.set(0, 0.545, 0);
-    const shroudFront = new THREE.Mesh(new THREE.BoxGeometry(L, 0.26, 0.022), mats.brushedDarkMetal);
-    shroudFront.position.set(0, 0.41, W / 2 - 0.01);
-    const shroudBack = new THREE.Mesh(new THREE.BoxGeometry(L, 0.26, 0.022), mats.brushedDarkMetal);
-    shroudBack.position.set(0, 0.41, -W / 2 + 0.01);
-    const badgePlate = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.015, 0.28), cardBadgeMat);
-    badgePlate.position.set(0.05, 0.562, 0);
-    const accentStripe = new THREE.Mesh(new THREE.BoxGeometry(L - 0.08, 0.022, 0.032), mats.nvGold);
-    accentStripe.position.set(0, 0.555, W / 2 - 0.04);
-    shroudGroup.add(shroudTop, shroudFront, shroudBack, badgePlate, accentStripe);
-    xrayTargets.push(shroudTop, shroudFront, shroudBack);
+    // 85-Fin Ultra-Thin Skived Linear-Flow Aluminum Heatsink Tunnel (front-to-back server airflow!)
+    const finTunnel = createSkivedFinArray(2.18, 0.218, 0.88, 85, mats.alFin, 'x');
+    finTunnel.position.set(0.0, 0.416, 0);
+    shroudGroup.add(finTunnel);
+
+    // Transverse brazed aluminum fin-stiffener tie bars across top of fin stack
+    for (const bx of [-0.78, 0.0, 0.78]) {
+      const tieBar = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.008, 0.89), mats.chassisSteel);
+      tieBar.position.set(bx, 0.526, 0);
+      shroudGroup.add(tieBar);
+    }
+
+    // Dedicated cloned shroud shell materials so X-Ray ghosts ONLY the shroud without affecting the backplate!
+    const shroudShellMat = mats.anodizedObsidian.clone();
+    const shroudInsetMat = mats.brushedDarkMetal.clone();
+    const shroudGoldMat = mats.nvGold.clone();
+
+    // Multi-Piece Open-Ended CNC-Beveled Matte-Obsidian Server Shroud (Open +X intake & -X exhaust!)
+    const shroudTop = createBeveledBox(L, 0.030, W, 0.042, 0.009, shroudShellMat);
+    shroudTop.position.set(0, 0.548, 0);
+    const shroudCenterChannel = createBeveledBox(1.56, 0.010, 0.46, 0.024, 0.004, shroudInsetMat);
+    shroudCenterChannel.position.set(0.04, 0.562, 0);
+
+    // Left & Right Sculpted Side Walls (+Z and -Z) leaving front/rear airflow tunnel wide open
+    const shroudFront = createBeveledBox(L - 0.02, 0.252, 0.032, 0.014, 0.006, shroudShellMat);
+    shroudFront.position.set(0, 0.416, W / 2 - 0.016);
+    const shroudBack = createBeveledBox(L - 0.02, 0.252, 0.032, 0.014, 0.006, shroudShellMat);
+    shroudBack.position.set(0, 0.416, -W / 2 + 0.016);
+
+    // Signature NVIDIA Champagne-Gold Anodized Perimeter Bezel Rails & Side Inlays
+    const goldTopFrontRail = createBeveledBox(L - 0.08, 0.016, 0.028, 0.008, 0.003, shroudGoldMat);
+    goldTopFrontRail.position.set(0, 0.558, W / 2 - 0.038);
+    const goldTopBackRail = createBeveledBox(L - 0.08, 0.016, 0.028, 0.008, 0.003, shroudGoldMat);
+    goldTopBackRail.position.set(0, 0.558, -W / 2 + 0.038);
+    const goldSideFrontInlay = createBeveledBox(L - 0.26, 0.030, 0.010, 0.008, 0.002, shroudGoldMat);
+    goldSideFrontInlay.position.set(0, 0.422, W / 2 + 0.001);
+    const goldSideBackInlay = createBeveledBox(L - 0.26, 0.030, 0.010, 0.008, 0.002, shroudGoldMat);
+    goldSideBackInlay.position.set(0, 0.422, -W / 2 - 0.001);
+
+    // Front (+X) intake champagne-gold vertical corner cheek bezels framing the open 85-fin aluminum tunnel
+    const intakeCheekL = createBeveledBox(0.024, 0.242, 0.038, 0.008, 0.003, shroudGoldMat);
+    intakeCheekL.position.set(L / 2 - 0.012, 0.416, -W / 2 + 0.022);
+    const intakeCheekR = createBeveledBox(0.024, 0.242, 0.038, 0.008, 0.003, shroudGoldMat);
+    intakeCheekR.position.set(L / 2 - 0.012, 0.416, W / 2 - 0.022);
+
+    // Engraved Metallic NVIDIA RTX PRO 6000D Nameplate inside Champagne-Gold Bezel
+    const badgeBezel = createBeveledBox(1.22, 0.012, 0.31, 0.016, 0.003, shroudGoldMat);
+    badgeBezel.position.set(0.04, 0.566, 0);
+    const badgePlate = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.010, 0.27), cardBadgeMat);
+    badgePlate.position.set(0.04, 0.571, 0);
+
+    // Countersunk Torx screws securing top shroud cover
+    const shroudScrews = createTorxScrewCluster([
+      [-1.12, 0.564, -0.44], [-1.12, 0.564, 0.44],
+      [0.0, 0.564, -0.44], [0.0, 0.564, 0.44],
+      [1.12, 0.564, -0.44], [1.12, 0.564, 0.44]
+    ], 0.015, mats);
+
+    shroudGroup.add(
+      shroudTop, shroudCenterChannel, shroudFront, shroudBack,
+      goldTopFrontRail, goldTopBackRail, goldSideFrontInlay, goldSideBackInlay,
+      intakeCheekL, intakeCheekR, badgeBezel, badgePlate, shroudScrews
+    );
+    xrayTargets.push(
+      shroudTop, shroudCenterChannel, shroudFront, shroudBack,
+      goldTopFrontRail, goldTopBackRail, goldSideFrontInlay, goldSideBackInlay
+    );
 
     root.add(shroudGroup);
     exp.add(shroudGroup, new THREE.Vector3(0, 0.72, 0));
-    tag(shroudGroup, { partId: 'card_shroud', specKey: 'card_shroud', label: '双槽 400W 均热板铜鳍散热模组', subLabel: '标准 4U 8卡服务器直通风道 · 前吸后排' });
+    tag(shroudGroup, { partId: 'card_shroud', specKey: 'card_shroud', label: '双槽 400W 均热板铜管铝鳍散热模组', subLabel: '均热板 + 5 热管 + 85 片铲齿铝鳍直通风道 · 前吸后排' });
     interactiveGroups.set('card_shroud', shroudGroup);
 
     // Animated Data & Airflow Particles
@@ -282,8 +539,8 @@ export function buildRTX6000DViews(mats, simState) {
       { id: 'card_gb202', specKey: 'card_gb202', mode: 'die_sm', label: 'GB202 裸晶 · 156 SM / 128MB L2', pos: new THREE.Vector3(-0.10, 0.46, 0) },
       { id: 'card_gddr7', specKey: 'card_gddr7', mode: 'die_sm', label: '28× GDDR7 (84GB · 1.57 TB/s · 非 HBM)', pos: new THREE.Vector3(-0.48, 0.32, 0.40) },
       { id: 'card_pcie', specKey: 'card_pcie', mode: 'cluster', label: 'PCIe Gen5 x16 (❌ 无 NVLink)', pos: new THREE.Vector3(-0.35, 0.14, 0.62) },
-      { id: 'card_vrm', specKey: 'card_vrm', label: '18+4 相 VRM · 400W 12V-2×6', pos: new THREE.Vector3(0.95, 0.36, -0.15) },
-      { id: 'card_shroud', specKey: 'card_shroud', label: '双槽 400W 均热板铜鳍导流罩', pos: new THREE.Vector3(0.25, 0.92, 0) }
+      { id: 'card_vrm', specKey: 'card_vrm', label: '20 相 VRM · 400W 12V-2×6', pos: new THREE.Vector3(0.95, 0.36, -0.15) },
+      { id: 'card_shroud', specKey: 'card_shroud', label: '双槽 400W 均热板 85 鳍直通导流罩', pos: new THREE.Vector3(0.25, 0.92, 0) }
     ];
 
     return {
@@ -301,10 +558,14 @@ export function buildRTX6000DViews(mats, simState) {
       },
       setExplode(a) { exp.apply(a); },
       setXRay(on) {
+        const seen = new Set();
         for (const m of xrayTargets) {
+          if (seen.has(m.material)) continue;
+          seen.add(m.material);
           m.material.transparent = on;
-          m.material.opacity = on ? 0.22 : 1.0;
+          m.material.opacity = on ? 0.20 : 1.0;
           m.material.depthWrite = !on;
+          m.material.needsUpdate = true;
         }
       },
       update(dt, flow1, flow2) {
@@ -333,26 +594,64 @@ export function buildRTX6000DViews(mats, simState) {
 
     // --- LEFT HALF (x = -0.85): GB202 MONOLITHIC DIE FLOORPLAN ---
     const dieOffsetX = -0.85;
-    const substrate = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.05, 1.95), mats.pcbBianca);
+    // Beveled FC-BGA organic package substrate + machined stainless heatspreader bezel + MLCC ring
+    const substrate = createBeveledBox(2.22, 0.056, 2.02, 0.045, 0.009, mats.b300Substrate);
     substrate.position.set(dieOffsetX, 0.025, 0);
-    substrate.receiveShadow = true;
     root.add(substrate);
+
+    // Metallic stainless heatspreader perimeter bezel around substrate
+    const bezelRails = [
+      [2.24, 0.024, 0.055, dieOffsetX, 0.054, -0.985],
+      [2.24, 0.024, 0.055, dieOffsetX, 0.054, 0.985],
+      [0.055, 0.024, 1.94, dieOffsetX - 1.085, 0.054, 0],
+      [0.055, 0.024, 1.94, dieOffsetX + 1.085, 0.054, 0]
+    ];
+    for (const [bw, bh, bd, bx, by, bz] of bezelRails) {
+      const bRail = createBeveledBox(bw, bh, bd, 0.010, 0.003, mats.chassisSteel);
+      bRail.position.set(bx, by, bz);
+      root.add(bRail);
+    }
+    root.add(createTorxScrewCluster([
+      [dieOffsetX - 1.03, 0.068, -0.93],
+      [dieOffsetX + 1.03, 0.068, -0.93],
+      [dieOffsetX - 1.03, 0.068, 0.93],
+      [dieOffsetX + 1.03, 0.068, 0.93]
+    ], 0.024, mats));
+
+    // Iridescent monolithic GB202 silicon base floorplate (shimmers as camera orbits!)
+    const siliconBaseMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0d192b,
+      metalness: 0.78,
+      roughness: 0.13,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      iridescence: 1.0,
+      iridescenceIOR: 1.78,
+      iridescenceThicknessRange: [180, 540]
+    });
+    const siliconBase = createBeveledBox(1.56, 0.022, 1.56, 0.018, 0.004, siliconBaseMat);
+    siliconBase.position.set(dieOffsetX, 0.060, 0.02);
+    root.add(siliconBase);
+
+    const dieMlccRing = createDieMLCCRing(0.84, 18, 0.058, mats);
+    dieMlccRing.position.set(dieOffsetX, 0, 0);
+    root.add(dieMlccRing);
 
     // 1. 14x 32-bit GDDR7 Memory Controllers + External GDDR7 Chips (Left & Right edges of Die)
     const mcGroup = new THREE.Group();
     const mcMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x00a8b5, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.65 });
     for (let i = 0; i < 7; i++) {
       const z = -0.66 + i * 0.22;
-      // Left 7 MCs + 7 GDDR7 packages
-      const mcL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.16), mcMat);
-      mcL.position.set(dieOffsetX - 0.72, 0.09, z);
-      const chipL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.17), gddr7ChipMat);
-      chipL.position.set(dieOffsetX - 0.94, 0.08, z);
-      // Right 7 MCs + 7 GDDR7 packages
-      const mcR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.16), mcMat);
-      mcR.position.set(dieOffsetX + 0.72, 0.09, z);
-      const chipR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.17), gddr7ChipMat);
-      chipR.position.set(dieOffsetX + 0.94, 0.08, z);
+      // Left 7 MCs + 7 beveled GDDR7 FBGA packages
+      const mcL = createBeveledBox(0.11, 0.08, 0.16, 0.010, 0.003, mcMat);
+      mcL.position.set(dieOffsetX - 0.72, 0.095, z);
+      const chipL = createBeveledBox(0.15, 0.058, 0.17, 0.012, 0.004, gddr7ChipMat);
+      chipL.position.set(dieOffsetX - 0.94, 0.084, z);
+      // Right 7 MCs + 7 beveled GDDR7 FBGA packages
+      const mcR = createBeveledBox(0.11, 0.08, 0.16, 0.010, 0.003, mcMat);
+      mcR.position.set(dieOffsetX + 0.72, 0.095, z);
+      const chipR = createBeveledBox(0.15, 0.058, 0.17, 0.012, 0.004, gddr7ChipMat);
+      chipR.position.set(dieOffsetX + 0.94, 0.084, z);
       mcGroup.add(mcL, chipL, mcR, chipR);
     }
     root.add(mcGroup);
@@ -610,28 +909,52 @@ export function buildRTX6000DViews(mats, simState) {
       const nodeGroup = new THREE.Group();
       const W = 1.85, H = 0.76, D = 1.55;
 
-      // Chassis floor & semi-transparent top cover
-      const base = new THREE.Mesh(new THREE.BoxGeometry(W, 0.03, D), mats.chassisSteel);
-      base.position.set(centerX, 0.015, 0);
-      base.receiveShadow = true;
-      const mb = new THREE.Mesh(new THREE.BoxGeometry(W - 0.10, 0.025, D - 0.12), mats.pcbBianca);
-      mb.position.set(centerX, 0.045, 0);
+      // CNC-beveled 4U chassis floorpan, corner structural rails, rack ears & semi-transparent cover
+      const base = createBeveledBox(W, 0.036, D, 0.028, 0.006, mats.anodizedObsidian);
+      base.position.set(centerX, 0.018, 0);
+      const mb = createBeveledBox(W - 0.12, 0.024, D - 0.14, 0.016, 0.004, mats.pcbBianca);
+      mb.position.set(centerX, 0.048, 0);
+
+      // 4U Vertical Aluminum Corner Posts + Front Rack-Mount Ears with Teal Thumb Latches
+      for (const px of [-W / 2 + 0.022, W / 2 - 0.022]) {
+        for (const pz of [-D / 2 + 0.022, D / 2 - 0.022]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.032, H, 0.032), mats.chassisSteel);
+          post.position.set(centerX + px, H / 2 + 0.02, pz);
+          nodeGroup.add(post);
+        }
+        const ear = createBeveledBox(0.065, H * 0.88, 0.022, 0.006, 0.002, mats.chassisSteel);
+        ear.position.set(centerX + px + (px < 0 ? -0.04 : 0.04), H / 2 + 0.02, D / 2 - 0.01);
+        const latch = createBeveledBox(0.032, 0.10, 0.036, 0.006, 0.002, mats.tealLatch);
+        latch.position.set(centerX + px + (px < 0 ? -0.045 : 0.045), H / 2 + 0.02, D / 2 + 0.014);
+        nodeGroup.add(ear, latch);
+      }
+      // Front Top Brushed Bezel Bar with Server Health LEDs
+      const topFrontBar = createBeveledBox(W - 0.04, 0.048, 0.038, 0.008, 0.003, mats.brushedDarkMetal);
+      topFrontBar.position.set(centerX, H - 0.005, D / 2 - 0.018);
+      const statusLed1 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.012, 0.012), mats.nvGreenEmissive);
+      statusLed1.position.set(centerX - W / 2 + 0.14, H - 0.005, D / 2 + 0.004);
+      const statusLed2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.012, 0.012), mats.ledBlue);
+      statusLed2.position.set(centerX - W / 2 + 0.21, H - 0.005, D / 2 + 0.004);
+      nodeGroup.add(topFrontBar, statusLed1, statusLed2);
+
       const shell = new THREE.Mesh(
-        new THREE.BoxGeometry(W, H, D),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.16, roughness: 0.3, depthWrite: false })
+        new THREE.BoxGeometry(W - 0.01, H, D - 0.01),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.14, roughness: 0.28, depthWrite: false })
       );
       shell.position.set(centerX, H / 2 + 0.02, 0);
       xrayTargets.push(shell);
       nodeGroup.add(base, mb, shell);
 
-      // Dual-Socket Host CPUs (Rear half: z = -0.38)
+      // Dual-Socket Host CPUs with Skived Aluminum Heatsinks + DDR5 DIMM Banks (Rear half: z = -0.36)
       for (const cx of [-0.42, 0.42]) {
-        const cpu = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.28), mats.chassisSteel);
-        cpu.position.set(centerX + cx, 0.10, -0.38);
-        nodeGroup.add(cpu);
-        for (const dx of [-0.17, -0.14, 0.14, 0.17]) {
-          const dimm = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.07, 0.26), mats.darkPlastic);
-          dimm.position.set(centerX + cx + dx, 0.095, -0.38);
+        const cpuBase = createBeveledBox(0.24, 0.022, 0.28, 0.012, 0.003, mats.copper);
+        cpuBase.position.set(centerX + cx, 0.072, -0.36);
+        const cpuFins = createSkivedFinArray(0.23, 0.085, 0.27, 16, mats.alFin, 'z');
+        cpuFins.position.set(centerX + cx, 0.125, -0.36);
+        nodeGroup.add(cpuBase, cpuFins);
+        for (const dx of [-0.175, -0.145, 0.145, 0.175]) {
+          const dimm = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.078, 0.26), mats.anodizedObsidian);
+          dimm.position.set(centerX + cx + dx, 0.10, -0.36);
           nodeGroup.add(dimm);
         }
       }
@@ -639,9 +962,11 @@ export function buildRTX6000DViews(mats, simState) {
       // 4x Broadcom PEX89000 PCIe Gen5 Switches (Dual-Root 4+4: 2 switches per CPU tree)
       for (let s = 0; s < 4; s++) {
         const sx = centerX - 0.63 + s * 0.42;
-        const sw = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.18), pcieSwChipMat);
-        sw.position.set(sx, 0.085, -0.02);
-        pcieSwGroup.add(sw);
+        const swPkg = createBeveledBox(0.20, 0.020, 0.20, 0.010, 0.003, mats.b300Substrate);
+        swPkg.position.set(sx, 0.070, -0.02);
+        const sw = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.036, 0.17), pcieSwChipMat);
+        sw.position.set(sx, 0.092, -0.02);
+        pcieSwGroup.add(swPkg, sw);
 
         // Local P2P bridge curve between the 2 GPUs sharing this PCIe Switch
         const g1 = new THREE.Vector3(sx - 0.08, 0.32, 0.36);
@@ -651,24 +976,39 @@ export function buildRTX6000DViews(mats, simState) {
         p2pFlows.push(...makeParticleFlow(root, cP2P, 2, 0xc084fc, 0.014, 0.7).particles);
       }
 
-      // 8x Vertically Mounted RTX PRO 6000D Dual-Slot PCIe Cards (Front half: z = +0.36)
+      // 8x Vertically Mounted Gold-Accented Passive RTX PRO 6000D Dual-Slot PCIe Cards (Front half: z = +0.36)
       for (let g = 0; g < 8; g++) {
         const gx = centerX - 0.735 + g * 0.21;
-        const card = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.62), mats.brushedDarkMetal);
-        card.position.set(gx, 0.29, 0.36);
-        card.castShadow = true;
-        const topBar = new THREE.Mesh(
-          new THREE.BoxGeometry(0.084, 0.028, 0.62),
-          new THREE.MeshStandardMaterial({ color: 0x76b900, emissive: 0x4d7c0f, emissiveIntensity: 0.6 })
+        const cardBody = createBeveledBox(0.082, 0.44, 0.64, 0.012, 0.004, mats.anodizedObsidian);
+        cardBody.position.set(gx, 0.295, 0.36);
+        // Signature champagne-gold anodized perimeter rail along top of card
+        const goldRail = createBeveledBox(0.086, 0.024, 0.61, 0.006, 0.002, mats.nvGold);
+        goldRail.position.set(gx, 0.522, 0.36);
+        // Subtle green Blackwell status accent + exposed passive aluminum intake fin face at +Z
+        const greenStrip = new THREE.Mesh(
+          new THREE.BoxGeometry(0.024, 0.010, 0.44),
+          mats.nvGreenEmissive
         );
-        topBar.position.set(gx, 0.515, 0.36);
-        nodeGroup.add(card, topBar);
+        greenStrip.position.set(gx, 0.536, 0.36);
+        const frontFinMouth = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.34, 0.016), mats.alFin);
+        frontFinMouth.position.set(gx, 0.295, 0.678);
+        const rearPwrPlug = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.064, 0.036), mats.darkPlastic);
+        rearPwrPlug.position.set(gx, 0.43, 0.032);
+        nodeGroup.add(cardBody, goldRail, greenStrip, frontFinMouth, rearPwrPlug);
 
-        // 1:1 Paired 400G ConnectX-7/8 NIC at Rear (z = -0.64) — Rail-Optimized!
-        const nic = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.16, 0.22), nicChipMat);
-        nic.position.set(gx, 0.20, -0.64);
-        nicAllGroup.add(nic);
+        // 1:1 Paired 400G ConnectX-7/8 NIC at Rear (z = -0.62) — Rail-Optimized!
+        const nic = createBeveledBox(0.064, 0.16, 0.20, 0.008, 0.003, mats.anodizedObsidian);
+        nic.position.set(gx, 0.195, -0.58);
+        const nicDie = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.12, 0.14), nicChipMat);
+        nicDie.position.set(gx, 0.195, -0.58);
+        nicAllGroup.add(nic, nicDie);
       }
+
+      // Rear ConnectX-7 8-Port 400G OSFP Optical Transceiver Cage Bank (facing -Z rear I/O!)
+      const rearOsfpBank = createOSFPCageRow(8, 0.21, mats, 0x00f5d4);
+      rearOsfpBank.position.set(centerX, 0.195, -0.71);
+      rearOsfpBank.rotation.y = Math.PI;
+      nicAllGroup.add(rearOsfpBank);
 
       root.add(nodeGroup);
       exp.add(nodeGroup, new THREE.Vector3(nodeIdx === 0 ? -0.35 : 0.35, 0, 0));
@@ -693,28 +1033,31 @@ export function buildRTX6000DViews(mats, simState) {
     interactiveGroups.set('cl_pcie_sw', pcieSwGroup);
     interactiveGroups.set('cl_nics', nicAllGroup);
 
-    // Overhead 400G/800G Rail-Optimized Leaf-Spine Switch Fabric
+    // Overhead 400G/800G Rail-Optimized Leaf-Spine Switch Fabric with Realistic OSFP Cage Banks
     const fabricGroup = new THREE.Group();
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.65 });
     const leafLedMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
     const spineLedMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
 
     // 4x Leaf Switches (Rails) at y = 1.65
     for (let l = 0; l < 4; l++) {
       const lx = -1.35 + l * 0.90;
-      const sw = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.56), leafMat);
+      const sw = createBeveledBox(0.78, 0.16, 0.56, 0.020, 0.005, mats.anodizedObsidian);
       sw.position.set(lx, 1.65, -0.58);
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.025, 0.02), leafLedMat);
-      led.position.set(lx, 1.65, -0.295);
-      fabricGroup.add(sw, led);
+      const osfpFront = createOSFPCageRow(6, 0.11, mats, 0x00f5d4);
+      osfpFront.position.set(lx, 1.64, -0.34);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.016, 0.014), leafLedMat);
+      led.position.set(lx, 1.71, -0.295);
+      fabricGroup.add(sw, osfpFront, led);
     }
     // 2x Spine Switches at y = 2.15
     for (const sx of [-0.65, 0.65]) {
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.18, 0.58), leafMat);
+      const sp = createBeveledBox(1.06, 0.18, 0.58, 0.022, 0.005, mats.anodizedObsidian);
       sp.position.set(sx, 2.15, -0.58);
-      const led = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 0.02), spineLedMat);
-      led.position.set(sx, 2.15, -0.285);
-      fabricGroup.add(sp, led);
+      const spOsfp = createOSFPCageRow(8, 0.115, mats, 0x38bdf8);
+      spOsfp.position.set(sx, 2.14, -0.33);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.018, 0.014), spineLedMat);
+      led.position.set(sx, 2.22, -0.285);
+      fabricGroup.add(sp, spOsfp, led);
     }
     root.add(fabricGroup);
     exp.add(fabricGroup, new THREE.Vector3(0, 0.45, -0.15));

@@ -1,5 +1,14 @@
 import * as THREE from 'three';
-import { createBadgeTexture, createCustomChipTexture } from '../../utils/materials.js';
+import { createBadgeTexture, createSiliconDieMaterial } from '../../utils/materials.js';
+import {
+  createBeveledBox,
+  createVRMStageBank,
+  createDieMLCCRing,
+  createTorxScrewCluster,
+  createUQDValve,
+  createOSFPCageRow,
+  createSmoothPipe
+} from '../../utils/realisticParts.js';
 
 // Authentic 3D Studio Models for Cerebras CS-3 / Wafer-Scale Engine 3 (WSE-3)
 // Palette: Cerebras Solar Gold (#f59e0b / #fbbf24) · Deep Obsidian (#0b0f18) · Electric Violet (#a855f7)
@@ -32,28 +41,28 @@ function makeCanvas(w, h) {
 function createWse3WaferTexture() {
   const { canvas, ctx } = makeCanvas(1024, 1024);
 
-  // Iridescent Solar Gold -> Obsidian -> Electric Violet silicon sheen
+  // High-contrast deep obsidian/gold/violet photolithographic silicon base
   const bg = ctx.createLinearGradient(0, 0, 1024, 1024);
-  bg.addColorStop(0, '#2a1d06');
-  bg.addColorStop(0.28, '#4a3108');
-  bg.addColorStop(0.52, '#1b1433');
-  bg.addColorStop(0.76, '#3a220c');
-  bg.addColorStop(1, '#1a112b');
+  bg.addColorStop(0, '#140f08');
+  bg.addColorStop(0.26, '#362308');
+  bg.addColorStop(0.50, '#130e2a');
+  bg.addColorStop(0.75, '#2b1808');
+  bg.addColorStop(1, '#0e0a1d');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // Diagonal holographic rainbow wafer glint bands
+  // Diagonal diffraction rainbow wafer glint bands
   const sheen = ctx.createLinearGradient(0, 1024, 1024, 0);
-  sheen.addColorStop(0, 'rgba(245, 158, 11, 0.14)');
-  sheen.addColorStop(0.35, 'rgba(168, 85, 247, 0.22)');
-  sheen.addColorStop(0.55, 'rgba(251, 191, 36, 0.26)');
-  sheen.addColorStop(0.8, 'rgba(56, 189, 248, 0.16)');
-  sheen.addColorStop(1, 'rgba(245, 158, 11, 0.18)');
+  sheen.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+  sheen.addColorStop(0.28, 'rgba(56, 189, 248, 0.20)');
+  sheen.addColorStop(0.50, 'rgba(168, 85, 247, 0.30)');
+  sheen.addColorStop(0.72, 'rgba(251, 191, 36, 0.32)');
+  sheen.addColorStop(1, 'rgba(244, 114, 182, 0.20)');
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, 1024, 1024);
 
   // 84 Reticle Die Grid (7 cols × 12 rows = 84 stitched reticle tiles across 215×215 mm)
-  const pad = 34;
+  const pad = 38;
   const inner = 1024 - pad * 2;
   const cols = 7;
   const rows = 12;
@@ -65,27 +74,36 @@ function createWse3WaferTexture() {
       const x = pad + c * cw;
       const y = pad + r * ch;
       const alt = (r + c) % 2 === 0;
-      ctx.fillStyle = alt ? 'rgba(245, 158, 11, 0.14)' : 'rgba(168, 85, 247, 0.13)';
+      // High-contrast reticle die substrate fill
+      ctx.fillStyle = alt ? 'rgba(245, 158, 11, 0.20)' : 'rgba(139, 92, 246, 0.19)';
       ctx.fillRect(x + 3, y + 3, cw - 6, ch - 6);
 
-      // Sub-reticle SLAC core + SRAM checkerboard
-      ctx.fillStyle = alt ? 'rgba(251, 191, 36, 0.22)' : 'rgba(192, 132, 252, 0.20)';
-      for (let sr = 0; sr < 3; sr++) {
+      // Sub-reticle SLAC core + SRAM macro checkerboard
+      for (let sr = 0; sr < 4; sr++) {
         for (let sc = 0; sc < 4; sc++) {
-          ctx.fillRect(x + 7 + sc * ((cw - 14) / 4), y + 7 + sr * ((ch - 14) / 3), (cw - 24) / 4, (ch - 22) / 3);
+          const isSram = (sr + sc) % 2 === 0;
+          ctx.fillStyle = isSram
+            ? (alt ? 'rgba(253, 224, 71, 0.30)' : 'rgba(196, 181, 253, 0.28)')
+            : 'rgba(12, 16, 28, 0.45)';
+          ctx.fillRect(
+            x + 6 + sc * ((cw - 12) / 4),
+            y + 6 + sr * ((ch - 12) / 4),
+            (cw - 18) / 4,
+            (ch - 18) / 4
+          );
         }
       }
 
-      // Stitched inter-reticle metal scribe-line traces (gold/violet)
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.62)';
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+      // Crisp metallic gold inter-reticle stitch scribe lines
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.88)';
+      ctx.lineWidth = 2.0;
+      ctx.strokeRect(x + 1.5, y + 1.5, cw - 3, ch - 3);
     }
   }
 
-  // Glowing 2D Mesh Bus Highlights across reticle boundaries
-  ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
-  ctx.lineWidth = 2;
+  // Luminous violet 2D Mesh bus conduits crossing reticle scribe boundaries
+  ctx.strokeStyle = 'rgba(216, 180, 254, 0.65)';
+  ctx.lineWidth = 2.2;
   for (let c = 1; c < cols; c++) {
     const x = pad + c * cw;
     ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, 1024 - pad); ctx.stroke();
@@ -95,23 +113,30 @@ function createWse3WaferTexture() {
     ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(1024 - pad, y); ctx.stroke();
   }
 
-  // Outer perimeter gold seal ring
+  // Perimeter gold micro-bond pad array ring
+  ctx.fillStyle = '#facc15';
+  for (let p = 24; p < 1000; p += 10) {
+    ctx.fillRect(p, 14, 5, 16);
+    ctx.fillRect(p, 994, 5, 16);
+    ctx.fillRect(14, p, 16, 5);
+    ctx.fillRect(994, p, 16, 5);
+  }
   ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(14, 14, 996, 996);
+  ctx.lineWidth = 6;
+  ctx.strokeRect(10, 10, 1004, 1004);
 
   // Subtle etched engineering header strip
-  ctx.fillStyle = 'rgba(8, 10, 18, 0.78)';
-  ctx.fillRect(190, 448, 644, 128);
-  ctx.strokeStyle = '#f59e0b';
+  ctx.fillStyle = 'rgba(6, 9, 16, 0.84)';
+  ctx.fillRect(184, 448, 656, 128);
+  ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 3;
-  ctx.strokeRect(190, 448, 644, 128);
+  ctx.strokeRect(184, 448, 656, 128);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#fbbf24';
+  ctx.fillStyle = '#fcd34d';
   ctx.font = 'bold 42px sans-serif';
   ctx.fillText('CEREBRAS WSE-3', 512, 498);
-  ctx.fillStyle = '#e9d5ff';
+  ctx.fillStyle = '#f3e8ff';
   ctx.font = 'bold 21px monospace';
   ctx.fillText('46,225 mm² · 5nm · 4T TRANSISTORS · 900K CORES', 512, 532);
   ctx.fillStyle = '#7dd3fc';
@@ -120,6 +145,36 @@ function createWse3WaferTexture() {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+// Matching 84-reticle photolithography bump map so grazing studio light catches every stitched die trench!
+function createWse3BumpMap() {
+  const { canvas, ctx } = makeCanvas(512, 512);
+  ctx.fillStyle = '#525252';
+  ctx.fillRect(0, 0, 512, 512);
+  const pad = 19;
+  const inner = 512 - pad * 2;
+  const cols = 7;
+  const rows = 12;
+  const cw = inner / cols;
+  const ch = inner / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = pad + c * cw;
+      const y = pad + r * ch;
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#a8a8a8' : '#949494';
+      ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+      ctx.fillStyle = '#d4d4d4';
+      for (let sr = 0; sr < 3; sr++) {
+        for (let sc = 0; sc < 3; sc++) {
+          ctx.fillRect(x + 4 + sc * ((cw - 8) / 3), y + 4 + sr * ((ch - 8) / 3), (cw - 14) / 3, (ch - 14) / 3);
+        }
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 8;
   return tex;
 }
@@ -207,12 +262,14 @@ function createPlinthRulerTexture() {
 }
 
 export function buildCerebrasViews(mats) {
-  const solarGold = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    emissive: 0xd97706,
-    emissiveIntensity: 0.45,
-    metalness: 0.84,
-    roughness: 0.22
+  const solarGold = new THREE.MeshPhysicalMaterial({
+    color: 0xe6b94c,
+    emissive: 0x92400e,
+    emissiveIntensity: 0.28,
+    metalness: 0.94,
+    roughness: 0.20,
+    clearcoat: 0.38,
+    clearcoatRoughness: 0.18
   });
   const solarGoldBright = new THREE.MeshStandardMaterial({
     color: 0xfbbf24,
@@ -228,10 +285,12 @@ export function buildCerebrasViews(mats) {
     metalness: 0.45,
     roughness: 0.24
   });
-  const obsidianShell = new THREE.MeshStandardMaterial({
+  const obsidianShell = new THREE.MeshPhysicalMaterial({
     color: 0x111520,
-    metalness: 0.82,
-    roughness: 0.30
+    metalness: 0.84,
+    roughness: 0.34,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.38
   });
   const obsidianXray = new THREE.MeshPhysicalMaterial({
     color: 0x241d38,
@@ -241,29 +300,49 @@ export function buildCerebrasViews(mats) {
     opacity: 0.16,
     depthWrite: false
   });
-
-  const wse3WaferMat = new THREE.MeshStandardMaterial({
-    map: createWse3WaferTexture(),
-    metalness: 0.78,
-    roughness: 0.16,
-    emissive: 0x2e1a05,
-    emissiveIntensity: 0.32
+  const titaniumMat = new THREE.MeshPhysicalMaterial({
+    color: 0x526075,
+    metalness: 0.92,
+    roughness: 0.24,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.26
   });
-  const elastomerMat = new THREE.MeshStandardMaterial({
+  const braidedCoolantMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1d2534,
+    metalness: 0.56,
+    roughness: 0.42,
+    clearcoat: 0.20
+  });
+
+  // Jaw-dropping photorealistic iridescent WSE-3 monolithic silicon wafer shader!
+  const wse3WaferMat = new THREE.MeshPhysicalMaterial({
+    map: createWse3WaferTexture(),
+    bumpMap: createWse3BumpMap(),
+    bumpScale: 0.005,
+    metalness: 0.78,
+    roughness: 0.12,
+    iridescence: 1.0,
+    iridescenceIOR: 1.85,
+    iridescenceThicknessRange: [180, 560],
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.03,
+    emissive: 0x261404,
+    emissiveIntensity: 0.24
+  });
+  const elastomerMat = new THREE.MeshPhysicalMaterial({
     map: createElastomerTexture(),
     metalness: 0.42,
-    roughness: 0.55
+    roughness: 0.48,
+    clearcoat: 0.22
   });
-  const coldPlateMat = new THREE.MeshStandardMaterial({
+  const coldPlateMat = new THREE.MeshPhysicalMaterial({
     map: createColdPlateTexture(),
-    metalness: 0.82,
-    roughness: 0.26
+    metalness: 0.88,
+    roughness: 0.22,
+    clearcoat: 0.28,
+    clearcoatRoughness: 0.22
   });
-  const reticleGpuMat = new THREE.MeshStandardMaterial({
-    map: createCustomChipTexture('RETICLE GPU', '~814 mm²', '1× DIE LIMIT', 'EXT. HBM4 ~22TB/s', '#38bdf8', false),
-    metalness: 0.76,
-    roughness: 0.18
-  });
+  const reticleGpuMat = createSiliconDieMaterial('RETICLE GPU', '~814 mm²', '1× DIE LIMIT', 'EXT. HBM4 ~22TB/s', '#38bdf8');
   const cs3BadgeMat = new THREE.MeshStandardMaterial({
     map: createBadgeTexture('CEREBRAS CS-3', '15U · WSE-3 · 23 kW', '#f59e0b'),
     roughness: 0.32,
@@ -347,30 +426,58 @@ export function buildCerebrasViews(mats) {
     exp.add(waferRing, new THREE.Vector3(0, 0.14, 0));
     exp.add(waferDiscGhost, new THREE.Vector3(0, 0.14, 0));
 
-    // Layer 1 (Top): Precision Micro-Channel Liquid Cold Plate & Coolant Manifolds
+    // Layer 1 (Top): Machined Titanium/Copper Micro-Channel Liquid Cold Plate, Torx Torque Ring & UQD Couplers
     const coldPlateGroup = new THREE.Group();
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.085, 2.26), coldPlateMat);
+    const plate = createBeveledBox(2.28, 0.088, 2.28, 0.05, 0.014, titaniumMat);
     plate.position.set(0, 0.34, 0);
-    plate.castShadow = true;
     coldPlateGroup.add(plate);
     xrayTargets.push(plate);
 
-    // Copper heat-spreader sub-plate + dual coolant manifolds (supply blue / return rose-amber)
-    const cuBase = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.03, 2.18), mats.copper);
-    cuBase.position.set(0, 0.285, 0);
+    // Flush micro-channel top plate overlay carrying crisp channel lithography
+    const plateTop = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.010, 2.14), coldPlateMat);
+    plateTop.position.set(0, 0.386, 0);
+    coldPlateGroup.add(plateTop);
+    xrayTargets.push(plateTop);
+
+    // CNC beveled copper micro-channel heat-spreader sub-plate
+    const cuBase = createBeveledBox(2.20, 0.036, 2.20, 0.04, 0.008, mats.copper);
+    cuBase.position.set(0, 0.282, 0);
     coldPlateGroup.add(cuBase);
 
-    const inletPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.34, 16), mats.coolantBlue);
+    // 16-point precision Torx torque clamping bolt array around titanium cold-plate perimeter
+    const cpScrewCoords = [];
+    for (let i = -2; i <= 2; i++) {
+      cpScrewCoords.push([i * 0.50, 0.394, -1.04]);
+      cpScrewCoords.push([i * 0.50, 0.394,  1.04]);
+    }
+    for (let i = -1; i <= 1; i++) {
+      cpScrewCoords.push([-1.04, 0.394, i * 0.50]);
+      cpScrewCoords.push([ 1.04, 0.394, i * 0.50]);
+    }
+    coldPlateGroup.add(createTorxScrewCluster(cpScrewCoords, 0.024, mats));
+
+    // Dual coolant manifolds (blue supply / red return) terminated with Stäubli UQD quick-disconnects!
+    const inletPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.34, 18), mats.coolantBlue);
     inletPipe.rotation.z = Math.PI / 2;
-    inletPipe.position.set(0, 0.42, 0.96);
-    const outletPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.34, 16), mats.coolantRed);
+    inletPipe.position.set(0, 0.43, 0.96);
+    const outletPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.34, 18), mats.coolantRed);
     outletPipe.rotation.z = Math.PI / 2;
-    outletPipe.position.set(0, 0.42, -0.96);
+    outletPipe.position.set(0, 0.43, -0.96);
     coldPlateGroup.add(inletPipe, outletPipe);
 
+    for (const sx of [-1, 1]) {
+      const uqdIn = createUQDValve(0x0284c7, 1.35, mats);
+      uqdIn.rotation.z = sx * -Math.PI / 2;
+      uqdIn.position.set(sx * 1.18, 0.43, 0.96);
+      const uqdOut = createUQDValve(0xe11d48, 1.35, mats);
+      uqdOut.rotation.z = sx * -Math.PI / 2;
+      uqdOut.position.set(sx * 1.18, 0.43, -0.96);
+      coldPlateGroup.add(uqdIn, uqdOut);
+    }
+
     for (let m = -3; m <= 3; m++) {
-      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.05, 1.88), mats.qdSteel);
-      rib.position.set(m * 0.30, 0.41, 0);
+      const rib = createBeveledBox(0.052, 0.048, 1.84, 0.008, 0.004, mats.qdSteel);
+      rib.position.set(m * 0.30, 0.415, 0);
       coldPlateGroup.add(rib);
     }
     root.add(coldPlateGroup);
@@ -378,26 +485,39 @@ export function buildCerebrasViews(mats) {
     tag(coldPlateGroup, {
       partId: 'wse_coldplate',
       specKey: 'wse_coldplate',
-      label: 'WSE-3 全幅面微通道直触液冷板',
+      label: 'WSE-3 钛/铜微通道直触液冷板 & Torx 压环',
       subLabel: '覆盖 215×215 mm 整片晶圆 · 闭环直冷带走 23 kW 热量'
     });
     interactiveGroups.set('wse_coldplate', coldPlateGroup);
 
-    // Layer 2: Monolithic WSE-3 Silicon Wafer (215×215 mm = 2.15×2.15 units -> 46,225 mm²!)
+    // Layer 2: Monolithic WSE-3 Silicon Wafer (215×215 mm = 2.15×2.15 units -> 46,225 mm²!) + Golden Bond-Pad Bezel
     const waferGroup = new THREE.Group();
-    const waferSlab = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.036, 2.15), wse3WaferMat);
-    waferSlab.position.set(0, 0.18, 0);
+    const waferCarrier = createBeveledBox(2.22, 0.028, 2.22, 0.022, 0.006, obsidianShell);
+    waferCarrier.position.set(0, 0.168, 0);
+    waferGroup.add(waferCarrier);
+
+    const waferSlab = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.032, 2.15), wse3WaferMat);
+    waferSlab.position.set(0, 0.186, 0);
     waferSlab.castShadow = true;
     waferSlab.receiveShadow = true;
     waferGroup.add(waferSlab);
 
-    // Raised gold perimeter bezel around the 46,225 mm² cut silicon edge
-    const edgeFrame = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(2.16, 0.042, 2.16)),
-      new THREE.LineBasicMaterial({ color: 0xfbbf24 })
-    );
-    edgeFrame.position.set(0, 0.18, 0);
-    waferGroup.add(edgeFrame);
+    // Chamfered Golden Perimeter Bond-Pad Bezel framing all 4 edges of the 215×215mm wafer!
+    const bezelT = 0.036, bezelH = 0.024;
+    const bN = createBeveledBox(2.22, bezelH, bezelT, 0.008, 0.004, solarGold);
+    bN.position.set(0, 0.194, -1.092);
+    const bS = createBeveledBox(2.22, bezelH, bezelT, 0.008, 0.004, solarGold);
+    bS.position.set(0, 0.194,  1.092);
+    const bW = createBeveledBox(bezelT, bezelH, 2.15, 0.008, 0.004, solarGold);
+    bW.position.set(-1.092, 0.194, 0);
+    const bE = createBeveledBox(bezelT, bezelH, 2.15, 0.008, 0.004, solarGold);
+    bE.position.set( 1.092, 0.194, 0);
+    waferGroup.add(bN, bS, bW, bE);
+
+    // Dense perimeter micro-bond pad capacitor ring
+    const bondRing = createDieMLCCRing(1.095, 36, 0.208, mats);
+    waferGroup.add(bondRing);
+
     root.add(waferGroup);
     exp.add(waferGroup, new THREE.Vector3(0, 0.14, 0));
     tag(waferGroup, {
@@ -429,17 +549,21 @@ export function buildCerebrasViews(mats) {
     });
     interactiveGroups.set('wse_mesh_layer', meshGroup);
 
-    // Layer 3: Elastomeric CTE Interposer / Connector Matrix
+    // Layer 3: Realistic Elastomeric CTE Interposer Matrix + Compression Seal Frame + Gold Guide Dowels
     const elastomerGroup = new THREE.Group();
-    const elasPad = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.048, 2.18), elastomerMat);
-    elasPad.position.set(0, 0.06, 0);
-    elastomerGroup.add(elasPad);
-    // Gold alignment pins on 4 corners
-    for (const cx of [-1.04, 1.04]) {
-      for (const cz of [-1.04, 1.04]) {
-        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.09, 12), solarGold);
-        pin.position.set(cx, 0.06, cz);
-        elastomerGroup.add(pin);
+    const elasFrame = createBeveledBox(2.26, 0.044, 2.26, 0.04, 0.008, obsidianShell);
+    elasFrame.position.set(0, 0.056, 0);
+    const elasPad = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.050, 2.14), elastomerMat);
+    elasPad.position.set(0, 0.060, 0);
+    elastomerGroup.add(elasFrame, elasPad);
+    // Gold-plated precision alignment dowels with stainless compression collars on 4 corners
+    for (const cx of [-1.06, 1.06]) {
+      for (const cz of [-1.06, 1.06]) {
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.048, 16), mats.qdSteel);
+        collar.position.set(cx, 0.058, cz);
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.11, 14), solarGold);
+        pin.position.set(cx, 0.068, cz);
+        elastomerGroup.add(collar, pin);
       }
     }
     root.add(elastomerGroup);
@@ -447,28 +571,48 @@ export function buildCerebrasViews(mats) {
     tag(elastomerGroup, {
       partId: 'wse_elastomer',
       specKey: 'wse_elastomer',
-      label: '柔性弹性体互连垫层 (Elastomeric Connector)',
+      label: '柔性弹性体互连垫层 (Elastomeric Interposer)',
       subLabel: '吸收 21.5 cm 硅片与 PCB 间热膨胀系数 (CTE) 失配应力'
     });
     interactiveGroups.set('wse_elastomer', elastomerGroup);
 
-    // Layer 4: Multi-Layer System PCB & Vertical Perpendicular VRM Power Delivery Stack
+    // Layer 4: Multi-Layer System PCB & Multi-Phase Vertical VRM Power-Delivery Array (23 kW)
     const pcbGroup = new THREE.Group();
-    const sysPcb = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.072, 2.44), mats.pcbBianca);
+    const sysPcb = createBeveledBox(2.46, 0.072, 2.46, 0.045, 0.010, mats.pcbBianca);
     sysPcb.position.set(0, -0.08, 0);
-    sysPcb.receiveShadow = true;
     pcbGroup.add(sysPcb);
 
-    // Perpendicular VRM bricks & gold high-current busbars underneath PCB
+    // Perimeter Torx mounting studs on the vertical power delivery PCB
+    pcbGroup.add(createTorxScrewCluster([
+      [-1.14, -0.040, -1.14], [1.14, -0.040, -1.14],
+      [-1.14, -0.040,  1.14], [1.14, -0.040,  1.14],
+      [0, -0.040, -1.14], [0, -0.040, 1.14]
+    ], 0.022, mats));
+
+    // Top-perimeter multi-phase VRM ferrite choke banks surrounding the interposer landing pad
+    for (const pz of [-1.14, 1.14]) {
+      const topVrm = createVRMStageBank(10, 0.185, mats, 'x');
+      topVrm.scale.set(0.92, 0.85, 0.85);
+      topVrm.position.set(0, -0.044, pz * 0.96);
+      pcbGroup.add(topVrm);
+    }
+
+    // Underside dense perpendicular multi-phase VRM power-delivery rows + solid copper vertical feeder blocks
     for (let r = -2; r <= 2; r++) {
-      for (let c = -2; c <= 2; c++) {
-        const vrm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.32), (r + c) % 2 === 0 ? obsidianShell : mats.copper);
-        vrm.position.set(c * 0.42, -0.19, r * 0.42);
-        pcbGroup.add(vrm);
+      const vrmRow = createVRMStageBank(9, 0.21, mats, 'x');
+      vrmRow.rotation.x = Math.PI; // Components mount downward from PCB underside!
+      vrmRow.scale.set(1.05, 1.45, 1.15);
+      vrmRow.position.set(0, -0.118, r * 0.42);
+      pcbGroup.add(vrmRow);
+
+      for (const cx of [-0.62, 0, 0.62]) {
+        const cuSlug = createBeveledBox(0.24, 0.095, 0.18, 0.014, 0.004, mats.copper);
+        cuSlug.position.set(cx, -0.188, r * 0.42);
+        pcbGroup.add(cuSlug);
       }
     }
-    for (const bx of [-1.14, 1.14]) {
-      const busbar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 2.36), solarGold);
+    for (const bx of [-1.16, 1.16]) {
+      const busbar = createBeveledBox(0.088, 0.19, 2.38, 0.014, 0.005, solarGold);
       busbar.position.set(bx, -0.18, 0);
       pcbGroup.add(busbar);
     }
@@ -478,7 +622,7 @@ export function buildCerebrasViews(mats) {
       partId: 'wse_pcb_vrm',
       specKey: 'wse_pcb_vrm',
       targetMode: 'cs3_chassis',
-      label: '多层垂直供电 PCB & 高流 VRM 背板',
+      label: '多层垂直供电 PCB & 多相 VRM 功率背板',
       subLabel: '23 kW 垂直贯穿硅背均匀供电 · 双击进入 15U CS-3 液冷机箱'
     });
     interactiveGroups.set('wse_pcb_vrm', pcbGroup);
@@ -522,7 +666,10 @@ export function buildCerebrasViews(mats) {
         { id: 'wse_pcb_vrm', specKey: 'wse_pcb_vrm', mode: 'cs3_chassis', label: '垂直供电 PCB & VRM 背板', pos: new THREE.Vector3(0.88, -0.66, 0.45) }
       ],
       setExplode(a) { exp.apply(a); },
-      setXRay(on) { for (const m of xrayTargets) m.material = on ? obsidianXray : coldPlateMat; },
+      setXRay(on) {
+        plate.material = on ? obsidianXray : titaniumMat;
+        plateTop.material = on ? obsidianXray : coldPlateMat;
+      },
       update(dt, showCool, showMesh) {
         const cIn = new THREE.Color(0x38bdf8);
         const cOut = new THREE.Color(0xf43f5e);
@@ -553,13 +700,15 @@ export function buildCerebrasViews(mats) {
     const exp = makeExploder();
     const interactiveGroups = new Map();
 
-    // Precision Calibration Plinth
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.12, 2.82), plinthMat);
-    plinth.position.set(0.15, -0.06, 0);
+    // Precision Calibration Plinth with Champagne-Gold Chamfered Studio Trim
+    const plinthBase = createBeveledBox(4.74, 0.11, 2.90, 0.05, 0.012, obsidianShell);
+    plinthBase.position.set(0.15, -0.068, 0);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.024, 2.78), plinthMat);
+    plinth.position.set(0.15, -0.008, 0);
     plinth.receiveShadow = true;
-    root.add(plinth);
+    root.add(plinthBase, plinth);
 
-    // 1. WSE-3 Monolithic Wafer (Exact 2.15 × 2.15 units = 46,225 mm²) + 300mm Wafer Silhouette Ring
+    // 1. WSE-3 Monolithic Wafer (Exact 2.15 × 2.15 units = 46,225 mm²) + Chamfered Carrier + Golden Bond-Pad Bezel
     const wseGroup = new THREE.Group();
     const waferRing = new THREE.Mesh(
       new THREE.RingGeometry(1.485, 1.515, 72),
@@ -569,12 +718,18 @@ export function buildCerebrasViews(mats) {
     waferRing.position.set(-0.62, 0.015, 0);
     wseGroup.add(waferRing);
 
-    const wseBase = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.05, 2.22), obsidianShell);
-    wseBase.position.set(-0.62, 0.035, 0);
-    const wseDie = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.04, 2.15), wse3WaferMat);
-    wseDie.position.set(-0.62, 0.08, 0);
+    const wseBase = createBeveledBox(2.26, 0.052, 2.26, 0.04, 0.010, obsidianShell);
+    wseBase.position.set(-0.62, 0.036, 0);
+    const wseGoldBezel = createBeveledBox(2.20, 0.026, 2.20, 0.024, 0.006, solarGold);
+    wseGoldBezel.position.set(-0.62, 0.068, 0);
+    const wseDie = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.034, 2.15), wse3WaferMat);
+    wseDie.position.set(-0.62, 0.082, 0);
     wseDie.castShadow = true;
-    wseGroup.add(wseBase, wseDie);
+    const wseCornerPins = createTorxScrewCluster([
+      [-1.71, 0.066, -1.09], [0.47, 0.066, -1.09],
+      [-1.71, 0.066,  1.09], [0.47, 0.066,  1.09]
+    ], 0.018, mats);
+    wseGroup.add(wseBase, wseGoldBezel, wseDie, wseCornerPins);
     root.add(wseGroup);
     exp.add(wseGroup, new THREE.Vector3(-0.12, 0.08, 0));
     tag(wseGroup, {
@@ -614,24 +769,34 @@ export function buildCerebrasViews(mats) {
     });
     interactiveGroups.set('cmp_grid_ghost', gridGroup);
 
-    // 3. 1× Conventional Reticle-Limit GPU Die (~814 mm² -> exact 0.285 × 0.285 units!)
+    // 3. 1× Conventional Reticle-Limit GPU Die (~814 mm² -> exact 0.285 × 0.285 units!) with Iridescent Silicon & Chamfered Substrate
     const gpuGroup = new THREE.Group();
-    // Package substrate (~75×75mm -> 0.75×0.75 units) holding the tiny 0.285×0.285 silicon die + 8 HBM stacks
-    const gpuSub = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.036, 0.68), mats.b300Substrate);
-    gpuSub.position.set(1.58, 0.025, 0);
-    gpuGroup.add(gpuSub);
+    // Chamfered organic BGA package substrate (~75×75mm -> 0.68×0.68 units) + gold BGA trim + SMD MLCC ring
+    const gpuSub = createBeveledBox(0.68, 0.036, 0.68, 0.025, 0.008, mats.b300Substrate);
+    gpuSub.position.set(1.58, 0.026, 0);
+    const gpuGoldTrim = createBeveledBox(0.70, 0.012, 0.70, 0.026, 0.004, mats.nvGold);
+    gpuGoldTrim.position.set(1.58, 0.008, 0);
+    const gpuMlcc = createDieMLCCRing(0.285, 10, 0.048, mats);
+    gpuMlcc.position.set(1.58, 0, 0);
+    gpuGroup.add(gpuSub, gpuGoldTrim, gpuMlcc);
 
-    const gpuDie = new THREE.Mesh(new THREE.BoxGeometry(0.285, 0.042, 0.285), reticleGpuMat);
-    gpuDie.position.set(1.58, 0.064, 0);
+    // Chamfered silicon die base + iridescent reticle-limit silicon lithography top face
+    const gpuDieBase = createBeveledBox(0.288, 0.034, 0.288, 0.008, 0.004, obsidianShell);
+    gpuDieBase.position.set(1.58, 0.058, 0);
+    const gpuDie = new THREE.Mesh(new THREE.BoxGeometry(0.285, 0.014, 0.285), reticleGpuMat);
+    gpuDie.position.set(1.58, 0.078, 0);
     gpuDie.castShadow = true;
-    gpuGroup.add(gpuDie);
+    gpuGroup.add(gpuDieBase, gpuDie);
 
-    // 8 surrounding HBM stacks around the tiny reticle GPU die
+    // 8 surrounding visibly-laminated HBM stacks around the tiny reticle GPU die
     for (const sx of [-0.21, 0.21]) {
       for (let i = 0; i < 4; i++) {
-        const hbm = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.038, 0.068), mats.hbmStack);
-        hbm.position.set(1.58 + sx, 0.06, -0.15 + i * 0.10);
-        gpuGroup.add(hbm);
+        const hz = -0.15 + i * 0.10;
+        const hbm = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.034, 0.068), mats.hbmStack);
+        hbm.position.set(1.58 + sx, 0.058, hz);
+        const hbmTop = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.005, 0.064), mats.qdSteel);
+        hbmTop.position.set(1.58 + sx, 0.077, hz);
+        gpuGroup.add(hbm, hbmTop);
       }
     }
     // Luminous cyan beacon ring so the tiny ~814 mm² die stands out cleanly next to the giant wafer
@@ -715,68 +880,129 @@ export function buildCerebrasViews(mats) {
 
     const W = 1.24, H = 1.48, D = 1.72; // 15U–16U iconic tall liquid-cooled box
 
-    // 1. 15U Obsidian Enclosure + Illuminated Solar Gold Front Bezel
+    // 1. 15U Monolithic Matte-Black & Champagne-Gold Industrial Chassis + Heavy Grab Handles + Honeycomb Grilles
     const shellGroup = new THREE.Group();
-    const topLid = new THREE.Mesh(new THREE.BoxGeometry(W, 0.028, D), obsidianShell);
+    const topLid = createBeveledBox(W, 0.036, D, 0.03, 0.008, obsidianShell);
     topLid.position.set(0, H, 0);
-    const botPlate = new THREE.Mesh(new THREE.BoxGeometry(W, 0.032, D), mats.chassisSteel);
-    botPlate.position.set(0, 0.016, 0);
-    const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.024, H, D), obsidianShell);
+    const botPlate = createBeveledBox(W, 0.040, D, 0.03, 0.008, mats.chassisSteel);
+    botPlate.position.set(0, 0.020, 0);
+    const sideL = createBeveledBox(0.030, H, D, 0.006, 0.004, obsidianShell);
     sideL.position.set(-W / 2, H / 2, 0);
-    const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.024, H, D), obsidianShell);
+    const sideR = createBeveledBox(0.030, H, D, 0.006, 0.004, obsidianShell);
     sideR.position.set(W / 2, H / 2, 0);
-    shellGroup.add(topLid, botPlate, sideL, sideR);
+
+    // Champagne-gold beveled corner edge rails & Torx top cover fasteners
+    for (const sx of [-W / 2 + 0.006, W / 2 - 0.006]) {
+      const topRail = createBeveledBox(0.028, 0.024, D - 0.06, 0.006, 0.003, solarGold);
+      topRail.position.set(sx, H + 0.014, 0);
+      const botRail = createBeveledBox(0.028, 0.024, D - 0.06, 0.006, 0.003, solarGold);
+      botRail.position.set(sx, 0.018, 0);
+      shellGroup.add(topRail, botRail);
+    }
+    const topScrews = createTorxScrewCluster([
+      [-W / 2 + 0.08, H + 0.020, -D / 2 + 0.12], [W / 2 - 0.08, H + 0.020, -D / 2 + 0.12],
+      [-W / 2 + 0.08, H + 0.020,  0],            [W / 2 - 0.08, H + 0.020,  0],
+      [-W / 2 + 0.08, H + 0.020,  D / 2 - 0.12], [W / 2 - 0.08, H + 0.020,  D / 2 - 0.12]
+    ], 0.016, mats);
+    shellGroup.add(topLid, botPlate, sideL, sideR, topScrews);
     xrayTargets.push(topLid, sideL, sideR);
 
     const frontBezel = new THREE.Group();
-    const ventFace = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H, 0.045), mats.bezelVent);
-    ventFace.position.set(0, H / 2, D / 2 + 0.045);
-    frontBezel.add(ventFace);
-    // Signature Cerebras Solar Gold & Violet sculpted light accents
-    for (const sx of [-W / 2 + 0.022, W / 2 - 0.022]) {
-      const sideTrim = new THREE.Mesh(new THREE.BoxGeometry(0.038, H, 0.056), solarGold);
-      sideTrim.position.set(sx, H / 2, D / 2 + 0.062);
-      frontBezel.add(sideTrim);
+    // CNC Beveled Matte-Black Outer Bezel Frame with Recessed Honeycomb/Louvered Intake Grilles
+    const bezelFrameT = createBeveledBox(W + 0.04, 0.075, 0.065, 0.016, 0.006, obsidianShell);
+    bezelFrameT.position.set(0, H - 0.032, D / 2 + 0.042);
+    const bezelFrameB = createBeveledBox(W + 0.04, 0.075, 0.065, 0.016, 0.006, obsidianShell);
+    bezelFrameB.position.set(0, 0.042, D / 2 + 0.042);
+    const ventFace = new THREE.Mesh(new THREE.BoxGeometry(W - 0.04, H - 0.14, 0.036), mats.bezelVent);
+    ventFace.position.set(0, H / 2, D / 2 + 0.038);
+    frontBezel.add(bezelFrameT, bezelFrameB, ventFace);
+
+    // Sculpted horizontal champagne-gold louver slats across upper honeycomb intake
+    for (let l = 0; l < 6; l++) {
+      const louver = createBeveledBox(W - 0.16, 0.014, 0.026, 0.004, 0.002, solarGold);
+      louver.position.set(0, 0.56 + l * 0.11, D / 2 + 0.058);
+      frontBezel.add(louver);
     }
-    for (const ly of [0.22, 0.74, 1.24]) {
-      const lightBar = new THREE.Mesh(new THREE.BoxGeometry(W - 0.14, 0.026, 0.042), ly === 0.74 ? electricViolet : solarGoldBright);
-      lightBar.position.set(0, ly, D / 2 + 0.072);
+
+    // Champagne-gold side trim pillars + Heavy Front Structural Industrial Grab Handles!
+    for (const sx of [-1, 1]) {
+      const trimX = sx * (W / 2 - 0.015);
+      const sideTrim = createBeveledBox(0.042, H, 0.068, 0.010, 0.004, solarGold);
+      sideTrim.position.set(trimX, H / 2, D / 2 + 0.052);
+      frontBezel.add(sideTrim);
+
+      // Heavy vertical D-loop structural grab handle (top/bottom CNC standoffs + thick grip bar + Torx bolts)
+      const hX = sx * (W / 2 + 0.018);
+      const handleBar = createBeveledBox(0.036, 0.92, 0.036, 0.010, 0.005, mats.brushedDarkMetal);
+      handleBar.position.set(hX, H / 2, D / 2 + 0.135);
+      const handleAccent = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.72, 0.040), solarGold);
+      handleAccent.position.set(hX, H / 2, D / 2 + 0.136);
+      for (const sy of [-0.43, 0.43]) {
+        const standoff = createBeveledBox(0.042, 0.056, 0.095, 0.008, 0.004, obsidianShell);
+        standoff.position.set(hX, H / 2 + sy, D / 2 + 0.092);
+        frontBezel.add(standoff);
+      }
+      frontBezel.add(handleBar, handleAccent);
+    }
+
+    // Signature Cerebras Solar Gold & Violet sculpted light accents
+    for (const ly of [0.46, 0.88, 1.24]) {
+      const lightBar = new THREE.Mesh(new THREE.BoxGeometry(W - 0.14, 0.022, 0.038), ly === 0.88 ? electricViolet : solarGoldBright);
+      lightBar.position.set(0, ly, D / 2 + 0.068);
       frontBezel.add(lightBar);
     }
-    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.13, 0.025), cs3BadgeMat);
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.13, 0.025), cs3BadgeMat);
     badge.position.set(0, H - 0.12, D / 2 + 0.082);
     frontBezel.add(badge);
+
+    // Modular Front AC/DC Power Delivery Bay (4× hot-swap front modules with honeycomb vents, gold latches & status LEDs!)
+    for (let m = 0; m < 4; m++) {
+      const mx = -0.39 + m * 0.26;
+      const modBody = createBeveledBox(0.23, 0.28, 0.055, 0.012, 0.004, mats.brushedDarkMetal);
+      modBody.position.set(mx, 0.24, D / 2 + 0.056);
+      const modVent = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.014), mats.bezelVent);
+      modVent.position.set(mx, 0.23, D / 2 + 0.082);
+      const modLatch = createBeveledBox(0.14, 0.024, 0.028, 0.005, 0.002, solarGold);
+      modLatch.position.set(mx, 0.135, D / 2 + 0.092);
+      const ledG = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.012, 0.014), mats.nvGreenEmissive);
+      ledG.position.set(mx - 0.062, 0.345, D / 2 + 0.084);
+      const ledB = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.012, 0.014), mats.ledBlue);
+      ledB.position.set(mx - 0.028, 0.345, D / 2 + 0.084);
+      const ledA = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.012, 0.014), mats.ledAmber);
+      ledA.position.set(mx + 0.006, 0.345, D / 2 + 0.084);
+      frontBezel.add(modBody, modVent, modLatch, ledG, ledB, ledA);
+    }
 
     root.add(shellGroup, frontBezel);
     exp.add(topLid, new THREE.Vector3(0, 0.62, 0));
     exp.add(sideL, new THREE.Vector3(-0.56, 0, 0));
     exp.add(sideR, new THREE.Vector3(0.56, 0, 0));
     exp.add(frontBezel, new THREE.Vector3(0, 0, 0.86));
-    tag(shellGroup, { partId: 'cs3_shell', specKey: 'cs3_shell', label: '15U (15U–16U) 曜石黑闭环液冷机箱', subLabel: '标准机柜部署 · 23 kW 额定 · 开启 X-Ray 透视内部晶圆舱' });
-    tag(frontBezel, { partId: 'cs3_shell', specKey: 'cs3_shell', label: 'CS-3 15U 前面板与状态灯带', subLabel: 'Cerebras 晶圆级超算标准 15U 机箱' });
+    tag(shellGroup, { partId: 'cs3_shell', specKey: 'cs3_shell', label: '15U (15U–16U) 曜石黑与香槟金闭环液冷机箱', subLabel: '标准机柜部署 · 23 kW 额定 · 开启 X-Ray 透视内部晶圆舱' });
+    tag(frontBezel, { partId: 'cs3_shell', specKey: 'cs3_shell', label: 'CS-3 15U 工业拉手、蜂窝进风栅 & 前置 AC/DC 电源模组', subLabel: 'Cerebras 晶圆级超算标准 15U 机箱' });
     interactiveGroups.set('cs3_shell', frontBezel);
 
     // 2. Vertical WSE-3 Wafer Engine Chamber (Center of the 15U Chassis!)
     const chamberGroup = new THREE.Group();
-    const chamberHousing = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.86, 0.24), mats.brushedDarkMetal);
+    const chamberHousing = createBeveledBox(0.78, 0.88, 0.24, 0.03, 0.008, mats.brushedDarkMetal);
     chamberHousing.position.set(0, 0.78, 0.16);
-    chamberHousing.castShadow = true;
     chamberGroup.add(chamberHousing);
 
-    // Vertically mounted WSE-3 monolithic wafer visible on the front face of the engine chamber!
-    const vertWafer = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.64, 0.028), wse3WaferMat);
-    vertWafer.position.set(0, 0.78, 0.295);
-    chamberGroup.add(vertWafer);
+    // Champagne-gold machined wafer retention bezel + vertically mounted iridescent WSE-3 wafer!
+    const vertBezel = createBeveledBox(0.68, 0.68, 0.022, 0.004, 0.003, solarGold);
+    vertBezel.position.set(0, 0.78, 0.285);
+    const vertWafer = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.64, 0.024), wse3WaferMat);
+    vertWafer.position.set(0, 0.78, 0.302);
+    chamberGroup.add(vertBezel, vertWafer);
 
-    // Vertical cold plate clamp & rear perpendicular VRM power block
-    const vertColdPlate = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.04), coldPlateMat);
-    vertColdPlate.position.set(0, 0.78, 0.34);
-    vertColdPlate.material = coldPlateMat.clone();
+    // Vertical cold plate clamp & rear beveled copper perpendicular VRM power block
+    const vertColdPlate = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.036), coldPlateMat.clone());
+    vertColdPlate.position.set(0, 0.78, 0.342);
     vertColdPlate.material.transparent = true;
-    vertColdPlate.material.opacity = 0.42;
+    vertColdPlate.material.opacity = 0.40;
     chamberGroup.add(vertColdPlate);
 
-    const rearVrmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.14), mats.copper);
+    const rearVrmBlock = createBeveledBox(0.68, 0.68, 0.15, 0.025, 0.008, mats.copper);
     rearVrmBlock.position.set(0, 0.78, -0.02);
     chamberGroup.add(rearVrmBlock);
 
@@ -791,57 +1017,81 @@ export function buildCerebrasViews(mats) {
     });
     interactiveGroups.set('cs3_engine_chamber', chamberGroup);
 
-    // 3. Internal Closed-Loop Liquid Heat Exchanger, Pumps & Supply/Return Manifolds
+    // 3. Internal Closed-Loop Liquid Heat Exchanger, Braided Coolant Tubes & Stäubli UQD Couplers
     const coolingGroup = new THREE.Group();
-    const hexCore = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.56, 0.54), mats.qdSteel);
+    const hexCore = createBeveledBox(0.36, 0.56, 0.54, 0.025, 0.008, mats.qdSteel);
     hexCore.position.set(-0.36, 0.44, -0.34);
-    coolingGroup.add(hexCore);
+    const hexFinFace = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.48, 0.02), mats.bezelVent);
+    hexFinFace.position.set(-0.36, 0.44, -0.615);
+    const hexCopperCap = createBeveledBox(0.37, 0.045, 0.55, 0.02, 0.006, mats.copper);
+    hexCopperCap.position.set(-0.36, 0.72, -0.34);
+    coolingGroup.add(hexCore, hexFinFace, hexCopperCap);
 
-    // Redundant liquid pumps
+    // Redundant inline liquid impeller pumps with stainless clamping collars
     for (const pz of [-0.14, 0.24]) {
-      const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.22, 16), mats.coolantBlue);
+      const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.22, 18), mats.coolantBlue);
       pump.rotation.x = Math.PI / 2;
       pump.position.set(-0.42, 0.36, pz);
-      coolingGroup.add(pump);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.094, 0.094, 0.036, 18), mats.qdSteel);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(-0.42, 0.36, pz);
+      coolingGroup.add(pump, collar);
     }
-    // Coolant loop tubes connecting heat exchanger to vertical WSE-3 cold plate
-    const supplyCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.38, 0.26, -0.58),
-      new THREE.Vector3(-0.42, 0.38, 0.34),
-      new THREE.Vector3(-0.22, 0.54, 0.36)
-    ]);
-    const returnCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.22, 1.02, 0.36),
-      new THREE.Vector3(-0.38, 1.02, 0.28),
-      new THREE.Vector3(-0.38, 0.66, -0.58)
-    ]);
-    coolingGroup.add(
-      new THREE.Mesh(new THREE.TubeGeometry(supplyCurve, 24, 0.028, 10, false), mats.coolantBlue),
-      new THREE.Mesh(new THREE.TubeGeometry(returnCurve, 24, 0.028, 10, false), mats.coolantRed)
-    );
+
+    // Braided PTFE closed-loop coolant tubes (createSmoothPipe) connecting heat exchanger to vertical WSE-3 cold plate!
+    const { mesh: supplyTube, curve: supplyCurve } = createSmoothPipe([
+      [-0.38, 0.26, -0.58],
+      [-0.44, 0.34, -0.10],
+      [-0.42, 0.38,  0.34],
+      [-0.22, 0.54,  0.36]
+    ], 0.028, braidedCoolantMat);
+    const { mesh: returnTube, curve: returnCurve } = createSmoothPipe([
+      [ 0.22, 1.02,  0.36],
+      [-0.14, 1.06,  0.34],
+      [-0.38, 1.02,  0.24],
+      [-0.38, 0.66, -0.58]
+    ], 0.028, braidedCoolantMat);
+    coolingGroup.add(supplyTube, returnTube);
+
+    // Authentic Stäubli UQD quick-disconnect couplers at rear facility-water bulkhead AND cold-plate ports!
+    const uqdRearIn = createUQDValve(0x0284c7, 1.35, mats);
+    uqdRearIn.rotation.x = -Math.PI / 2;
+    uqdRearIn.position.set(-0.38, 0.26, -D / 2 + 0.06);
+    const uqdRearOut = createUQDValve(0xe11d48, 1.35, mats);
+    uqdRearOut.rotation.x = -Math.PI / 2;
+    uqdRearOut.position.set(-0.38, 0.66, -D / 2 + 0.06);
+    const uqdPlateIn = createUQDValve(0x0284c7, 1.05, mats);
+    uqdPlateIn.rotation.x = Math.PI / 2;
+    uqdPlateIn.position.set(-0.22, 0.54, 0.35);
+    const uqdPlateOut = createUQDValve(0xe11d48, 1.05, mats);
+    uqdPlateOut.rotation.x = Math.PI / 2;
+    uqdPlateOut.position.set(0.22, 1.02, 0.35);
+    coolingGroup.add(uqdRearIn, uqdRearOut, uqdPlateIn, uqdPlateOut);
+
     root.add(coolingGroup);
     exp.add(coolingGroup, new THREE.Vector3(-0.38, 0, -0.28));
     tag(coolingGroup, {
       partId: 'cs3_heat_exchanger',
       specKey: 'cs3_cooling',
-      label: '内置闭环液冷热交换器 & 冗余泵组',
+      label: '内置闭环液冷热交换器、编织管路 & Stäubli UQD 快插',
       subLabel: '内部去离子水闭环直冷 WSE-3，对接机房设施水路压制 23 kW'
     });
     interactiveGroups.set('cs3_heat_exchanger', coolingGroup);
 
-    // 4. 12× 100GbE Scale-Out I/O Modules (1.2 Tb/s uni / 2.4 Tb/s bi = 150 / 300 GB/s)
+    // 4. 12× 100GbE QSFP Scale-Out Optical Cage Bank (2 rows × 6× createOSFPCageRow = 1.2 Tb/s uni / 2.4 Tb/s bi!)
     const ioGroup = new THREE.Group();
-    const ioBackplane = new THREE.Mesh(new THREE.BoxGeometry(W - 0.12, 0.30, 0.22), mats.pcbSwitch);
+    const ioBackplane = createBeveledBox(W - 0.12, 0.32, 0.22, 0.018, 0.006, mats.pcbSwitch);
     ioBackplane.position.set(0, 1.24, -D / 2 + 0.14);
-    ioGroup.add(ioBackplane);
-    for (let i = 0; i < 12; i++) {
-      const col = i % 6;
-      const row = Math.floor(i / 6);
-      const px = -0.45 + col * 0.18;
-      const py = 1.16 + row * 0.14;
-      const port = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.065, 0.12), electricViolet);
-      port.position.set(px, py, -D / 2 - 0.01);
-      ioGroup.add(port);
+    const ioBezel = createBeveledBox(W - 0.08, 0.34, 0.028, 0.006, 0.003, mats.brushedDarkMetal);
+    ioBezel.position.set(0, 1.24, -D / 2 + 0.02);
+    ioGroup.add(ioBackplane, ioBezel);
+
+    // 2 stacked rows of 6× authentic EMI-gasketed 100GbE QSFP cages facing rear (-Z)!
+    for (let row = 0; row < 2; row++) {
+      const qsfpRow = createOSFPCageRow(6, 0.165, mats, 0xa855f7);
+      qsfpRow.rotation.y = Math.PI;
+      qsfpRow.position.set(0, 1.17 + row * 0.135, -D / 2 + 0.04);
+      ioGroup.add(qsfpRow);
     }
     root.add(ioGroup);
     exp.add(ioGroup, new THREE.Vector3(0, 0.32, -0.48));
@@ -849,7 +1099,7 @@ export function buildCerebrasViews(mats) {
       partId: 'cs3_io_bank',
       specKey: 'cs3_io_bank',
       targetMode: 'weight_streaming',
-      label: '12× 100GbE Scale-Out 高速 I/O 模组',
+      label: '12× 100GbE QSFP Scale-Out 高速光笼模组',
       subLabel: '1.2 Tb/s 单向 / 2.4 Tb/s 双向 (150/300 GB/s) · 双击进入权重流集群'
     });
     interactiveGroups.set('cs3_io_bank', ioGroup);
@@ -858,15 +1108,17 @@ export function buildCerebrasViews(mats) {
     const powerGroup = new THREE.Group();
     for (let p = 0; p < 4; p++) {
       const px = -0.36 + p * 0.24;
-      const psu = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.22, 0.56), mats.busbarSilverCopper);
+      const psu = createBeveledBox(0.20, 0.22, 0.56, 0.016, 0.006, mats.busbarSilverCopper);
       psu.position.set(px, 0.18, -D / 2 + 0.32);
-      const pull = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.032, 0.04), solarGold);
+      const pull = createBeveledBox(0.14, 0.032, 0.042, 0.006, 0.003, solarGold);
       pull.position.set(px, 0.18, -D / 2 - 0.02);
-      powerGroup.add(psu, pull);
+      const psuLed = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.012, 0.014), mats.nvGreenEmissive);
+      psuLed.position.set(px + 0.062, 0.255, -D / 2 + 0.035);
+      powerGroup.add(psu, pull, psuLed);
     }
     // Dual copper/gold power rails routing straight up into the vertical VRM block
     for (const rx of [0.36, 0.46]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.88, 0.09), rx === 0.36 ? solarGold : mats.copper);
+      const rail = createBeveledBox(0.058, 0.88, 0.095, 0.010, 0.004, rx === 0.36 ? solarGold : mats.copper);
       rail.position.set(rx, 0.58, -0.18);
       powerGroup.add(rail);
     }

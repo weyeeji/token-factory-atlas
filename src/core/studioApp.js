@@ -232,48 +232,54 @@ export function createHardwareStudio(config) {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.8;
+  scene.environmentIntensity = 1.05;
 
   const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 100);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
-  controls.minDistance = 0.6;
+  controls.minDistance = 0.5;
   controls.maxDistance = maxCameraDist;
   controls.maxPolarAngle = Math.PI * 0.56;
 
-  // 3-Point Hardware Studio Lighting
-  scene.add(new THREE.AmbientLight(0xdbeafe, 0.48));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.25);
-  keyLight.position.set(5.5, 7.5, 5.5);
+  // Photorealistic 4-Point Industrial CAD Studio Lighting Rig
+  scene.add(new THREE.HemisphereLight(0xeef6ff, 0x0b1322, 0.62));
+  const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.55);
+  keyLight.position.set(5.8, 8.2, 5.6);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.left = -8;
   keyLight.shadow.camera.right = 8;
   keyLight.shadow.camera.top = 8;
   keyLight.shadow.camera.bottom = -8;
-  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.bias = -0.00035;
+  keyLight.shadow.normalBias = 0.015;
   scene.add(keyLight);
 
-  const rimWarm = new THREE.DirectionalLight(0xffb478, 1.2);
-  rimWarm.position.set(-5.0, 3.8, -5.0);
+  const rimWarm = new THREE.DirectionalLight(0xffc288, 1.45);
+  rimWarm.position.set(-5.5, 4.2, -5.2);
   scene.add(rimWarm);
 
-  const fillCool = new THREE.DirectionalLight(0x38bdf8, 0.9);
-  fillCool.position.set(4.5, 2.5, -4.5);
+  const fillCool = new THREE.DirectionalLight(0x56ccf2, 1.15);
+  fillCool.position.set(4.8, 2.8, -4.8);
   scene.add(fillCool);
 
-  // Studio Floor Grid
+  // Subtle low-angle specular kicker to make metallic bevels & silicon iridescence pop
+  const kickerLight = new THREE.DirectionalLight(0xd8e8ff, 0.75);
+  kickerLight.position.set(-3.5, 1.2, 6.0);
+  scene.add(kickerLight);
+
+  // Studio Turntable Floor with Subtle Anodized Sheen & Blueprint Grid
   const floorGroup = new THREE.Group();
   const gridHelper = new THREE.GridHelper(20, 40, new THREE.Color(accentColor), 0x162233);
   gridHelper.position.y = -0.002;
   gridHelper.material.transparent = true;
-  gridHelper.material.opacity = 0.42;
+  gridHelper.material.opacity = 0.34;
   floorGroup.add(gridHelper);
 
   const shadowPlane = new THREE.Mesh(
-    new THREE.CircleGeometry(10, 64),
-    new THREE.MeshStandardMaterial({ color: 0x080d15, roughness: 0.85, metalness: 0.2 })
+    new THREE.CircleGeometry(10.5, 64),
+    new THREE.MeshPhysicalMaterial({ color: 0x070c14, roughness: 0.42, metalness: 0.45, clearcoat: 0.28, clearcoatRoughness: 0.35 })
   );
   shadowPlane.rotation.x = -Math.PI / 2;
   shadowPlane.position.y = -0.006;
