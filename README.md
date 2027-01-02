@@ -58,8 +58,9 @@
 
 统一总图谱：`software/index.html`（L1–L4 四层悬浮 3D 软件全栈架构塔 + 15 套生产级系统速查矩阵 + 工程角色进阶路线）
 
-| 实验室 | 入口 | 内置 5 大交互式 3D 仿真场景（共 15 场景） |
+| 实验室 | 入口 | 内置交互式 3D 仿真场景（共 21 场景） |
 |---|---|---|
+| **SW 00 · 服务器内部全数据路径与环境变量 3D** | `software/server-datapaths.html` | ① 整机 6 大物理通路全景（NVIDIA 8×B200 vs 华为 8×950DT）· ② 机内卡间 P2P（`NCCL_P2P_DISABLE`/`LEVEL`/`NVLS`/`HCCL_ALGO` 实时改道）· ③ 跨机 RDMA/GDR/IBGDA（`NCCL_NET_GDR_LEVEL`/`NVSHMEM_IB_ENABLE_IBGDA`/`HCCL_RDMA_TC`）· ④ CPU/NUMA/并发队列与显存（`CUDA_DEVICE_MAX_CONNECTIONS`/`TASK_QUEUE_ENABLE`/`expandable_segments`）· ⑤ 存储 NVMe/GDS/KV 卸载（`CUFILE_ENV_PATH_JSON`/`LMCACHE_CUFILE_BUFFER_SIZE`）· ⑥ 4 套生产级可复制 `export` 配方 |
 | **SW 01 · 底层算子与通信内核** | `software/low-level-stack.html` | ① CUDA & Blackwell `tcgen05` / `256 KiB TMEM` · ② 华为 CANN & 达芬奇 `1 AIC : 2 AIV` (`MTE1/2/3/Fixpipe`) · ③ NCCL (`LL/LL128/NVLS`) vs HCCL vs IBGDA · ④ FlashMLA & MoE Grouped-GEMM 分块流水 · ⑤ CUDA vs CANN vs ROCm 6 层全栈对照 |
 | **SW 02 · 分布式推理引擎与 KV OS** | `software/token-factory-os.html` | ① NVIDIA Dynamo 全架构（Smart Router / Planner / NIXL `<1ms` / KVBM）· ② Mooncake Conductor & Transfer Engine（FAST '25 `+525%` 吞吐）· ③ LMCache L1–L4 分层卸载与 CacheBlend（`~15%` 局部重算）· ④ 四大推理引擎横评（vLLM / SGLang / TensorRT-LLM / MindIE）· ⑤ 异构算力池 PD 分离混部 |
 | **SW 03 · Token 工厂运营与潮汐调度** | `software/factory-ops.html` | ① AI Gateway（Envoy / GIE 前缀感知路由与令牌桶限流）· ② SLO 弹性扩缩与多租户分级队列 · ③ 全链路可观测（DCGM / `npu-exporter` / OTel）与慢请求 3 秒下钻 · ④ Token 计费、90% Prompt Cache 折价与单位毛利核算 · ⑤ K8s / Kueue / Volcano / HAMi 异构池化与昼夜潮汐混部 |

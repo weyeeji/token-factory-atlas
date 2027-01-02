@@ -68,6 +68,7 @@ def main():
         "datacenter/index.html",
         "software/index.html",
         "software/low-level-stack.html",
+        "software/server-datapaths.html",
         "software/token-factory-os.html",
         "software/factory-ops.html",
         "simulator/index.html",

@@ -75,6 +75,7 @@ export default defineConfig({
         // Software Full-Stack 3D Hall (Hub + CUDA/CANN + Dynamo/Mooncake/LMCache + Factory Ops)
         softwareHub: resolve(__dirname, 'software/index.html'),
         softwareLowLevel: resolve(__dirname, 'software/low-level-stack.html'),
+        softwareDatapaths: resolve(__dirname, 'software/server-datapaths.html'),
         softwareOs: resolve(__dirname, 'software/token-factory-os.html'),
         softwareOps: resolve(__dirname, 'software/factory-ops.html'),
         // AI Infra Full-Stack 3D Academy (Hub + 6 Interactive 3D Labs)

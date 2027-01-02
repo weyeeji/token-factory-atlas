@@ -8,6 +8,7 @@
 export const PLATFORMS = [
   { id: 'factory', label: '⚡ Token 工厂首页', short: '个人主页 & 全栈展厅', href: '../index.html', accent: '#38bdf8' },
   { id: 'datacenter', label: '🏢 虚拟机房与异构集群', short: '8 场景 · 四网 · Rail/Clos · 2N · BMC · DCIM', href: '../datacenter/index.html', accent: '#00f5d4' },
+  { id: 'datapaths', label: '🔌 服务器数据路径与环境变量', short: 'NCCL/CUDA/UCX/GDS/HCCL/CANN 实时改道', href: '../software/server-datapaths.html', accent: '#00f5d4' },
   { id: 'software', label: '⚙️ 软件全栈 3D 殿堂', short: 'CUDA/CANN → Dynamo/Mooncake/LMCache → 运营', href: '../software/index.html', accent: '#38bdf8' },
   { id: 'home', label: '🏛️ 硬件博物馆总览', short: '10 大平台全景对比', href: './index.html', accent: '#76b900' },
   { id: 'models', label: '🧠 模型 3D 图谱', short: 'GLM / Kimi / DS / Nemotron / Qwen', href: '../models/index.html', accent: '#818cf8' },

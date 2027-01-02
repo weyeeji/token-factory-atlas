@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export const INFRA_LABS = [
   { id: 'datacenter', name: '🏢 虚拟机房与异构集群 3D (8 场景)', sub: '全景机房 · 四网隔离 · Rail/Clos · RoCE/IB · 2N · BMC · DCIM · 异构混部', file: '../datacenter/index.html', color: '#00f5d4' },
+  { id: 'sw_datapaths', name: '🔌 服务器全数据路径与环境变量 3D', sub: '6 大硬件通路实时改道 · NCCL/CUDA/UCX/GDS/HCCL/CANN 一键配方', file: '../software/server-datapaths.html', color: '#00f5d4' },
   { id: 'sw_hub', name: '⚙️ 软件全栈 3D 殿堂总图谱', sub: 'CUDA/CANN → Dynamo/Mooncake/LMCache → 运营平台', file: '../software/index.html', color: '#38bdf8' },
   { id: 'sw_lowlevel', name: 'SW 01 · CUDA vs CANN 底层算子与通信', sub: 'Blackwell TMEM/UMMA · 达芬奇 MTE/Cube · NCCL/HCCL · FlashMLA', file: '../software/low-level-stack.html', color: '#76b900' },
   { id: 'sw_os', name: 'SW 02 · Dynamo · Mooncake · LMCache', sub: 'NIXL/KVBM · Conductor/Transfer · CacheGen/Blend · vLLM/SGLang/MindIE', file: '../software/token-factory-os.html', color: '#38bdf8' },
